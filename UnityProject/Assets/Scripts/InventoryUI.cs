@@ -2,9 +2,13 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
+
 
 public class InventoryUI : MonoBehaviour
 {
+    private int selectedCalendarRelic;
+
     [Header("逻辑对象")]
     [SerializeField] private InventoryModel inventory;
     [SerializeField] private PlayerMovement2D playerMovement;
@@ -27,9 +31,9 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private Image relicIcon;
 
     [Tooltip("年份十位、年份个位、月份、日期")]
-    [SerializeField] private TMP_Text[] digitTexts = new TMP_Text[4];
+    [SerializeField] private TMP_Text[] digitTexts = new TMP_Text[6];
 
-    [SerializeField] private Image[] digitBoxes = new Image[4];
+    [SerializeField] private Image[] digitBoxes = new Image[6];
 
     [Header("颜色")]
     [SerializeField] private Color normalTextColor = Color.white;
@@ -56,11 +60,11 @@ public class InventoryUI : MonoBehaviour
 
     private int selectedSlot;
 
-    // 0：信物框，1～4：四个数字
+    // 0：信物框，1～6：四个数字
     private int calendarFocus;
 
-    // 初始四个数字全部为 0。
-    private readonly int[] digits = new int[4];
+    // 初始六个数字全部为 0。
+    private readonly int[] digits = new int[6];
 
     private bool movementWasEnabled;
 
@@ -266,36 +270,42 @@ public class InventoryUI : MonoBehaviour
     {
         if (LeftPressed())
         {
-            calendarFocus = (calendarFocus + 4) % 5;
+            calendarFocus = (calendarFocus + 6) % 7;
             Refresh();
         }
         else if (RightPressed())
         {
-            calendarFocus = (calendarFocus + 1) % 5;
+            calendarFocus = (calendarFocus + 1) % 7;
             Refresh();
         }
-        else if (calendarFocus > 0 && UpPressed())
+        else if (UpPressed() || DownPressed())
         {
-            int index = calendarFocus - 1;
-            digits[index] = (digits[index] + 1) % 10;
-            Refresh();
-        }
-        else if (calendarFocus > 0 && DownPressed())
-        {
-            int index = calendarFocus - 1;
-            digits[index] = (digits[index] + 9) % 10;
+            int direction = UpPressed() ? 1 : -1;
+
+            if (calendarFocus == 0)
+            {
+                List<ItemData> relics = inventory.GetCalendarRelics();
+
+                if (relics.Count > 0)
+                {
+                    selectedCalendarRelic =
+                        (selectedCalendarRelic + direction + relics.Count)
+                        % relics.Count;
+                }
+            }
+            else
+            {
+                int index = calendarFocus - 1;
+
+                digits[index] =
+                    (digits[index] + direction + 10) % 10;
+            }
+
             Refresh();
         }
         else if (ConfirmPressed())
         {
-            if (calendarFocus == 0)
-            {
-                Refresh();
-            }
-            else
-            {
-                CheckDate();
-            }
+            CheckDate();
         }
     }
 
@@ -353,13 +363,10 @@ public class InventoryUI : MonoBehaviour
 
     private void RefreshCalendar()
     {
-        ItemData relic = inventory.CalendarRelic;
+        ItemData relic = GetSelectedCalendarRelic();
 
         relicIcon.sprite = relic == null ? null : relic.icon;
-
-        // 没有图标时隐藏，避免 Image 显示一个白方块。
-        relicIcon.enabled =
-            relic != null && relic.icon != null;
+        relicIcon.enabled = relic != null && relic.icon != null;
 
         relicBox.color =
             inContent && calendarFocus == 0
@@ -370,15 +377,16 @@ public class InventoryUI : MonoBehaviour
         {
             digitTexts[i].text = digits[i].ToString();
 
-            digitBoxes[i].color =
-                inContent && calendarFocus == i + 1
-                    ? selectedBoxColor
-                    : normalBoxColor;
+            bool selected =
+                inContent && calendarFocus == i + 1;
 
-            digitTexts[i].color =
-                inContent && calendarFocus == i + 1
-                    ? selectedTextColor
-                    : normalTextColor;
+            digitBoxes[i].color = selected
+                ? selectedBoxColor
+                : normalBoxColor;
+
+            digitTexts[i].color = selected
+                ? selectedTextColor
+                : normalTextColor;
         }
 
         infoText.text = relic == null
@@ -386,9 +394,10 @@ public class InventoryUI : MonoBehaviour
             : relic.description;
     }
 
+
     private void CheckDate()
     {
-        ItemData relic = inventory.CalendarRelic;
+        ItemData relic = GetSelectedCalendarRelic();
 
         if (relic == null)
         {
@@ -397,10 +406,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         int year = 2000 + digits[0] * 10 + digits[1];
-        int month = digits[2];
-        int day = digits[3];
+        int month = digits[2] * 10 + digits[3];
+        int day = digits[4] * 10 + digits[5];
 
-        // 排除 0 月、0 日等无效日期。
         try
         {
             DateTime date = new DateTime(year, month, day);
@@ -411,24 +419,38 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        bool matches =
-            year == relic.targetYear &&
-            month == relic.targetMonth &&
-            day == relic.targetDay;
+        GameFlowController flow = GameFlowController.Instance;
 
-        if (matches)
+        if (flow == null)
         {
-            infoText.text = "日期正确。穿越功能尚未接入。";
-
-            Debug.Log(
-                $"年历校验成功：{year}年{month}月{day}日"
-            );
+            infoText.text = "穿越系统尚未配置。";
+            return;
         }
-        else
+
+        // 现有切换控制器不允许背包打开时切换。
+        // 先关闭，失败时再恢复。
+        Close();
+
+        bool success = flow.TryCalendarTravel(
+            relic,
+            year,
+            month,
+            day,
+            out string message
+        );
+
+        if (!success)
         {
-            infoText.text = "这个日期没有发生什么。";
+            Open();
+
+            selectedTab = 2;
+            inContent = true;
+
+            Refresh();
+            infoText.text = message;
         }
     }
+
 
     private void HandleInventoryChanged()
     {
@@ -467,4 +489,23 @@ public class InventoryUI : MonoBehaviour
         return Input.GetKeyDown(KeyCode.Return) ||
                Input.GetKeyDown(KeyCode.KeypadEnter);
     }
+    private ItemData GetSelectedCalendarRelic()
+    {
+        List<ItemData> relics = inventory.GetCalendarRelics();
+
+        if (relics.Count == 0)
+        {
+            selectedCalendarRelic = 0;
+            return null;
+        }
+
+        selectedCalendarRelic = Mathf.Clamp(
+            selectedCalendarRelic,
+            0,
+            relics.Count - 1
+        );
+
+        return relics[selectedCalendarRelic];
+    }
+
 }

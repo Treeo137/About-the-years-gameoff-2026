@@ -112,4 +112,19 @@ public class InventoryModel : MonoBehaviour
 
         return false;
     }
+    public List<ItemData> GetCalendarRelics()
+    {
+        List<ItemData> result = new List<ItemData>();
+
+        foreach (ItemData relic in relics)
+        {
+            if (relic != null && relic.isCalendarRelic)
+            {
+                result.Add(relic);
+            }
+        }
+
+        return result;
+    }
+
 }

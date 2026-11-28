@@ -52,6 +52,26 @@ public class PlayerMovement2D : MonoBehaviour
         animator.SetFloat("Speed", moveInput.magnitude);
     }
 
+    public void ResetFacingDown()
+    {
+        moveInput = Vector2.zero;
+        facingDirection = Vector2.down;
+
+        if (rb != null)
+        {
+            rb.velocity = Vector2.zero;
+        }
+
+        UpdateAnimation();
+
+        Animator currentAnimator = GetComponent<Animator>();
+
+        if (currentAnimator != null &&
+            currentAnimator.runtimeAnimatorController != null)
+        {
+            currentAnimator.Update(0f);
+        }
+    }
 
     private void Update()
     {
