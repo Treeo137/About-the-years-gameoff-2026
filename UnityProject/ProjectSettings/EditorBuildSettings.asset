@@ -5,7 +5,34 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 2cda990e2423bbf4892e6590ba056729
+  - enabled: 1
+    path: Assets/SCN_L01_LivingRoom.unity
+    guid: c04521309350bba4587454e2694cc196
+  - enabled: 1
+    path: Assets/SCN_Ending.unity
+    guid: 85797dce529acb741a121c31c14d57dd
+  - enabled: 1
+    path: Assets/SCN_L01_Bathroom.unity
+    guid: dfb30a0418bd209409e1bc3356731313
+  - enabled: 1
+    path: Assets/SCN_L01_Corridor.unity
+    guid: 59cf9abc36f781346935a5f22ae4f954
+  - enabled: 1
+    path: Assets/SCN_L01_ParentRoom.unity
+    guid: fb9942548e8c3964da1591d92351a219
+  - enabled: 1
+    path: Assets/SCN_L01_PlayerRoom.unity
+    guid: c50f5ddf8102140488f07655847da8c1
+  - enabled: 1
+    path: Assets/SCN_L01_StorageRoom.unity
+    guid: d98d1ae2378130448a31840dd6eda685
+  - enabled: 1
+    path: Assets/SCN_L01_Study.unity
+    guid: 521b642db2b43694eb7ece7af92106e5
+  - enabled: 1
+    path: Assets/SCN_L02_Dorm.unity
+    guid: 7438333ce75e0e540ac47c89ea4009cf
   m_configObjects: {}
