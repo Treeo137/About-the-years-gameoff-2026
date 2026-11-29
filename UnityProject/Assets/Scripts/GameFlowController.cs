@@ -86,6 +86,7 @@ public class GameFlowController : MonoBehaviour
 
     // 房间外观等模块可以订阅这个事件。
     public event Action OnWorldContextChanged;
+    public event Action<string, bool> OnFlagChanged;
 
     private void Awake()
     {
@@ -124,6 +125,7 @@ public class GameFlowController : MonoBehaviour
     }
 
     // 临时对接入口：由剧情系统通知条件变化。
+
     public void SetFlag(string flag, bool isSatisfied)
     {
         if (string.IsNullOrWhiteSpace(flag))
@@ -131,15 +133,23 @@ public class GameFlowController : MonoBehaviour
             return;
         }
 
+        bool changed;
+
         if (isSatisfied)
         {
-            _flags.Add(flag);
+            changed = _flags.Add(flag);
         }
         else
         {
-            _flags.Remove(flag);
+            changed = _flags.Remove(flag);
+        }
+
+        if (changed)
+        {
+            OnFlagChanged?.Invoke(flag, isSatisfied);
         }
     }
+
 
     public bool TryCalendarTravel(
         ItemData relic,

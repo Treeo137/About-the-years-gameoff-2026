@@ -5,6 +5,8 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
 {
     [SerializeField] private DialogueUI _dialogueUI;
     [SerializeField] private NpcFacing _npcFacing;
+    [Header("Story Progress")]
+    [SerializeField] private string _completedFlag;
 
     private Interactable2D _dialogueInteraction;
 
@@ -35,6 +37,24 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         }
 
         // 调用原有对话逻辑。
-        _dialogueInteraction.Interact(_dialogueUI);
+        _dialogueInteraction.Interact(
+            _dialogueUI,
+            OnDialogueCompleted
+        );
+    }
+    private void OnDialogueCompleted()
+    {
+        if (string.IsNullOrWhiteSpace(_completedFlag))
+        {
+            return;
+        }
+
+        GameFlowController flow =
+            GameFlowController.Instance;
+
+        if (flow != null)
+        {
+            flow.SetFlag(_completedFlag, true);
+        }
     }
 }
