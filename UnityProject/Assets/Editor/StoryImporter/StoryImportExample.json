@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "itemId": "old_photo",
+      "assetPath": "Assets/Items/CFG_Item_OldPhoto.asset",
+      "displayName": "旧照片",
+      "description": "一张有些泛黄的照片。",
+      "category": "Relic",
+      "icon": {
+        "assetPath": "Assets/Art/UI/Items.png",
+        "spriteName": "old_photo"
+      },
+      "setIsCalendarRelic": true,
+      "isCalendarRelic": true,
+      "setTargetYear": true,
+      "targetYear": 2001,
+      "setTargetMonth": true,
+      "targetMonth": 3,
+      "setTargetDay": true,
+      "targetDay": 5
+    }
+  ],
+  "scenes": [
+    {
+      "scenePath": "Assets/SCN_L01_LivingRoom.unity",
+      "interactions": [
+        {
+          "objectId": "livingroom_old_photo",
+          "hierarchyPath": "INT_LivingRoom_Photo",
+          "componentType": "StoryPickup2D",
+          "displayName": "旧照片",
+          "dialogueEntries": [
+            {
+              "speakerName": "旧照片",
+              "text": "一张有些泛黄的照片。\n照片背面似乎写着日期。",
+              "portrait": null
+            },
+            {
+              "speakerName": "我",
+              "text": "要把它带走吗？",
+              "portrait": {
+                "assetPath": "Assets/Art/Characters/Protraits/Player.png",
+                "spriteName": "Player_Thinking"
+              }
+            }
+          ],
+          "dialogueChoices": [
+            {
+              "text": "带走",
+              "followUpLines": [
+                {
+                  "speakerName": "",
+                  "text": "你收起了旧照片。",
+                  "portrait": null
+                }
+              ]
+            },
+            {
+              "text": "暂时不动",
+              "followUpLines": []
+            }
+          ],
+          "pickup": {
+            "itemId": "old_photo",
+            "mode": "AfterInspectionDialogue",
+            "directPrompt": "Enter 获取",
+            "inspectionPrompt": "Enter 调查",
+            "visibleStages": [
+              "HomePresentInitial"
+            ],
+            "visibilityRequiredFlag": "",
+            "pickupStages": [
+              "HomePresentInitial"
+            ],
+            "pickupRequiredFlag": "",
+            "completedFlag": "old_photo_collected"
+          }
+        }
+      ]
+    }
+  ]
+}
