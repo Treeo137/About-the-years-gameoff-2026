@@ -34,6 +34,11 @@ public class DialogueChoiceUI : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    public bool IsConfigured =>
+        choicePanel != null &&
+        choiceContainer != null &&
+        choiceButtonPrefab != null;
+
     private void Awake()
     {
         Hide();
@@ -80,8 +85,7 @@ public class DialogueChoiceUI : MonoBehaviour
         Action onCancelled)
     {
         if (IsOpen || choices == null || choices.Count == 0 ||
-            choicePanel == null || choiceContainer == null ||
-            choiceButtonPrefab == null)
+            !IsConfigured)
         {
             return false;
         }
