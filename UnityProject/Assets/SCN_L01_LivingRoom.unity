@@ -258,11 +258,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   displayName: "\u7236\u4EB2"
-  dialogueLines:
-  - "\u4F60\u56DE\u6765\u4E86\u3002"
-  - "\u6211\u51FA\u53BB\u51E0\u5929\uFF0C\u65E9\u70B9\u4F11\u606F\u3002"
-  - "\uFF08This is a test, \u6211\u4E0D\u77E5\u9053\u8BF4\u5565\u4E86\uFF09"
+  dialogueLines: []
   portrait: {fileID: 21300000, guid: 8772c9b0bb112c84c92bda1b763abd02, type: 3}
+  dialogueEntries:
+  - speakerName: "\u7236\u4EB2"
+    text: "\u4F60\u56DE\u6765\u4E86"
+    portrait: {fileID: 21300000, guid: 8772c9b0bb112c84c92bda1b763abd02, type: 3}
+  - speakerName: "\u4F60"
+    text: "\u55EF\uFF0C\u4F60\u8981\u51FA\u95E8\u5417"
+    portrait: {fileID: 21300000, guid: af76eb8d041c8604dbcd746f5bf6b270, type: 3}
+  - speakerName: "\u7236\u4EB2"
+    text: "\u6211\u51FA\u53BB\u51E0\u5929\uFF0C\u65E9\u70B9\u4F11\u606F"
+    portrait: {fileID: 21300000, guid: 8772c9b0bb112c84c92bda1b763abd02, type: 3}
+  dialogueChoices: []
 --- !u!58 &12425090
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1100,6 +1108,7 @@ GameObject:
   - component: {fileID: 91915784}
   - component: {fileID: 91915783}
   - component: {fileID: 91915785}
+  - component: {fileID: 91915786}
   m_Layer: 0
   m_Name: 'UIManager '
   m_TagString: Untagged
@@ -1123,6 +1132,7 @@ MonoBehaviour:
   speakerText: {fileID: 650392612}
   contentText: {fileID: 641657142}
   portraitImage: {fileID: 378976246}
+  choiceUI: {fileID: 91915786}
 --- !u!4 &91915784
 Transform:
   m_ObjectHideFlags: 0
@@ -1153,6 +1163,23 @@ MonoBehaviour:
   taskPanel: {fileID: 1690463115}
   taskTitle: {fileID: 1121531934}
   taskContent: {fileID: 1667644125}
+--- !u!114 &91915786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91915782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2e4d55107fe49d3937a26f46dad8e98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  choicePanel: {fileID: 989263615}
+  choiceContainer: {fileID: 626480312}
+  choiceButtonPrefab: {fileID: 646716095897173699, guid: fa025ed72f3cef249bdb187c95c0e98c, type: 3}
+  normalTextColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedTextColor: {r: 1, g: 0.85, b: 0.25, a: 1}
 --- !u!1 &93763939
 GameObject:
   m_ObjectHideFlags: 0
@@ -1439,6 +1466,8 @@ MonoBehaviour:
   inventory: {fileID: 154719731}
   playerMovement: {fileID: 1656045876}
   dialogueUI: {fileID: 91915783}
+  settingsController: {fileID: 1931109546}
+  travelCoordinator: {fileID: 1931109545}
   inventoryPanel: {fileID: 1868199221}
   infoText: {fileID: 80098875}
   tabTexts:
@@ -1455,6 +1484,15 @@ MonoBehaviour:
   - {fileID: 1531448701}
   - {fileID: 2001727726}
   - {fileID: 1211612317}
+  slotIcons:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   calendarRoot: {fileID: 1557120671}
   relicBox: {fileID: 1533995176}
   relicIcon: {fileID: 999328485}
@@ -1472,6 +1510,12 @@ MonoBehaviour:
   - {fileID: 1222682861}
   - {fileID: 336865394}
   - {fileID: 733650004}
+  settingsRoot: {fileID: 0}
+  settingTexts:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   normalTextColor: {r: 1, g: 1, b: 1, a: 1}
   selectedTextColor: {r: 1, g: 0.85, b: 0.25, a: 1}
   normalBoxColor: {r: 1, g: 1, b: 1, a: 1}
@@ -1488,10 +1532,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52091566f58c84b4c92e2244743ec952, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  items:
-  - {fileID: 11400000, guid: 14c6fc307ce76534ea26601861841098, type: 2}
-  relics:
-  - {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+  items: []
+  relics: []
 --- !u!1 &159470998
 GameObject:
   m_ObjectHideFlags: 0
@@ -1658,6 +1700,7 @@ RectTransform:
   - {fileID: 650392610}
   - {fileID: 641657144}
   - {fileID: 378976245}
+  - {fileID: 989263616}
   m_Father: {fileID: 151785942}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
@@ -2970,6 +3013,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &626480311
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 626480312}
+  - component: {fileID: 626480313}
+  m_Layer: 5
+  m_Name: ChoiceContainer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &626480312
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626480311}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 989263616}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &626480313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626480311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 0
+    m_Bottom: 0
+  m_ChildAlignment: 3
+  m_Spacing: 4
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 0
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &641657141
 GameObject:
   m_ObjectHideFlags: 0
@@ -3142,6 +3247,8 @@ MonoBehaviour:
   - "\u6211\u51FA\u53BB\u51E0\u5929\uFF0C\u65E9\u70B9\u4F11\u606F\u3002"
   - "\uFF08This is a test, \u6211\u4E0D\u77E5\u9053\u8BF4\u5565\u4E86\uFF09"
   portrait: {fileID: 0}
+  dialogueEntries: []
+  dialogueChoices: []
 --- !u!58 &646003570
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -3636,6 +3743,8 @@ MonoBehaviour:
   - "\u8FD9\u662F\u4E00\u5F20\u5DF2\u7ECF\u6CDB\u9EC4\u7684\u5408\u7167\u3002"
   - "\u7167\u7247\u80CC\u9762\u5199\u7740\uFF1A1998 \u5E74\uFF0C\u590F\u5929\u3002"
   portrait: {fileID: 0}
+  dialogueEntries: []
+  dialogueChoices: []
 --- !u!58 &770024434
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -4495,6 +4604,42 @@ MonoBehaviour:
   _doorAnimator: {fileID: 0}
   _openTrigger: Open
   _openingDuration: 0
+--- !u!1 &989263615
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 989263616}
+  m_Layer: 5
+  m_Name: ChoicePanel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &989263616
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 989263615}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 626480312}
+  m_Father: {fileID: 162648371}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -18, y: -10}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &999328483
 GameObject:
   m_ObjectHideFlags: 0
@@ -7391,7 +7536,7 @@ MonoBehaviour:
   interactionRadius: 1
   interactionLayers:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 1
   dialogueUI: {fileID: 91915783}
   inventoryUI: {fileID: 154719730}
 --- !u!114 &1656045881
@@ -9065,6 +9210,8 @@ GameObject:
   - component: {fileID: 1931109542}
   - component: {fileID: 1931109543}
   - component: {fileID: 1931109544}
+  - component: {fileID: 1931109546}
+  - component: {fileID: 1931109545}
   m_Layer: 0
   m_Name: GameRoot
   m_TagString: Untagged
@@ -9213,6 +9360,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   taskUI: {fileID: 91915785}
   tasks: []
+--- !u!114 &1931109545
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1931109539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4af5e722726d4c6a921c9e3553b8ac84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flow: {fileID: 0}
+  inventory: {fileID: 0}
+  stageConfigurations: []
+  hintThreshold: 3
+--- !u!114 &1931109546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1931109539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0d68c092de5442fa1ea7d25a4c1802f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayModes:
+  - label: 1280 x 720
+    width: 1280
+    height: 720
+    borderlessFullscreen: 0
+  - label: 1600 x 900
+    width: 1600
+    height: 900
+    borderlessFullscreen: 0
+  - label: "\u65E0\u8FB9\u6846\u5168\u5C4F"
+    width: 1280
+    height: 720
+    borderlessFullscreen: 1
+  masterVolume: 1
 --- !u!1 &1965096705
 GameObject:
   m_ObjectHideFlags: 0
@@ -9224,30 +9413,15 @@ GameObject:
   - component: {fileID: 1965096709}
   - component: {fileID: 1965096708}
   - component: {fileID: 1965096707}
-  - component: {fileID: 1965096706}
-  m_Layer: 6
+  - component: {fileID: 1965096711}
+  - component: {fileID: 1965096710}
+  m_Layer: 0
   m_Name: INT_LivingRoom_Photo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1965096706
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1965096705}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 28f640f36be60dc4db5e0559ce773826, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  objectId: living_room_test_photo
-  prompt: "Enter \u8C03\u67E5"
-  inventory: {fileID: 154719731}
-  item: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
 --- !u!61 &1965096707
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -9360,6 +9534,56 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1965096710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965096705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995a6f37690c2d54ea61b6b819605b4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  displayName: "\u65E7\u7167\u7247"
+  dialogueLines: []
+  portrait: {fileID: 0}
+  dialogueEntries:
+  - speakerName: "\u65E7\u7167\u7247"
+    text: "\u4E00\u5F20\u6709\u4E9B\u6CDB\u9EC4\u7684\u7167\u7247"
+    portrait: {fileID: 0}
+  - speakerName: 
+    text: "\u5148\u628A\u5B83\u5E26\u5728\u8EAB\u4E0A\u5427"
+    portrait: {fileID: 0}
+  dialogueChoices: []
+--- !u!114 &1965096711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965096705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d74ae10a9ea4a42926ac0e28cfead12, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  objectId: livingroom_old_photo
+  prompt: "Enter \u8C03\u67E5"
+  pickupMode: 1
+  item: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+  inventory: {fileID: 0}
+  dialogueUI: {fileID: 0}
+  inspectionDialogue: {fileID: 0}
+  directPrompt: "Enter \u83B7\u53D6"
+  inspectionPrompt: "Enter \u8C03\u67E5"
+  visibleStages: 
+  visibilityRequiredFlag: 
+  pickupStages: 
+  pickupRequiredFlag: 
+  completedFlag: old_photo_collected
+  visibilityRoot: {fileID: 0}
 --- !u!1 &1990345783
 GameObject:
   m_ObjectHideFlags: 0
