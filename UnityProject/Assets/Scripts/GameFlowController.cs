@@ -83,6 +83,8 @@ public class GameFlowController : MonoBehaviour
 
     public StoryStage CurrentStage => _currentStage;
     public int CurrentYear => _currentYear;
+    public IReadOnlyList<CalendarTravelRule> CalendarTravelRules =>
+        _calendarRules ?? Array.Empty<CalendarTravelRule>();
 
     // 房间外观等模块可以订阅这个事件。
     public event Action OnWorldContextChanged;

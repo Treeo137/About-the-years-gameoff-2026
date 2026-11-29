@@ -6,96 +6,73 @@ public class InventoryModel : MonoBehaviour
 {
     public const int Capacity = 8;
 
-    [Header("初始物品：用于测试，正式游戏可留空")]
+    [Header("初始物品，合并后总容量为8")]
     [SerializeField]
     private List<ItemData> items =
         new List<ItemData>();
 
-    [Header("初始信物：用于测试，正式游戏可留空")]
+    [Header("旧信物列表：启动时自动合并，之后请留空")]
     [SerializeField]
     private List<ItemData> relics =
         new List<ItemData>();
 
     public event Action Changed;
 
-    public ItemData GetItem(ItemCategory category, int index)
+    private void Awake()
     {
-        List<ItemData> list = GetList(category);
+        List<ItemData> initialItems = new List<ItemData>();
 
-        if (index < 0 || index >= list.Count)
+        initialItems.AddRange(items);
+        initialItems.AddRange(relics);
+
+        items.Clear();
+        relics.Clear();
+
+        foreach (ItemData item in initialItems)
         {
-            return null;
-        }
-
-        return list[index];
-    }
-
-    public ItemData CalendarRelic
-    {
-        get
-        {
-            foreach (ItemData relic in relics)
+            if (item == null || Contains(item))
             {
-                if (relic != null && relic.isCalendarRelic)
-                {
-                    return relic;
-                }
+                continue;
             }
 
+            if (items.Count >= Capacity)
+            {
+                Debug.LogWarning(
+                    "初始物品超过8件，多出的物品未加入。",
+                    this
+                );
+
+                break;
+            }
+
+            items.Add(item);
+        }
+    }
+
+    public ItemData GetItem(int index)
+    {
+        if (index < 0 || index >= items.Count)
+        {
             return null;
         }
+
+        return items[index];
     }
 
-    public bool Contains(ItemData item)
+    public List<ItemData> GetAllItems()
     {
-        if (item == null)
+        // 返回副本，避免UI直接修改背包。
+        return new List<ItemData>(items);
+    }
+
+    public bool Contains(ItemData target)
+    {
+        if (target == null)
         {
             return false;
         }
 
-        return ContainsInList(items, item) ||
-               ContainsInList(relics, item);
-    }
-
-    public bool TryAdd(ItemData item)
-    {
-        if (item == null || string.IsNullOrWhiteSpace(item.itemId))
-        {
-            Debug.LogWarning("物品没有配置有效的 Item ID。");
-            return false;
-        }
-
-        // 当前原型不做叠加，同一 ID 只能获得一次。
-        if (Contains(item))
-        {
-            return false;
-        }
-
-        List<ItemData> list = GetList(item.category);
-
-        if (list.Count >= Capacity)
-        {
-            Debug.LogWarning("该分类的背包已经满了。");
-            return false;
-        }
-
-        // 添加到末尾，所以会按获得顺序排列。
-        list.Add(item);
-
-        Changed?.Invoke();
-        return true;
-    }
-
-    private List<ItemData> GetList(ItemCategory category)
-    {
-        return category == ItemCategory.Item ? items : relics;
-    }
-
-    private bool ContainsInList(
-        List<ItemData> list,
-        ItemData target)
-    {
-        foreach (ItemData item in list)
+        foreach (ItemData item in items)
         {
             if (item == null)
             {
@@ -103,7 +80,7 @@ public class InventoryModel : MonoBehaviour
             }
 
             if (item == target ||
-                (!string.IsNullOrEmpty(target.itemId) &&
+                (!string.IsNullOrWhiteSpace(target.itemId) &&
                  item.itemId == target.itemId))
             {
                 return true;
@@ -112,19 +89,43 @@ public class InventoryModel : MonoBehaviour
 
         return false;
     }
-    public List<ItemData> GetCalendarRelics()
-    {
-        List<ItemData> result = new List<ItemData>();
 
-        foreach (ItemData relic in relics)
+    public bool TryAdd(ItemData item)
+    {
+        if (item == null ||
+            string.IsNullOrWhiteSpace(item.itemId))
         {
-            if (relic != null && relic.isCalendarRelic)
-            {
-                result.Add(relic);
-            }
+            Debug.LogWarning("物品没有有效的 Item ID。");
+            return false;
         }
 
-        return result;
+        if (Contains(item))
+        {
+            return false;
+        }
+
+        if (items.Count >= Capacity)
+        {
+            Debug.LogWarning("背包已满，最多容纳8件物品。");
+            return false;
+        }
+
+        items.Add(item);
+        Changed?.Invoke();
+
+        return true;
     }
 
+    // 以下是旧接口兼容，不再按分类筛选。
+    public ItemData GetItem(ItemCategory category, int index)
+    {
+        return GetItem(index);
+    }
+
+    public List<ItemData> GetCalendarRelics()
+    {
+        return GetAllItems();
+    }
+
+    public ItemData CalendarRelic => GetItem(0);
 }
