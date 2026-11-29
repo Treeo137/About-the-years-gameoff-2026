@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,10 +11,18 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private TMP_Text contentText;
     [Header("Portrait")]
     [SerializeField] private Image portraitImage;
+    [Header("Choices (Optional)")]
+    [SerializeField] private DialogueChoiceUI choiceUI;
 
-    private string[] currentLines;
+    private DialogueLine[] currentLines;
+    private DialogueChoice[] currentChoices;
     private int currentIndex;
     private Action onDialogueCompleted;
+    private Action onDialogueCancelled;
+
+    private bool completionPending;
+    private bool choiceResolutionPending;
+    private int pendingChoiceIndex = -1;
 
     private void ApplyLayout(Sprite portrait)
     {
@@ -49,41 +58,148 @@ public class DialogueUI : MonoBehaviour
 
     private void Awake()
     {
-        Close();
+        CloseInternal(false);
+    }
+
+    private void LateUpdate()
+    {
+        if (choiceResolutionPending)
+        {
+            ResolveConfiguredChoice();
+        }
+
+        if (completionPending)
+        {
+            CompleteDialogue();
+        }
     }
 
 
     
-public void Open(
-    string speaker,
-    string[] lines,
-    Action onCompleted = null,
-    Sprite portrait = null)
-{
-    if (lines == null || lines.Length == 0)
+    public void Open(
+        string speaker,
+        string[] lines,
+        Action onCompleted = null,
+        Sprite portrait = null)
     {
-        return;
+        if (lines == null || lines.Length == 0)
+        {
+            return;
+        }
+
+        DialogueLine[] convertedLines = new DialogueLine[lines.Length];
+
+        for (int index = 0; index < lines.Length; index++)
+        {
+            convertedLines[index] = new DialogueLine
+            {
+                speakerName = speaker,
+                text = lines[index],
+                portrait = portrait
+            };
+        }
+
+        Open(convertedLines, null, onCompleted);
     }
 
-    currentLines = lines;
-    currentIndex = 0;
-    onDialogueCompleted = onCompleted;
+    public void Open(
+        DialogueLine[] lines,
+        DialogueChoice[] choices = null,
+        Action onCompleted = null)
+    {
+        if (lines == null || lines.Length == 0)
+        {
+            return;
+        }
 
-    ApplyLayout(portrait);
+        Close();
 
-    speakerText.text = speaker;
-    contentText.text = currentLines[currentIndex];
+        currentLines = lines;
+        currentChoices = choices;
+        currentIndex = 0;
+        onDialogueCompleted = onCompleted;
 
-    IsOpen = true;
-    dialoguePanel.SetActive(true);
-}
+        IsOpen = true;
+        dialoguePanel.SetActive(true);
+        ShowCurrentLine();
+    }
 
+    public bool ShowChoices(
+        IReadOnlyList<string> choices,
+        Action<int> onSelected)
+    {
+        if (!IsOpen || completionPending || choiceResolutionPending ||
+            choiceUI == null || choiceUI.IsOpen)
+        {
+            return false;
+        }
+
+        return choiceUI.Show(choices, onSelected);
+    }
+
+    public bool OpenChoices(
+        IReadOnlyList<string> choices,
+        Action<int> onSelected)
+    {
+        return OpenChoices(
+            choices,
+            onSelected,
+            null,
+            null,
+            null
+        );
+    }
+
+    public bool OpenChoices(
+        IReadOnlyList<string> choices,
+        Action<int> onSelected,
+        Action onCancelled = null,
+        string title = null,
+        string body = null)
+    {
+        if (completionPending || choiceResolutionPending ||
+            (choiceUI != null && choiceUI.IsOpen) ||
+            choices == null || choices.Count == 0)
+        {
+            return false;
+        }
+
+        Close();
+
+        IsOpen = true;
+        onDialogueCancelled = onCancelled;
+        dialoguePanel.SetActive(true);
+        ApplyLayout(null);
+        speakerText.text = title ?? string.Empty;
+        contentText.text = body ?? string.Empty;
+
+        bool shown = choiceUI != null && choiceUI.Show(
+            choices,
+            selectedIndex =>
+            {
+                onDialogueCompleted = () =>
+                    onSelected?.Invoke(selectedIndex);
+
+                RequestCompletion();
+            },
+            Close
+        );
+
+        if (!shown)
+        {
+            CloseInternal(false);
+        }
+
+        return shown;
+    }
 
 
 
     public void NextLine()
     {
-        if (!IsOpen)
+        if (!IsOpen || completionPending || choiceResolutionPending ||
+            currentLines == null || currentLines.Length == 0 ||
+            (choiceUI != null && choiceUI.IsOpen))
         {
             return;
         }
@@ -92,29 +208,156 @@ public void Open(
 
         if (currentIndex >= currentLines.Length)
         {
-            Action callback = onDialogueCompleted;
-
-            Close();
-
-            callback?.Invoke();
+            ShowConfiguredChoicesOrComplete();
             return;
         }
 
-        contentText.text = currentLines[currentIndex];
+        ShowCurrentLine();
     }
 
+    private void ShowCurrentLine()
+    {
+        if (currentLines == null ||
+            currentIndex < 0 || currentIndex >= currentLines.Length)
+        {
+            return;
+        }
+
+        DialogueLine line = currentLines[currentIndex];
+        Sprite linePortrait = line != null ? line.portrait : null;
+
+        ApplyLayout(linePortrait);
+        speakerText.text = line != null ? line.speakerName : string.Empty;
+        contentText.text = line != null ? line.text : string.Empty;
+    }
+
+    private void ShowConfiguredChoicesOrComplete()
+    {
+        if (currentChoices == null || currentChoices.Length == 0)
+        {
+            RequestCompletion();
+            return;
+        }
+
+        string[] labels = new string[currentChoices.Length];
+
+        for (int index = 0; index < currentChoices.Length; index++)
+        {
+            DialogueChoice choice = currentChoices[index];
+            labels[index] = choice != null ? choice.text : string.Empty;
+        }
+
+        bool shown = choiceUI != null && choiceUI.Show(
+            labels,
+            SelectConfiguredChoice,
+            Close
+        );
+
+        if (!shown)
+        {
+            Debug.LogWarning(
+                "对话包含选项，但 DialogueChoiceUI 未正确绑定或正在使用。",
+                this
+            );
+        }
+    }
+
+    private void SelectConfiguredChoice(int index)
+    {
+        if (!IsOpen || currentChoices == null ||
+            index < 0 || index >= currentChoices.Length)
+        {
+            return;
+        }
+
+        choiceResolutionPending = true;
+        pendingChoiceIndex = index;
+    }
+
+    private void ResolveConfiguredChoice()
+    {
+        int selectedIndex = pendingChoiceIndex;
+        choiceResolutionPending = false;
+        pendingChoiceIndex = -1;
+
+        if (!IsOpen || currentChoices == null ||
+            selectedIndex < 0 || selectedIndex >= currentChoices.Length)
+        {
+            return;
+        }
+
+        DialogueChoice choice = currentChoices[selectedIndex];
+        DialogueLine[] followUpLines = choice != null
+            ? choice.followUpLines
+            : null;
+
+        currentChoices = null;
+
+        if (followUpLines == null || followUpLines.Length == 0)
+        {
+            RequestCompletion();
+            return;
+        }
+
+        currentLines = followUpLines;
+        currentIndex = 0;
+        ShowCurrentLine();
+    }
+
+    private void RequestCompletion()
+    {
+        if (!IsOpen || completionPending)
+        {
+            return;
+        }
+
+        completionPending = true;
+    }
+
+    private void CompleteDialogue()
+    {
+        if (!IsOpen || !completionPending)
+        {
+            return;
+        }
+
+        Action callback = onDialogueCompleted;
+        CloseInternal(false);
+        callback?.Invoke();
+    }
 
 
     public void Close()
     {
+        CloseInternal(true);
+    }
+
+    private void CloseInternal(bool invokeCancelled)
+    {
+        Action cancelled = invokeCancelled
+            ? onDialogueCancelled
+            : null;
+
         IsOpen = false;
         currentLines = null;
+        currentChoices = null;
         currentIndex = 0;
         onDialogueCompleted = null;
+        onDialogueCancelled = null;
+        completionPending = false;
+        choiceResolutionPending = false;
+        pendingChoiceIndex = -1;
+
+        if (choiceUI != null)
+        {
+            choiceUI.Hide();
+        }
 
         if (dialoguePanel != null)
         {
             dialoguePanel.SetActive(false);
         }
+
+        cancelled?.Invoke();
     }
 }
