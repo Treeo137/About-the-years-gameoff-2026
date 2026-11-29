@@ -12,6 +12,12 @@ public sealed class DisplayModeOption
 
 public sealed class GameSettingsController : MonoBehaviour
 {
+    private const string VolumePreferenceKey =
+        "settings.audio.masterVolume";
+
+    private const string DisplayPreferenceKey =
+        "settings.display.mode";
+
     [SerializeField]
     private DisplayModeOption[] displayModes =
     {
@@ -35,7 +41,7 @@ public sealed class GameSettingsController : MonoBehaviour
     };
 
     [SerializeField, Range(0f, 1f)]
-    private float masterVolume = 1f;
+    private float masterVolume = 0.8f;
 
     private int selectedDisplay;
 
@@ -52,8 +58,22 @@ public sealed class GameSettingsController : MonoBehaviour
 
     private void Awake()
     {
-        masterVolume = Mathf.Clamp01(masterVolume);
+        masterVolume = Mathf.Clamp01(
+            PlayerPrefs.GetFloat(VolumePreferenceKey, masterVolume));
+
+        selectedDisplay = Mathf.Clamp(
+            PlayerPrefs.GetInt(DisplayPreferenceKey, selectedDisplay),
+            0,
+            Mathf.Max(0, GetDisplayModeCount() - 1));
+
         AudioListener.volume = masterVolume;
+
+        // Do not resize the Unity editor window. The saved mode is applied
+        // only by a player build.
+        if (!Application.isEditor)
+        {
+            ApplyDisplayMode(GetSelectedDisplayMode());
+        }
     }
 
     public void ChangeDisplay(int direction)
@@ -67,7 +87,13 @@ public sealed class GameSettingsController : MonoBehaviour
             (selectedDisplay + Math.Sign(direction) + displayModes.Length)
             % displayModes.Length;
 
-        ApplyDisplayMode(GetSelectedDisplayMode());
+        if (!Application.isEditor)
+        {
+            ApplyDisplayMode(GetSelectedDisplayMode());
+        }
+
+        PlayerPrefs.SetInt(DisplayPreferenceKey, selectedDisplay);
+        PlayerPrefs.Save();
     }
 
     public void ChangeVolume(int direction)
@@ -77,10 +103,18 @@ public sealed class GameSettingsController : MonoBehaviour
             return;
         }
 
-        masterVolume = Mathf.Clamp01(
-            masterVolume + Math.Sign(direction) * 0.1f);
+        masterVolume = Mathf.Clamp01(Mathf.Round(
+            (masterVolume + Math.Sign(direction) * 0.1f) * 10f) / 10f);
 
         AudioListener.volume = masterVolume;
+
+        PlayerPrefs.SetFloat(VolumePreferenceKey, masterVolume);
+        PlayerPrefs.Save();
+    }
+
+    private int GetDisplayModeCount()
+    {
+        return displayModes == null ? 0 : displayModes.Length;
     }
 
     private DisplayModeOption GetSelectedDisplayMode()
