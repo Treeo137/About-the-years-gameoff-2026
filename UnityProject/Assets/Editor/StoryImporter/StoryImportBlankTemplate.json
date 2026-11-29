@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "items": [],
+  "scenes": [
+    {
+      "scenePath": "Assets/SCN_L01_LivingRoom.unity",
+      "interactions": [
+        {
+          "objectId": "",
+          "hierarchyPath": "Root/TargetObject",
+          "componentType": "Interactable2D",
+          "displayName": "",
+          "dialogueEntries": [],
+          "dialogueChoices": [],
+          "pickup": null
+        }
+      ]
+    }
+  ]
+}
