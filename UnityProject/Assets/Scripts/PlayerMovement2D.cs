@@ -24,7 +24,10 @@ public class PlayerMovement2D : MonoBehaviour
     }
     private void UpdateAnimation()
     {
-        if (animator == null)
+        if (animator == null ||
+            animator.runtimeAnimatorController == null ||
+            !animator.isActiveAndEnabled ||
+            !animator.isInitialized)
         {
             return;
         }

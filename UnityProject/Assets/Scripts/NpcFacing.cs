@@ -6,7 +6,11 @@ public class NpcFacing : MonoBehaviour
 
     public void FaceTowards(Transform target)
     {
-        if (_animator == null || target == null)
+        if (_animator == null ||
+            target == null ||
+            _animator.runtimeAnimatorController == null ||
+            !_animator.isActiveAndEnabled ||
+            !_animator.isInitialized)
         {
             return;
         }
