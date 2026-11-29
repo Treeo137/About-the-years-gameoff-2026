@@ -24,6 +24,10 @@ public class DialogueUI : MonoBehaviour
     private bool choiceResolutionPending;
     private int pendingChoiceIndex = -1;
 
+    private bool standaloneChoicePromptPending;
+    private string[] standaloneChoiceLabels;
+    private Action<int> standaloneChoiceSelected;
+
     private void ApplyLayout(Sprite portrait)
     {
         bool showPortrait = portrait != null;
@@ -121,6 +125,7 @@ public class DialogueUI : MonoBehaviour
 
         IsOpen = true;
         dialoguePanel.SetActive(true);
+        SetDialogueContentVisible(true);
         ShowCurrentLine();
     }
 
@@ -129,12 +134,13 @@ public class DialogueUI : MonoBehaviour
         Action<int> onSelected)
     {
         if (!IsOpen || completionPending || choiceResolutionPending ||
+            standaloneChoicePromptPending ||
             choiceUI == null || choiceUI.IsOpen)
         {
             return false;
         }
 
-        return choiceUI.Show(choices, onSelected);
+        return ShowChoicePage(choices, onSelected, null);
     }
 
     public bool OpenChoices(
@@ -158,7 +164,9 @@ public class DialogueUI : MonoBehaviour
         string body = null)
     {
         if (completionPending || choiceResolutionPending ||
+            standaloneChoicePromptPending ||
             (choiceUI != null && choiceUI.IsOpen) ||
+            choiceUI == null || !choiceUI.IsConfigured ||
             choices == null || choices.Count == 0)
         {
             return false;
@@ -169,19 +177,33 @@ public class DialogueUI : MonoBehaviour
         IsOpen = true;
         onDialogueCancelled = onCancelled;
         dialoguePanel.SetActive(true);
+        SetDialogueContentVisible(true);
         ApplyLayout(null);
         speakerText.text = title ?? string.Empty;
         contentText.text = body ?? string.Empty;
 
-        bool shown = choiceUI != null && choiceUI.Show(
-            choices,
-            selectedIndex =>
-            {
-                onDialogueCompleted = () =>
-                    onSelected?.Invoke(selectedIndex);
+        standaloneChoiceLabels = CopyChoices(choices);
+        standaloneChoiceSelected = selectedIndex =>
+        {
+            onDialogueCompleted = () =>
+                onSelected?.Invoke(selectedIndex);
 
-                RequestCompletion();
-            },
+            RequestCompletion();
+        };
+
+        bool hasPrompt =
+            !string.IsNullOrWhiteSpace(title) ||
+            !string.IsNullOrWhiteSpace(body);
+
+        if (hasPrompt)
+        {
+            standaloneChoicePromptPending = true;
+            return true;
+        }
+
+        bool shown = ShowChoicePage(
+            standaloneChoiceLabels,
+            standaloneChoiceSelected,
             Close
         );
 
@@ -193,13 +215,87 @@ public class DialogueUI : MonoBehaviour
         return shown;
     }
 
+    private string[] CopyChoices(IReadOnlyList<string> choices)
+    {
+        string[] result = new string[choices.Count];
+
+        for (int index = 0; index < choices.Count; index++)
+        {
+            result[index] = choices[index];
+        }
+
+        return result;
+    }
+
+    private bool ShowChoicePage(
+        IReadOnlyList<string> choices,
+        Action<int> onSelected,
+        Action onCancelled)
+    {
+        if (!IsOpen || choiceUI == null || choiceUI.IsOpen)
+        {
+            return false;
+        }
+
+        SetDialogueContentVisible(false);
+
+        bool shown = choiceUI.Show(
+            choices,
+            onSelected,
+            onCancelled
+        );
+
+        if (!shown)
+        {
+            SetDialogueContentVisible(true);
+        }
+
+        return shown;
+    }
+
+    private void ShowStandaloneChoicePage()
+    {
+        if (!standaloneChoicePromptPending)
+        {
+            return;
+        }
+
+        bool shown = ShowChoicePage(
+            standaloneChoiceLabels,
+            standaloneChoiceSelected,
+            Close
+        );
+
+        if (shown)
+        {
+            standaloneChoicePromptPending = false;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "无法显示对话选项，请检查 DialogueChoiceUI 配置。",
+                this
+            );
+        }
+    }
+
 
 
     public void NextLine()
     {
         if (!IsOpen || completionPending || choiceResolutionPending ||
-            currentLines == null || currentLines.Length == 0 ||
             (choiceUI != null && choiceUI.IsOpen))
+        {
+            return;
+        }
+
+        if (standaloneChoicePromptPending)
+        {
+            ShowStandaloneChoicePage();
+            return;
+        }
+
+        if (currentLines == null || currentLines.Length == 0)
         {
             return;
         }
@@ -226,6 +322,7 @@ public class DialogueUI : MonoBehaviour
         DialogueLine line = currentLines[currentIndex];
         Sprite linePortrait = line != null ? line.portrait : null;
 
+        SetDialogueContentVisible(true);
         ApplyLayout(linePortrait);
         speakerText.text = line != null ? line.speakerName : string.Empty;
         contentText.text = line != null ? line.text : string.Empty;
@@ -247,7 +344,7 @@ public class DialogueUI : MonoBehaviour
             labels[index] = choice != null ? choice.text : string.Empty;
         }
 
-        bool shown = choiceUI != null && choiceUI.Show(
+        bool shown = ShowChoicePage(
             labels,
             SelectConfiguredChoice,
             Close
@@ -255,6 +352,10 @@ public class DialogueUI : MonoBehaviour
 
         if (!shown)
         {
+            currentIndex = Mathf.Max(0, currentLines.Length - 1);
+            SetDialogueContentVisible(true);
+            ShowCurrentLine();
+
             Debug.LogWarning(
                 "对话包含选项，但 DialogueChoiceUI 未正确绑定或正在使用。",
                 this
@@ -301,6 +402,7 @@ public class DialogueUI : MonoBehaviour
 
         currentLines = followUpLines;
         currentIndex = 0;
+        SetDialogueContentVisible(true);
         ShowCurrentLine();
     }
 
@@ -347,6 +449,9 @@ public class DialogueUI : MonoBehaviour
         completionPending = false;
         choiceResolutionPending = false;
         pendingChoiceIndex = -1;
+        standaloneChoicePromptPending = false;
+        standaloneChoiceLabels = null;
+        standaloneChoiceSelected = null;
 
         if (choiceUI != null)
         {
@@ -359,5 +464,39 @@ public class DialogueUI : MonoBehaviour
         }
 
         cancelled?.Invoke();
+    }
+
+    private void SetDialogueContentVisible(bool visible)
+    {
+        if (speakerText != null)
+        {
+            speakerText.gameObject.SetActive(visible);
+        }
+
+        if (contentText != null)
+        {
+            contentText.gameObject.SetActive(visible);
+        }
+
+        if (!visible)
+        {
+            if (portraitImage != null)
+            {
+                portraitImage.gameObject.SetActive(false);
+            }
+
+            return;
+        }
+
+        Sprite portrait = null;
+
+        if (currentLines != null &&
+            currentIndex >= 0 && currentIndex < currentLines.Length &&
+            currentLines[currentIndex] != null)
+        {
+            portrait = currentLines[currentIndex].portrait;
+        }
+
+        ApplyLayout(portrait);
     }
 }
