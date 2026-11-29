@@ -257,7 +257,7 @@ GameObject:
   - component: {fileID: 103146496}
   - component: {fileID: 103146495}
   m_Layer: 6
-  m_Name: INT_Corridor_PlayerRoomDoor
+  m_Name: INT_Corridor_StorageRoomDoor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -277,7 +277,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectId: 
   prompt: "Enter \u8C03\u67E5"
-  _targetSceneName: SCN_L01_PlayerRoom
+  _targetSceneName: SCN_L01_StorageRoom
   _targetEntryId: FromCorridor
   _doorAnimator: {fileID: 0}
   _openTrigger: Open
@@ -478,7 +478,7 @@ GameObject:
   - component: {fileID: 480487472}
   - component: {fileID: 480487471}
   m_Layer: 0
-  m_Name: Spawn_FromStorageRoom
+  m_Name: Spawn_FromPlayerRoom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -496,7 +496,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26f5694ebb8b2544599329048c959a74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _entryId: FromStorageRoom
+  _entryId: FromPlayerRoom
   _cameraAnchor: {fileID: 1526962882}
 --- !u!4 &480487472
 Transform:
@@ -1000,7 +1000,7 @@ GameObject:
   - component: {fileID: 860178724}
   - component: {fileID: 860178723}
   m_Layer: 0
-  m_Name: Spawn_FromPlayerRoom
+  m_Name: Spawn_FromStorageRoom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1018,7 +1018,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26f5694ebb8b2544599329048c959a74, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _entryId: FromPlayerRoom
+  _entryId: FromStorageRoom
   _cameraAnchor: {fileID: 1526962882}
 --- !u!4 &860178724
 Transform:
@@ -1475,7 +1475,7 @@ GameObject:
   - component: {fileID: 1472069073}
   - component: {fileID: 1472069072}
   m_Layer: 6
-  m_Name: 'INT_Corridor_StorageRoomDoor '
+  m_Name: 'INT_Corridor_PlayerRoomDoor '
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1495,7 +1495,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   objectId: 
   prompt: "Enter \u8C03\u67E5"
-  _targetSceneName: SCN_L01_StorageRoom
+  _targetSceneName: SCN_L01_PlayerRoom
   _targetEntryId: FromCorridor
   _doorAnimator: {fileID: 0}
   _openTrigger: Open
