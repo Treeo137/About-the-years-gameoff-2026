@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fd5c182a2d0d245acd206f42fbe130, type: 3}
+  m_Name: SO_CLUE_C04_RepresentativeObject
+  m_EditorClassIdentifier:
+  clueId: CLUE_C04
+  displayName: "\u4EE3\u8868\u6027\u7269\u4EF6"
+  description: "\u4E0E\u7167\u7247\u548C\u6587\u5B57\u63CF\u8FF0\u5B8C\u5168\u4E00\u81F4\uFF0C\u9A8C\u8BC1\u8BE5\u65E5\u671F\u5177\u6709\u8D85\u8D8A\u610F\u4E49\u3002\u9700\u4E0E\u65E5\u671F\u4FE1\u606F\u4E92\u76F8\u9A8C\u8BC1\u624D\u80FD\u6210\u4E3A\u7A7F\u8D8A\u951A\u70B9\u3002"
+  sourceDescription: "\u62FE\u5728\u5E74\u5386\u4E2D\u5FC3\u5C55\u793A\u67DC\u5C4B"
+  icon: {fileID: 0}
+  category: 1
+  sortOrder: 4
+  tags: []
+  isRedHerring: 0

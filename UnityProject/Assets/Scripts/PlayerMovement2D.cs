@@ -70,6 +70,21 @@ public class PlayerMovement2D : MonoBehaviour
                 dialogueUI.Close();
             }
 
+            if (Input.GetKeyDown(KeyCode.Escape) &&
+                DialogueSystem.Instance != null &&
+                DialogueSystem.Instance.IsOpen)
+            {
+                DialogueSystem.Instance.Close();
+            }
+
+            return;
+        }
+
+        // 新对话系统期间禁止移动，Enter 用于翻页。
+        if (DialogueSystem.Instance != null && DialogueSystem.Instance.IsOpen)
+        {
+            moveInput = Vector2.zero;
+            if (ConfirmPressed()) DialogueSystem.Instance.Advance();
             return;
         }
 
@@ -100,7 +115,8 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (dialogueUI != null && dialogueUI.IsOpen)
+        if ((DialogueSystem.Instance != null && DialogueSystem.Instance.IsOpen) ||
+            (dialogueUI != null && dialogueUI.IsOpen))
         {
             moveInput = Vector2.zero;
         }

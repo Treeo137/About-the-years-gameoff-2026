@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4275d92fb2ac2c40aabfd67b0d70ec6, type: 3}
+  m_Name: SO_INFER_TEST_DATE
+  m_EditorClassIdentifier: 
+  inferenceId: TEST_INF_DATE
+  question: "[TEST] \u6839\u636E\u4E24\u6761\u7EBF\u7D22\u63A8\u7406\u51FA\u6B63\u786E\u65E5\u671F\u3002"
+  requiredClueIds:
+  - TEST_CLUE_A
+  - TEST_CLUE_B
+  requiredInferenceIds: []
+  answerType: 1
+  correctAnswer: 2001-06-15
+  answers: []
+  successFeedback: "\u2014\u2014\u8FD9\u662F\u6B63\u786E\u7684\uFF01\u65E5\u8BB0\u91CC\u63D0\u5230\u7684\u90A3\u5929\u786E\u5B9E\u53D1\u751F\u4E86\u4EC0\u4E48\u3002"
+  failureFeedback: "\u2014\u2014\u65E5\u671F\u4E0D\u5339\u914D\uFF0C\u518D\u60F3\u60F3\u3002"
+  hintText: "\u63D0\u793A\uFF1A\u7B54\u6848\u5728 2000-2005 \u5E74\u4E4B\u95F4\uFF0C\u662F
+    6 \u6708\u4E2D\u65EC\u7684\u67D0\u4E00\u5929\u3002"
+  hintThreshold: 3

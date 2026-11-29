@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32b74721f17478440a93659edba75383, type: 3}
+  m_Name: SO_PUZZLE_TEST
+  m_EditorClassIdentifier: 
+  puzzleId: TEST_PUZZLE
+  displayName: "[TEST] \u7A7F\u8D8A\u89E6\u53D1"
+  puzzleDescription: "[TEST] \u5F53\u63A8\u7406\u5B8C\u6210\u65F6\uFF0C\u7A7F\u8D8A\u529F\u80FD\u88AB\u89E3\u9501\u3002"
+  hintText: "[TEST] \u5148\u63A8\u7406\u51FA\u6B63\u786E\u65E5\u671F\u3002"
+  requiredClueIds:
+  - TEST_CLUE_A
+  - TEST_CLUE_B
+  requiredInferenceIds:
+  - TEST_INF_DATE
+  conditions: []
+  autoSolveWhenAllPrereqsMet: 1

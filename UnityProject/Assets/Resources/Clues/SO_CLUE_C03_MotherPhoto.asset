@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fd5c182a2d0d245acd206f42fbe130, type: 3}
+  m_Name: SO_CLUE_C03_MotherPhoto
+  m_EditorClassIdentifier:
+  clueId: CLUE_C03
+  displayName: "\u6BCD\u4EB2\u5E74\u8F7B\u7167\u7247"
+  description: "\u7167\u7247\u80CC\u9762\u5199\u6709\u65E5\u671F\uFF0C\u5E74\u5386\u9875\u5386\u8BB0\u5F55\u7740\u7167\u7247\u5BF9\u5E94\u4E8B\u4EF6\u3002\u7528\u4E8E\u786E\u8BA4\u4EBA\u7269\u4E0E\u4E8B\u4EF6\u7684\u5173\u8054\u3002"
+  sourceDescription: "\u62FE\u5728\u5929\u82B1\u67DC\u9EC4\u7BB1\u4E2D\u627E\u5230"
+  icon: {fileID: 0}
+  category: 0
+  sortOrder: 3
+  tags: []
+  isRedHerring: 0

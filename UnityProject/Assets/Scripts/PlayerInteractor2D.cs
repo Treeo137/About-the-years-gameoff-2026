@@ -16,7 +16,8 @@ public class PlayerInteractor2D : MonoBehaviour
     {
         bool blocked =
             (dialogueUI != null && dialogueUI.IsOpen) ||
-            (inventoryUI != null && inventoryUI.IsOpen);
+            (inventoryUI != null && inventoryUI.IsOpen) ||
+            (DialogueSystem.Instance != null && DialogueSystem.Instance.IsOpen);
 
         if (blocked ||
             Input.GetKeyDown(KeyCode.F) ||

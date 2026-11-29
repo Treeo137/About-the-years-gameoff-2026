@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32b74721f17478440a93659edba75383, type: 3}
+  m_Name: SO_PUZZLE_Level1Calendar
+  m_EditorClassIdentifier:
+  puzzleId: PUZZLE_LEVEL1_CALENDAR
+  displayName: "\u5E74\u5386\u8F93\u5165\u6846"
+  puzzleDescription: "\u6536\u96C6\u6240\u6709\u7EBF\u7D22\u540E\uFF0C\u5728\u5E74\u5386\u8F93\u5165\u6846\u4E2D\u63D0\u4EA4\u7A7F\u8D8A\u951A\u70B9\u65E5\u671F\u3002"
+  hintText: "\u9700\u8981\u65E5\u8BB0\u672C\u3001\u5E74\u5386\u7B14\u8BB0\u3001\u6BCD\u4EB2\u7167\u7247\u548C\u4EE3\u8868\u6027\u7269\u4EF6\u56DB\u9879\u7EBF\u7D22\u5168\u90E8\u83B7\u53D6\u3002"
+  conditions:
+  - type: 0
+    targetId: CLUE_C01
+    expectedBool: 1
+    expectedString:
+  - type: 0
+    targetId: CLUE_C02
+    expectedBool: 1
+    expectedString:
+  - type: 0
+    targetId: CLUE_C03
+    expectedBool: 1
+    expectedString:
+  - type: 0
+    targetId: CLUE_C04
+    expectedBool: 1
+    expectedString:

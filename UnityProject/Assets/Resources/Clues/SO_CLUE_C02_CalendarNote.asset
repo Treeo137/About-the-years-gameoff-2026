@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91fd5c182a2d0d245acd206f42fbe130, type: 3}
+  m_Name: SO_CLUE_C02_CalendarNote
+  m_EditorClassIdentifier:
+  clueId: CLUE_C02
+  displayName: "\u5E74\u5386\u7B14\u8BB0"
+  description: "\u5E74\u5386\u4E2D\u67D0\u4E00\u65E5\u88AB\u624B\u7B14\u5708\u9009\uFF0C\u7559\u8272\u6D8B\u67F1\u7684\u6279\u6CE8\u9690\u7EA6\u8FD9\u4E00\u5929\u6709\u7279\u6B8A\u610F\u4E49\u3002\u7528\u4E8E\u7F29\u5C0F\u5230\u5177\u4F53\u65E5\u671F\u3002"
+  sourceDescription: "\u62FE\u5728\u5E74\u5386\u67DC\u5C4B\u5899\u4E0A\u7684\u5E74\u5386\u4E0A\u53D1\u73B0"
+  icon: {fileID: 0}
+  category: 1
+  sortOrder: 2
+  tags: []
+  isRedHerring: 0
