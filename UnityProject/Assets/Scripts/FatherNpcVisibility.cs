@@ -2,10 +2,30 @@ using UnityEngine;
 
 public class FatherNpcVisibility : MonoBehaviour
 {
+    private GameFlowController flow;
+
     private void Start()
     {
-        GameFlowController flow = GameFlowController.Instance;
+        flow = GameFlowController.Instance;
 
+        if (flow != null)
+        {
+            flow.OnWorldContextChanged += RefreshVisibility;
+        }
+
+        RefreshVisibility();
+    }
+
+    private void OnDestroy()
+    {
+        if (flow != null)
+        {
+            flow.OnWorldContextChanged -= RefreshVisibility;
+        }
+    }
+
+    private void RefreshVisibility()
+    {
         if (flow != null &&
             flow.CurrentStage == StoryStage.HomePast2014)
         {

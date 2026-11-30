@@ -236,6 +236,8 @@ public class StoryPickup2D : WorldInteractable2D
             return;
         }
 
+        GameAudioController.PlayItemPickup();
+
         if (!string.IsNullOrWhiteSpace(completedFlag))
         {
             flow.SetFlag(completedFlag, true);

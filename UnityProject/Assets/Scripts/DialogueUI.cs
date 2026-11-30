@@ -289,6 +289,8 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
+        GameAudioController.PlayDialogueAdvance();
+
         if (standaloneChoicePromptPending)
         {
             ShowStandaloneChoicePage();

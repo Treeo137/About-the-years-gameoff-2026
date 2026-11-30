@@ -176,6 +176,7 @@ public class DialogueChoiceUI : MonoBehaviour
         selectedIndex =
             (index + spawnedChoices.Count) % spawnedChoices.Count;
 
+        GameAudioController.PlayChoiceMove();
         RefreshSelectionVisual();
     }
 
@@ -211,6 +212,7 @@ public class DialogueChoiceUI : MonoBehaviour
         }
 
         Action<int> callback = onChoiceSelected;
+        GameAudioController.PlayChoiceConfirm();
         Hide();
         callback?.Invoke(index);
     }
