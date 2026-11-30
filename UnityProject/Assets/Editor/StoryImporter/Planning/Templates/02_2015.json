@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "items": [],
+  "scenes": [
+    { "scenePath": "Assets/SCN_L01_Bathroom.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_Corridor.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_LivingRoom.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_ParentRoom.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_PlayerRoom.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_StorageRoom.unity", "interactions": [] },
+    { "scenePath": "Assets/SCN_L01_Study.unity", "interactions": [] }
+  ]
+}

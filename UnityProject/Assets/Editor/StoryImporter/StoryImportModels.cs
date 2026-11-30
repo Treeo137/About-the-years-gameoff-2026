@@ -62,6 +62,9 @@ public sealed class StoryInteractionImport
     public string displayName;
     public StoryDialogueLineImport[] dialogueEntries;
     public StoryDialogueChoiceImport[] dialogueChoices;
+    public string[] availableStages;
+    public string requiredFlag;
+    public string completedFlag;
     public StoryPickupImport pickup;
 }
 
