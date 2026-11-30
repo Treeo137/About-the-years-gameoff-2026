@@ -13,6 +13,11 @@ public class SceneExitTrigger : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        Debug.Log(
+    $"出口 {gameObject.name} 检测到：{other.gameObject.name}",
+    this
+);
+
         if (other.GetComponentInParent<PlayerMovement2D>() == null)
         {
             return;
