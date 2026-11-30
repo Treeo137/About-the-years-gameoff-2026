@@ -40,6 +40,9 @@ public class InventoryUI : MonoBehaviour
     [Header("颜色")]
     [SerializeField] private Color normalTextColor = Color.white;
 
+    [Tooltip("物品、设置和底部说明的普通文字颜色")]
+    [SerializeField] private Color contentTextColor = Color.black;
+
     [SerializeField]
     private Color selectedTextColor =
         new Color(1f, 0.85f, 0.25f);
@@ -370,6 +373,8 @@ public class InventoryUI : MonoBehaviour
 
     private void Refresh()
     {
+        infoText.color = contentTextColor;
+
         for (int i = 0; i < tabTexts.Length; i++)
         {
             tabTexts[i].color = i == selectedTab
@@ -410,7 +415,7 @@ public class InventoryUI : MonoBehaviour
             slotTexts[i].color =
                 inContent && i == selectedSlot
                     ? selectedTextColor
-                    : normalTextColor;
+                    : contentTextColor;
 
             if (slotIcons != null && i < slotIcons.Length &&
                 slotIcons[i] != null)
@@ -471,7 +476,7 @@ public class InventoryUI : MonoBehaviour
 
             digitTexts[i].color = selected
                 ? selectedTextColor
-                : normalTextColor;
+                : contentTextColor;
         }
 
         infoText.text = item == null
@@ -510,7 +515,7 @@ public class InventoryUI : MonoBehaviour
             settingTexts[i].color =
                 inContent && i == selectedSetting
                     ? selectedTextColor
-                    : normalTextColor;
+                    : contentTextColor;
         }
 
         switch (selectedSetting)
