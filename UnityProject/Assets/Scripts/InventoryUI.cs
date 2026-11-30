@@ -348,11 +348,22 @@ public class InventoryUI : MonoBehaviour
             }
             else if (selectedSetting == 2)
             {
-                infoText.text = "英语版本尚未接入，当前使用简体中文。";
+                infoText.text = "当前版本仅支持简体中文。";
             }
             else
             {
-                infoText.text = "标题界面及保存接口尚未接入。";
+                Close();
+
+                if (!GameRoot.TryReturnToTitle(
+                        "SCN_Title", out string message))
+                {
+                    Open();
+                    selectedTab = 2;
+                    selectedSetting = 3;
+                    inContent = true;
+                    Refresh();
+                    infoText.text = message;
+                }
             }
         }
     }
@@ -491,7 +502,7 @@ public class InventoryUI : MonoBehaviour
             Mathf.RoundToInt(settingsController.MasterVolume * 100f) +
             "% >";
 
-        settingTexts[2].text = "语言    简体中文";
+        settingTexts[2].text = "语言    简体中文（固定）";
         settingTexts[3].text = "返回标题";
 
         for (int i = 0; i < settingTexts.Length; i++)
@@ -516,12 +527,12 @@ public class InventoryUI : MonoBehaviour
 
             case 2:
                 infoText.text =
-                    "英语版本尚未接入，当前使用简体中文。";
+                    "当前版本仅支持简体中文。";
                 break;
 
             case 3:
                 infoText.text =
-                    "标题界面及保存接口尚未接入。";
+                    "按 Enter 返回标题；未保存的进度会丢失。";
                 break;
         }
     }
@@ -593,16 +604,19 @@ public class InventoryUI : MonoBehaviour
         switch (result.Type)
         {
             case TravelValidationResultType.Success:
+                GameAudioController.PlayCalendarCorrect();
                 Close();
                 ExecuteTravel(
                     originalStage, item, year, month, day, previousFocus);
                 break;
 
             case TravelValidationResultType.IncorrectAnswer:
+                GameAudioController.PlayCalendarIncorrect();
                 infoText.text = "这个物品与日期没有产生变化。";
                 break;
 
             case TravelValidationResultType.ShowHint:
+                GameAudioController.PlayCalendarIncorrect();
                 infoText.text = travelCoordinator.GetHint(originalStage);
                 break;
 
@@ -721,16 +735,30 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        bool success = flow.TryCalendarTravel(
+        bool accepted = flow.TryCalendarTravel(
             item,
             year,
             month,
             day,
+            (succeeded, failureMessage) =>
+            {
+                if (succeeded)
+                {
+                    travelCoordinator.ResetFailuresAfterSuccess(
+                        originalStage);
+                    return;
+                }
+
+                RestoreCalendarFeedback(
+                    string.IsNullOrWhiteSpace(failureMessage)
+                        ? "穿越失败，已返回原地图。"
+                        : failureMessage,
+                    previousFocus);
+            },
             out string message);
 
-        if (success)
+        if (accepted)
         {
-            travelCoordinator.ResetFailuresAfterSuccess(originalStage);
             return;
         }
 

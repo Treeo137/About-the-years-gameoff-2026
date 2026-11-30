@@ -1,4 +1,5 @@
 using System.Collections;
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -67,6 +68,23 @@ public class SceneTransitionController : MonoBehaviour
         string openTrigger = "Open",
         float openingDuration = 0f)
     {
+        return TryTransition(
+            sceneName,
+            entryId,
+            doorAnimator,
+            openTrigger,
+            openingDuration,
+            null);
+    }
+
+    public bool TryTransition(
+        string sceneName,
+        string entryId,
+        Animator doorAnimator,
+        string openTrigger,
+        float openingDuration,
+        Action<bool, string> onCompleted)
+    {
         if (_isTransitioning)
         {
             return false;
@@ -100,13 +118,15 @@ public class SceneTransitionController : MonoBehaviour
 
         // 立即锁定，避免同一帧多个出口重复触发。
         _isTransitioning = true;
+        GameAudioController.PlaySceneTransition();
 
         StartCoroutine(TransitionRoutine(
             sceneName,
             entryId,
             doorAnimator,
             openTrigger,
-            openingDuration
+            openingDuration,
+            onCompleted
         ));
 
         return true;
@@ -117,8 +137,13 @@ public class SceneTransitionController : MonoBehaviour
         string entryId,
         Animator doorAnimator,
         string openTrigger,
-        float openingDuration)
+        float openingDuration,
+        Action<bool, string> onCompleted)
     {
+        string sourceSceneName = SceneManager.GetActiveScene().name;
+        Vector3 sourcePlayerPosition = _playerMovement.transform.position;
+        Vector3 sourceCameraPosition = _mainCamera.transform.position;
+
         bool movementWasEnabled = _playerMovement.enabled;
         bool interactorWasEnabled = _playerInteractor.enabled;
         bool inventoryWasEnabled =
@@ -153,40 +178,23 @@ public class SceneTransitionController : MonoBehaviour
             LoadSceneMode.Single
         );
 
+        if (operation == null)
+        {
+            yield return FinishTransition(
+                movementWasEnabled,
+                interactorWasEnabled,
+                inventoryWasEnabled,
+                false,
+                "无法开始加载目标场景。",
+                onCompleted);
+            yield break;
+        }
+
         while (!operation.isDone)
         {
             yield return null;
         }
-        if (_characterAppearance != null)
-        {
-            _characterAppearance.ApplyCurrentStage();
-        }
-
-        bool shouldFaceDown =
-    entryId == "FromTimeTravel" ||
-    entryId == "FromHomeOutside" ||
-    entryId == "FromDorm" ||
-    entryId == "FromPast2014";
-
-        if (shouldFaceDown)
-        {
-            _playerMovement.ResetFacingDown();
-        }
-
-
-        SceneEntryPoint targetEntry = null;
-
-        SceneEntryPoint[] entries =
-            FindObjectsOfType<SceneEntryPoint>();
-
-        foreach (SceneEntryPoint entry in entries)
-        {
-            if (entry.EntryId == entryId)
-            {
-                targetEntry = entry;
-                break;
-            }
-        }
+        SceneEntryPoint targetEntry = FindEntry(entryId);
 
         if (targetEntry != null)
         {
@@ -205,15 +213,87 @@ public class SceneTransitionController : MonoBehaviour
             }
 
             Physics2D.SyncTransforms();
+
+            if (_characterAppearance != null)
+            {
+                _characterAppearance.ApplyCurrentStage();
+            }
+
+            bool shouldFaceDown =
+                entryId == "FromTimeTravel" ||
+                entryId == "FromHomeOutside" ||
+                entryId == "FromDorm" ||
+                entryId == "FromPast2014";
+
+            if (shouldFaceDown)
+            {
+                _playerMovement.ResetFacingDown();
+            }
         }
         else
         {
-            Debug.LogError(
+            string error =
                 "目标地图缺少出生点：" + entryId +
-                "。请停止测试并检查配置。"
-            );
+                "。已返回切换前的地图。";
+            Debug.LogError(error, this);
+
+            AsyncOperation recovery = SceneManager.LoadSceneAsync(
+                sourceSceneName,
+                LoadSceneMode.Single);
+
+            if (recovery != null)
+            {
+                while (!recovery.isDone)
+                {
+                    yield return null;
+                }
+
+                _playerMovement.transform.position = sourcePlayerPosition;
+                _mainCamera.transform.position = sourceCameraPosition;
+                Physics2D.SyncTransforms();
+            }
+
+            yield return FinishTransition(
+                movementWasEnabled,
+                interactorWasEnabled,
+                inventoryWasEnabled,
+                false,
+                error,
+                onCompleted);
+            yield break;
         }
 
+        yield return FinishTransition(
+            movementWasEnabled,
+            interactorWasEnabled,
+            inventoryWasEnabled,
+            true,
+            string.Empty,
+            onCompleted);
+    }
+
+    private SceneEntryPoint FindEntry(string entryId)
+    {
+        SceneEntryPoint[] entries = FindObjectsOfType<SceneEntryPoint>();
+        foreach (SceneEntryPoint entry in entries)
+        {
+            if (entry.EntryId == entryId)
+            {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    private IEnumerator FinishTransition(
+        bool movementWasEnabled,
+        bool interactorWasEnabled,
+        bool inventoryWasEnabled,
+        bool succeeded,
+        string message,
+        Action<bool, string> onCompleted)
+    {
         yield return FadeTo(0f, _fadeInDuration);
 
         _playerMovement.enabled = movementWasEnabled;
@@ -225,6 +305,16 @@ public class SceneTransitionController : MonoBehaviour
         }
 
         _isTransitioning = false;
+
+        onCompleted?.Invoke(succeeded, message);
+    }
+
+    public void RefreshCharacterAppearance()
+    {
+        if (_characterAppearance != null)
+        {
+            _characterAppearance.ApplyCurrentStage();
+        }
     }
 
     private IEnumerator FadeTo(float targetAlpha, float duration)

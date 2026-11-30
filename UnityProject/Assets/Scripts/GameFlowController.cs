@@ -89,6 +89,8 @@ public class GameFlowController : MonoBehaviour
     // 房间外观等模块可以订阅这个事件。
     public event Action OnWorldContextChanged;
     public event Action<string, bool> OnFlagChanged;
+    public event Action<StoryStage, StoryStage> OnContextTransitionCompleted;
+    public event Action<StoryStage, string> OnContextTransitionFailed;
 
     private void Awake()
     {
@@ -160,6 +162,18 @@ public class GameFlowController : MonoBehaviour
         int day,
         out string message)
     {
+        return TryCalendarTravel(
+            relic, year, month, day, null, out message);
+    }
+
+    public bool TryCalendarTravel(
+        ItemData relic,
+        int year,
+        int month,
+        int day,
+        Action<bool, string> onCompleted,
+        out string message)
+    {
         if (_calendarRules != null)
         {
             foreach (CalendarTravelRule rule in _calendarRules)
@@ -184,6 +198,7 @@ public class GameFlowController : MonoBehaviour
                     rule.year,
                     rule.targetSceneName,
                     rule.targetEntryId,
+                    onCompleted,
                     out message
                 );
             }
@@ -216,6 +231,7 @@ public class GameFlowController : MonoBehaviour
                     rule.targetYear,
                     rule.targetSceneName,
                     rule.targetEntryId,
+                    null,
                     out message
                 );
             }
@@ -230,6 +246,7 @@ public class GameFlowController : MonoBehaviour
         int nextYear,
         string sceneName,
         string entryId,
+        Action<bool, string> callerCompletion,
         out string message)
     {
         SceneTransitionController transition =
@@ -250,7 +267,36 @@ public class GameFlowController : MonoBehaviour
 
         bool accepted = transition.TryTransition(
             sceneName,
-            entryId
+            entryId,
+            null,
+            "Open",
+            0f,
+            (succeeded, failureMessage) =>
+            {
+                if (succeeded)
+                {
+                    OnWorldContextChanged?.Invoke();
+                    OnContextTransitionCompleted?.Invoke(
+                        previousStage, nextStage);
+                    callerCompletion?.Invoke(true, string.Empty);
+                    return;
+                }
+
+                _currentStage = previousStage;
+                _currentYear = previousYear;
+                transition.RefreshCharacterAppearance();
+                OnWorldContextChanged?.Invoke();
+                OnContextTransitionFailed?.Invoke(
+                    previousStage,
+                    string.IsNullOrWhiteSpace(failureMessage)
+                        ? "地图切换失败，已返回原地图。"
+                        : failureMessage);
+                callerCompletion?.Invoke(
+                    false,
+                    string.IsNullOrWhiteSpace(failureMessage)
+                        ? "地图切换失败，已返回原地图。"
+                        : failureMessage);
+            }
         );
 
         if (!accepted)
@@ -261,8 +307,6 @@ public class GameFlowController : MonoBehaviour
             message = "暂时无法切换，请检查场景配置。";
             return false;
         }
-
-        OnWorldContextChanged?.Invoke();
 
         message = "";
         return true;
