@@ -7,10 +7,7 @@
       "displayName": "旧照片",
       "description": "一张有些泛黄的照片。",
       "category": "Relic",
-      "icon": {
-        "assetPath": "Assets/Art/UI/Items.png",
-        "spriteName": "old_photo"
-      },
+      "icon": null,
       "setIsCalendarRelic": true,
       "isCalendarRelic": true,
       "setTargetYear": true,
@@ -39,10 +36,7 @@
             {
               "speakerName": "我",
               "text": "要把它带走吗？",
-              "portrait": {
-                "assetPath": "Assets/Art/Characters/Protraits/Player.png",
-                "spriteName": "Player_Thinking"
-              }
+              "portrait": null
             }
           ],
           "dialogueChoices": [

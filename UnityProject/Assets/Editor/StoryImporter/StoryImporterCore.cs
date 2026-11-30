@@ -111,6 +111,8 @@ public static class StoryImporterCore
                         transform.GetComponent<Interactable2D>();
                     StoryPickup2D pickup =
                         transform.GetComponent<StoryPickup2D>();
+                    DialogueWorldInteractable2D worldDialogue =
+                        transform.GetComponent<DialogueWorldInteractable2D>();
 
                     if (dialogue == null && pickup == null)
                     {
@@ -120,7 +122,8 @@ public static class StoryImporterCore
                     interactions.Add(ExportInteraction(
                         transform.gameObject,
                         dialogue,
-                        pickup
+                        pickup,
+                        worldDialogue
                     ));
                 }
             }
@@ -183,11 +186,7 @@ public static class StoryImporterCore
                     displayName = "旧照片",
                     description = "一张有些泛黄的照片。",
                     category = "Relic",
-                    icon = new StorySpriteReference
-                    {
-                        assetPath = "Assets/Art/UI/Items.png",
-                        spriteName = "old_photo"
-                    },
+                    icon = null,
                     setIsCalendarRelic = true,
                     isCalendarRelic = true,
                     setTargetYear = true,
@@ -305,7 +304,9 @@ public static class StoryImporterCore
             }
         }
 
-        if (document.scenes != null)
+        if ((scope & (StoryImportScope.Dialogues |
+                      StoryImportScope.Pickups)) != 0 &&
+            document.scenes != null)
         {
             var scenePaths = new HashSet<string>();
 
@@ -545,7 +546,10 @@ public static class StoryImporterCore
         if ((scope & StoryImportScope.Dialogues) != 0 &&
             (interaction.dialogueEntries != null ||
              interaction.dialogueChoices != null ||
-             interaction.displayName != null))
+             interaction.displayName != null ||
+             interaction.availableStages != null ||
+             interaction.requiredFlag != null ||
+             interaction.completedFlag != null))
         {
             Interactable2D dialogue = target.GetComponent<Interactable2D>();
 
@@ -558,6 +562,31 @@ public static class StoryImporterCore
             }
 
             ValidateDialogue(interaction, scenePath, report);
+
+            bool hasWorldSettings =
+                interaction.availableStages != null ||
+                interaction.requiredFlag != null ||
+                interaction.completedFlag != null;
+
+            if (hasWorldSettings &&
+                target.GetComponent<DialogueWorldInteractable2D>() == null)
+            {
+                report.Add(
+                    StoryImportSeverity.Error,
+                    "Stage/Flag dialogue settings require " +
+                    "DialogueWorldInteractable2D on " +
+                    GetHierarchyPath(target)
+                );
+            }
+
+            ValidateStages(
+                interaction.availableStages,
+                scenePath + " availableStages",
+                report
+            );
+            WarnFlag(interaction.requiredFlag, scenePath, report);
+            WarnFlag(interaction.completedFlag, scenePath, report);
+
         }
 
         if ((scope & StoryImportScope.Pickups) != 0 &&
@@ -983,6 +1012,36 @@ public static class StoryImporterCore
 
         serialized.ApplyModifiedProperties();
         EditorUtility.SetDirty(dialogue);
+
+        DialogueWorldInteractable2D worldDialogue =
+            target.GetComponent<DialogueWorldInteractable2D>();
+
+        if (worldDialogue == null)
+        {
+            return;
+        }
+
+        Undo.RecordObject(worldDialogue, "Import Story Dialogue Conditions");
+        var worldSerialized = new SerializedObject(worldDialogue);
+        SetStringIfProvided(
+            worldSerialized.FindProperty("objectId"),
+            import.objectId
+        );
+        WriteEnumArrayIfProvided(
+            worldSerialized.FindProperty("_availableStages"),
+            import.availableStages
+        );
+        SetStringIfProvided(
+            worldSerialized.FindProperty("_requiredFlag"),
+            import.requiredFlag
+        );
+        SetStringIfProvided(
+            worldSerialized.FindProperty("_completedFlag"),
+            import.completedFlag
+        );
+        worldSerialized.ApplyModifiedProperties();
+        EditorUtility.SetDirty(worldDialogue);
+
     }
 
     private static void ApplyPickup(
@@ -1406,14 +1465,17 @@ public static class StoryImporterCore
     private static StoryInteractionImport ExportInteraction(
         GameObject target,
         Interactable2D dialogue,
-        StoryPickup2D pickup)
+        StoryPickup2D pickup,
+        DialogueWorldInteractable2D worldDialogue)
     {
         var result = new StoryInteractionImport
         {
             hierarchyPath = GetHierarchyPath(target),
             componentType = pickup != null
                 ? "StoryPickup2D"
-                : "Interactable2D"
+                : worldDialogue != null
+                    ? "DialogueWorldInteractable2D"
+                    : "Interactable2D"
         };
 
         if (dialogue != null)
@@ -1427,6 +1489,20 @@ public static class StoryImporterCore
             result.dialogueChoices = ExportChoices(
                 serialized.FindProperty("dialogueChoices")
             );
+        }
+
+        if (worldDialogue != null)
+        {
+            var serialized = new SerializedObject(worldDialogue);
+            result.objectId =
+                serialized.FindProperty("objectId").stringValue;
+            result.availableStages = ExportEnumArray(
+                serialized.FindProperty("_availableStages")
+            );
+            result.requiredFlag = serialized
+                .FindProperty("_requiredFlag").stringValue;
+            result.completedFlag = serialized
+                .FindProperty("_completedFlag").stringValue;
         }
 
         if (pickup != null)

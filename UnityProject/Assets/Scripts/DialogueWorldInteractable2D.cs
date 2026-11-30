@@ -6,17 +6,40 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     [SerializeField] private DialogueUI _dialogueUI;
     [SerializeField] private NpcFacing _npcFacing;
     [Header("Story Progress")]
+    [Tooltip("留空表示所有剧情阶段均可调查。")]
+    [SerializeField] private StoryStage[] _availableStages;
+    [Tooltip("留空表示不要求前置 Flag。")]
+    [SerializeField] private string _requiredFlag;
+    [Tooltip("仅在对话正常结束时设置；Esc 取消不会设置。")]
     [SerializeField] private string _completedFlag;
 
     private Interactable2D _dialogueInteraction;
 
+    public override bool CanInteract =>
+        base.CanInteract && MeetsStoryConditions();
+
     private void Awake()
     {
         _dialogueInteraction = GetComponent<Interactable2D>();
+
+        if (_dialogueUI == null)
+        {
+            _dialogueUI = FindObjectOfType<DialogueUI>(true);
+        }
     }
 
     public override void Interact()
     {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        if (_dialogueUI == null)
+        {
+            _dialogueUI = FindObjectOfType<DialogueUI>(true);
+        }
+
         if (_dialogueUI == null || _dialogueInteraction == null)
         {
             Debug.LogWarning("NPC 对话组件没有配置完整。", this);
@@ -56,5 +79,45 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         {
             flow.SetFlag(_completedFlag, true);
         }
+    }
+
+    private bool MeetsStoryConditions()
+    {
+        bool hasStages =
+            _availableStages != null && _availableStages.Length > 0;
+        bool hasRequiredFlag =
+            !string.IsNullOrWhiteSpace(_requiredFlag);
+
+        if (!hasStages && !hasRequiredFlag)
+        {
+            return true;
+        }
+
+        GameFlowController flow = GameFlowController.Instance;
+
+        if (flow == null)
+        {
+            return false;
+        }
+
+        if (hasRequiredFlag && !flow.HasFlag(_requiredFlag))
+        {
+            return false;
+        }
+
+        if (!hasStages)
+        {
+            return true;
+        }
+
+        foreach (StoryStage stage in _availableStages)
+        {
+            if (flow.CurrentStage == stage)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
