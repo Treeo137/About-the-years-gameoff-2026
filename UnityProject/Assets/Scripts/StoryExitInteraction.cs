@@ -39,6 +39,25 @@ public class StoryExitInteraction : WorldInteractable2D
             return;
         }
 
+        // 仅最终阶段的家大门启动结局演出。
+        if (_exitId == "HomeOutside" &&
+            flow.CurrentStage == StoryStage.HomePresentAfter2014)
+        {
+            EndingSequenceController ending =
+                flow.GetComponent<EndingSequenceController>();
+
+            if (ending != null)
+            {
+                ending.Begin();
+            }
+            else
+            {
+                Debug.LogError("GameRoot上没有结局演出组件。", this);
+            }
+
+            return;
+        }
+
         if (!flow.TryUseExit(_exitId, out string message))
         {
             // 暂时使用 Console，之后接正常反馈界面。
