@@ -29,6 +29,13 @@ public class SaveSystem : MonoBehaviour
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[3];
     [SerializeField] private TMP_Text statusText;
 
+    [Header("最低交付版本")]
+    [Tooltip("存档尚不能恢复主线状态，最低交付版本默认隐藏整个存档菜单。")]
+    [SerializeField] private bool enableSaveMenu;
+    [Tooltip("当前存档只保存同场景位置，默认禁止读档以避免损坏主线状态。")]
+    [SerializeField] private bool enableLoading;
+    [SerializeField] private GameObject[] loadControls;
+
     private bool isOpen;
     private bool movementWasEnabled;
 
@@ -39,11 +46,27 @@ public class SaveSystem : MonoBehaviour
 
         RefreshSlots();
 
+        if (loadControls != null)
+        {
+            foreach (GameObject control in loadControls)
+            {
+                if (control != null)
+                {
+                    control.SetActive(enableLoading);
+                }
+            }
+        }
+
         Debug.Log("存档目录：" + Application.persistentDataPath);
     }
 
     private void Update()
     {
+        if (!enableSaveMenu)
+        {
+            return;
+        }
+
         // 原型阶段用 F5 打开或关闭存档菜单。
         // 这里的 F5 不是直接快速保存。
         if (Input.GetKeyDown(KeyCode.F5))
@@ -66,7 +89,7 @@ public class SaveSystem : MonoBehaviour
 
     public void Open()
     {
-        if (isOpen)
+        if (!enableSaveMenu || isOpen)
         {
             return;
         }
@@ -102,7 +125,7 @@ public class SaveSystem : MonoBehaviour
 
     public void SaveSlot(int slot)
     {
-        if (!isOpen || !IsValidSlot(slot))
+        if (!enableSaveMenu || !isOpen || !IsValidSlot(slot))
         {
             return;
         }
@@ -138,6 +161,12 @@ public class SaveSystem : MonoBehaviour
 
     public void LoadSlot(int slot)
     {
+        if (!enableLoading)
+        {
+            SetStatus("当前版本暂不支持可靠读档。请从标题开始新游戏。");
+            return;
+        }
+
         if (!isOpen || !IsValidSlot(slot))
         {
             return;

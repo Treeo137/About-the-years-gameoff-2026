@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "items": [],
+  "scenes": [
+    {
+      "scenePath": "Assets/SCN_L01_LivingRoom.unity",
+      "interactions": [
+        {
+          "objectId": "livingroom_old_photo",
+          "hierarchyPath": "INT_LivingRoom_Photo",
+          "componentType": "StoryPickup2D",
+          "displayName": "旧照片",
+          "dialogueEntries": [
+            {
+              "speakerName": "旧照片",
+              "text": "一张有些泛黄的照片",
+              "portrait": null
+            },
+            {
+              "speakerName": "",
+              "text": "先把它带在身上吧",
+              "portrait": null
+            }
+          ],
+          "pickup": {
+            "itemId": "old_photo",
+            "mode": "AfterInspectionDialogue",
+            "directPrompt": "Enter 获取",
+            "inspectionPrompt": "Enter 调查",
+            "completedFlag": "old_photo_collected"
+          }
+        }
+      ]
+    }
+  ]
+}

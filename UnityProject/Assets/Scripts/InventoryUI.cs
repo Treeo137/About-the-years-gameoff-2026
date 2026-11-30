@@ -1,76 +1,88 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections.Generic;
-
 
 public class InventoryUI : MonoBehaviour
 {
-    private int selectedCalendarRelic;
-
     [Header("逻辑对象")]
     [SerializeField] private InventoryModel inventory;
     [SerializeField] private PlayerMovement2D playerMovement;
     [SerializeField] private DialogueUI dialogueUI;
+    [SerializeField] private GameSettingsController settingsController;
+    [SerializeField] private TravelValidationCoordinator travelCoordinator;
 
     [Header("整体界面")]
     [SerializeField] private GameObject inventoryPanel;
     [SerializeField] private TMP_Text infoText;
 
-    [Header("栏目：物品、信物、年历")]
+    [Header("栏目：物品、年历、设置")]
     [SerializeField] private TMP_Text[] tabTexts = new TMP_Text[3];
 
-    [Header("八个栏位，按从左到右、从上到下绑定")]
+    [Header("物品八栏位")]
     [SerializeField] private GameObject slotsRoot;
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[8];
+    [SerializeField] private Image[] slotIcons = new Image[8];
 
     [Header("年历")]
     [SerializeField] private GameObject calendarRoot;
     [SerializeField] private Image relicBox;
     [SerializeField] private Image relicIcon;
 
-    [Tooltip("年份十位、年份个位、月份、日期")]
     [SerializeField] private TMP_Text[] digitTexts = new TMP_Text[6];
-
     [SerializeField] private Image[] digitBoxes = new Image[6];
+
+    [Header("设置：显示、音量、语言、返回标题")]
+    [SerializeField] private GameObject settingsRoot;
+    [SerializeField] private TMP_Text[] settingTexts = new TMP_Text[4];
 
     [Header("颜色")]
     [SerializeField] private Color normalTextColor = Color.white;
+
+    [Tooltip("物品、设置和底部说明的普通文字颜色")]
+    [SerializeField] private Color contentTextColor = Color.black;
 
     [SerializeField]
     private Color selectedTextColor =
         new Color(1f, 0.85f, 0.25f);
 
-    [SerializeField]
-    private Color normalBoxColor =
-        new Color(0.15f, 0.17f, 0.2f, 1f);
+    [SerializeField] private Color normalBoxColor = Color.white;
 
     [SerializeField]
     private Color selectedBoxColor =
-        new Color(0.5f, 0.4f, 0.12f, 1f);
+        new Color(1f, 0.9f, 0.65f);
 
     public bool IsOpen { get; private set; }
 
-    // 0：物品，1：信物，2：年历
+    // 0：物品；1：年历；2：设置
     private int selectedTab;
-
-    // false：左侧栏目；true：右侧内容
     private bool inContent;
 
     private int selectedSlot;
 
-    // 0：信物框，1～6：四个数字
+    // 0：物品框；1～6：六个日期数字
     private int calendarFocus;
-
-    // 初始六个数字全部为 0。
+    private int selectedCalendarItem;
     private readonly int[] digits = new int[6];
 
+    private int selectedSetting;
     private bool movementWasEnabled;
+
+    private TravelValidationResult pendingTravelResult;
+    private StoryStage pendingTravelStage;
+    private ItemData pendingTravelItem;
+    private int pendingTravelYear;
+    private int pendingTravelMonth;
+    private int pendingTravelDay;
+    private int pendingCalendarFocus;
 
     private void Awake()
     {
-        inventoryPanel.SetActive(false);
+        if (inventoryPanel != null)
+        {
+            inventoryPanel.SetActive(false);
+        }
     }
 
     private void OnEnable()
@@ -88,10 +100,8 @@ public class InventoryUI : MonoBehaviour
             inventory.Changed -= HandleInventoryChanged;
         }
 
-        if (IsOpen)
-        {
-            Close();
-        }
+        Close();
+        CancelPendingTravel();
     }
 
     private void Update()
@@ -107,7 +117,6 @@ public class InventoryUI : MonoBehaviour
                 Open();
             }
 
-            // 打开这帧不再继续处理其他菜单输入。
             return;
         }
 
@@ -134,34 +143,41 @@ public class InventoryUI : MonoBehaviour
         if (!inContent)
         {
             HandleTabInput();
+            return;
         }
-        else if (selectedTab == 2)
+
+        switch (selectedTab)
         {
-            HandleCalendarInput();
-        }
-        else
-        {
-            HandleSlotInput();
+            case 0:
+                HandleSlotInput();
+                break;
+
+            case 1:
+                HandleCalendarInput();
+                break;
+
+            case 2:
+                HandleSettingsInput();
+                break;
         }
     }
 
     public void Open()
     {
-        if (IsOpen)
+        if (IsOpen ||
+            (dialogueUI != null && dialogueUI.IsOpen))
         {
             return;
         }
 
-        // 对话期间暂时不允许打开背包。
-        if (dialogueUI != null && dialogueUI.IsOpen)
-        {
-            return;
-        }
-
-        if (playerMovement == null)
+        if (playerMovement == null ||
+            inventory == null ||
+            inventoryPanel == null ||
+            settingsRoot == null ||
+            settingsController == null)
         {
             Debug.LogError(
-                "InventoryUI 没有绑定 Player Movement。",
+                "InventoryUI 的逻辑对象或界面引用没有绑定完整。",
                 this
             );
 
@@ -174,6 +190,7 @@ public class InventoryUI : MonoBehaviour
         selectedTab = 0;
         selectedSlot = 0;
         calendarFocus = 0;
+        selectedSetting = 0;
         inContent = false;
 
         IsOpen = true;
@@ -181,7 +198,6 @@ public class InventoryUI : MonoBehaviour
 
         Refresh();
     }
-
 
     public void Close()
     {
@@ -192,35 +208,29 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = false;
 
-        // 退出播放或销毁场景时，面板可能已经不存在。
         if (inventoryPanel != null)
         {
             inventoryPanel.SetActive(false);
         }
 
-        // 人物也可能已随场景一起销毁。
         if (playerMovement != null)
         {
             playerMovement.enabled = movementWasEnabled;
         }
     }
 
-
-
     private void HandleTabInput()
     {
         if (UpPressed())
         {
             selectedTab = (selectedTab + 2) % 3;
-            selectedSlot = 0;
-            calendarFocus = 0;
+            ResetContentFocus();
             Refresh();
         }
         else if (DownPressed())
         {
             selectedTab = (selectedTab + 1) % 3;
-            selectedSlot = 0;
-            calendarFocus = 0;
+            ResetContentFocus();
             Refresh();
         }
         else if (ConfirmPressed())
@@ -230,40 +240,37 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
+    private void ResetContentFocus()
+    {
+        selectedSlot = 0;
+        calendarFocus = 0;
+        selectedSetting = 0;
+    }
+
     private void HandleSlotInput()
     {
         int row = selectedSlot / 2;
         int column = selectedSlot % 2;
 
-        bool changed = false;
-
         if (UpPressed())
         {
             row = (row + 3) % 4;
-            changed = true;
         }
         else if (DownPressed())
         {
             row = (row + 1) % 4;
-            changed = true;
         }
         else if (LeftPressed() || RightPressed())
         {
             column = 1 - column;
-            changed = true;
+        }
+        else
+        {
+            return;
         }
 
-        if (changed)
-        {
-            selectedSlot = row * 2 + column;
-            Refresh();
-        }
-
-        // 暂时只浏览，不在这里实现使用或送礼。
-        if (ConfirmPressed())
-        {
-            Refresh();
-        }
+        selectedSlot = row * 2 + column;
+        Refresh();
     }
 
     private void HandleCalendarInput()
@@ -284,13 +291,13 @@ public class InventoryUI : MonoBehaviour
 
             if (calendarFocus == 0)
             {
-                List<ItemData> relics = inventory.GetCalendarRelics();
+                List<ItemData> items = inventory.GetAllItems();
 
-                if (relics.Count > 0)
+                if (items.Count > 0)
                 {
-                    selectedCalendarRelic =
-                        (selectedCalendarRelic + direction + relics.Count)
-                        % relics.Count;
+                    selectedCalendarItem =
+                        (selectedCalendarItem + direction + items.Count)
+                        % items.Count;
                 }
             }
             else
@@ -309,8 +316,65 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
+    private void HandleSettingsInput()
+    {
+        if (UpPressed())
+        {
+            selectedSetting = (selectedSetting + 3) % 4;
+            Refresh();
+        }
+        else if (DownPressed())
+        {
+            selectedSetting = (selectedSetting + 1) % 4;
+            Refresh();
+        }
+        else if (LeftPressed() || RightPressed())
+        {
+            int direction = RightPressed() ? 1 : -1;
+
+            if (selectedSetting == 0)
+            {
+                settingsController.ChangeDisplay(direction);
+            }
+            else if (selectedSetting == 1)
+            {
+                settingsController.ChangeVolume(direction);
+            }
+
+            Refresh();
+        }
+        else if (ConfirmPressed())
+        {
+            if (selectedSetting == 0 || selectedSetting == 1)
+            {
+                infoText.text = "使用左右键调整。";
+            }
+            else if (selectedSetting == 2)
+            {
+                infoText.text = "当前版本仅支持简体中文。";
+            }
+            else
+            {
+                Close();
+
+                if (!GameRoot.TryReturnToTitle(
+                        "SCN_Title", out string message))
+                {
+                    Open();
+                    selectedTab = 2;
+                    selectedSetting = 3;
+                    inContent = true;
+                    Refresh();
+                    infoText.text = message;
+                }
+            }
+        }
+    }
+
     private void Refresh()
     {
+        infoText.color = contentTextColor;
+
         for (int i = 0; i < tabTexts.Length; i++)
         {
             tabTexts[i].color = i == selectedTab
@@ -318,55 +382,81 @@ public class InventoryUI : MonoBehaviour
                 : normalTextColor;
         }
 
-        bool calendarSelected = selectedTab == 2;
+        slotsRoot.SetActive(selectedTab == 0);
+        calendarRoot.SetActive(selectedTab == 1);
+        settingsRoot.SetActive(selectedTab == 2);
 
-        slotsRoot.SetActive(!calendarSelected);
-        calendarRoot.SetActive(calendarSelected);
+        switch (selectedTab)
+        {
+            case 0:
+                RefreshSlots();
+                break;
 
-        if (calendarSelected)
-        {
-            RefreshCalendar();
-        }
-        else
-        {
-            RefreshSlots();
+            case 1:
+                RefreshCalendar();
+                break;
+
+            case 2:
+                RefreshSettings();
+                break;
         }
     }
 
     private void RefreshSlots()
     {
-        ItemCategory category = selectedTab == 0
-            ? ItemCategory.Item
-            : ItemCategory.Relic;
-
         for (int i = 0; i < slotTexts.Length; i++)
         {
-            ItemData item = inventory.GetItem(category, i);
+            ItemData item = inventory.GetItem(i);
 
             slotTexts[i].text = item == null
-                ? "—"
+                ? "-"
                 : item.displayName;
 
             slotTexts[i].color =
                 inContent && i == selectedSlot
                     ? selectedTextColor
-                    : normalTextColor;
+                    : contentTextColor;
+
+            if (slotIcons != null && i < slotIcons.Length &&
+                slotIcons[i] != null)
+            {
+                slotIcons[i].sprite = item == null ? null : item.icon;
+                slotIcons[i].enabled = item != null && item.icon != null;
+            }
         }
 
-        ItemData selectedItem =
-            inventory.GetItem(category, selectedSlot);
+        ItemData selectedItem = inventory.GetItem(selectedSlot);
 
         infoText.text = selectedItem == null
             ? "这个栏位还没有东西。"
             : selectedItem.description;
     }
 
+    private ItemData GetSelectedCalendarItem()
+    {
+        List<ItemData> items = inventory.GetAllItems();
+
+        if (items.Count == 0)
+        {
+            selectedCalendarItem = 0;
+            return null;
+        }
+
+        selectedCalendarItem = Mathf.Clamp(
+            selectedCalendarItem,
+            0,
+            items.Count - 1
+        );
+
+        return items[selectedCalendarItem];
+    }
+
     private void RefreshCalendar()
     {
-        ItemData relic = GetSelectedCalendarRelic();
+        ItemData item = GetSelectedCalendarItem();
 
-        relicIcon.sprite = relic == null ? null : relic.icon;
-        relicIcon.enabled = relic != null && relic.icon != null;
+        relicIcon.sprite = item == null ? null : item.icon;
+        relicIcon.enabled = item != null && item.icon != null;
 
         relicBox.color =
             inContent && calendarFocus == 0
@@ -386,34 +476,86 @@ public class InventoryUI : MonoBehaviour
 
             digitTexts[i].color = selected
                 ? selectedTextColor
-                : normalTextColor;
+                : contentTextColor;
         }
 
-        infoText.text = relic == null
+        infoText.text = item == null
             ? "等待你往其中放入什么"
-            : relic.description;
+            : item.description;
+
+        if (travelCoordinator != null && item != null &&
+            TryGetCalendarDate(out int year, out int month, out int day))
+        {
+            TravelValidationResult preview = travelCoordinator.Evaluate(
+                GetCurrentStage(), item, year, month, day);
+
+            if (preview.Type == TravelValidationResultType.Blocked &&
+                travelCoordinator.HasConfigurationError)
+            {
+                infoText.text = travelCoordinator.LastError;
+            }
+        }
     }
 
+    private void RefreshSettings()
+    {
+        settingTexts[0].text =
+            "显示  < " + settingsController.DisplayLabel + " >";
+
+        settingTexts[1].text =
+            "音量  < " +
+            Mathf.RoundToInt(settingsController.MasterVolume * 100f) +
+            "% >";
+
+        settingTexts[2].text = "语言    简体中文（固定）";
+        settingTexts[3].text = "返回标题";
+
+        for (int i = 0; i < settingTexts.Length; i++)
+        {
+            settingTexts[i].color =
+                inContent && i == selectedSetting
+                    ? selectedTextColor
+                    : contentTextColor;
+        }
+
+        switch (selectedSetting)
+        {
+            case 0:
+                infoText.text =
+                    "左右键选择窗口大小或无边框全屏。";
+                break;
+
+            case 1:
+                infoText.text =
+                    "左右键调整主音量，每次改变10%。";
+                break;
+
+            case 2:
+                infoText.text =
+                    "当前版本仅支持简体中文。";
+                break;
+
+            case 3:
+                infoText.text =
+                    "按 Enter 返回标题；未保存的进度会丢失。";
+                break;
+        }
+    }
 
     private void CheckDate()
     {
-        ItemData relic = GetSelectedCalendarRelic();
+        ItemData item = GetSelectedCalendarItem();
 
-        if (relic == null)
+        if (item == null)
         {
             infoText.text = "等待你往其中放入什么";
             return;
         }
 
-        int year = 2000 + digits[0] * 10 + digits[1];
-        int month = digits[2] * 10 + digits[3];
-        int day = digits[4] * 10 + digits[5];
-
-        try
-        {
-            DateTime date = new DateTime(year, month, day);
-        }
-        catch (ArgumentOutOfRangeException)
+        if (!TryGetCalendarDate(
+                out int year,
+                out int month,
+                out int day))
         {
             infoText.text = "这不是一个有效的日期。";
             return;
@@ -427,30 +569,277 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        // 现有切换控制器不允许背包打开时切换。
-        // 先关闭，失败时再恢复。
-        Close();
+        if (travelCoordinator == null)
+        {
+            infoText.text = "穿越检验未配置：请绑定 TravelValidationCoordinator。";
+            return;
+        }
 
-        bool success = flow.TryCalendarTravel(
-            relic,
+        int previousFocus = calendarFocus;
+        StoryStage originalStage = flow.CurrentStage;
+        string submissionId = Guid.NewGuid().ToString("N");
+
+        TravelValidationResult result = travelCoordinator.SubmitAnswer(
+            submissionId,
+            originalStage,
+            item,
+            year,
+            month,
+            day);
+
+        HandleTravelResult(
+            result,
+            originalStage,
+            item,
             year,
             month,
             day,
-            out string message
-        );
+            previousFocus);
+    }
 
-        if (!success)
+    private void HandleTravelResult(
+        TravelValidationResult result,
+        StoryStage originalStage,
+        ItemData item,
+        int year,
+        int month,
+        int day,
+        int previousFocus)
+    {
+        switch (result.Type)
         {
-            Open();
+            case TravelValidationResultType.Success:
+                GameAudioController.PlayCalendarCorrect();
+                Close();
+                ExecuteTravel(
+                    originalStage, item, year, month, day, previousFocus);
+                break;
 
-            selectedTab = 2;
-            inContent = true;
+            case TravelValidationResultType.IncorrectAnswer:
+                GameAudioController.PlayCalendarIncorrect();
+                infoText.text = "这个物品与日期没有产生变化。";
+                break;
 
-            Refresh();
-            infoText.text = message;
+            case TravelValidationResultType.ShowHint:
+                GameAudioController.PlayCalendarIncorrect();
+                infoText.text = travelCoordinator.GetHint(originalStage);
+                break;
+
+            case TravelValidationResultType.Blocked:
+                infoText.text = string.IsNullOrWhiteSpace(
+                    travelCoordinator.LastError)
+                    ? "现在还不能前往这个时间。"
+                    : travelCoordinator.LastError;
+                break;
+
+            case TravelValidationResultType.ExplorationIncomplete:
+                BeginTravelConfirmation(
+                    result,
+                    originalStage,
+                    item,
+                    year,
+                    month,
+                    day,
+                    previousFocus);
+                break;
         }
     }
 
+    private void BeginTravelConfirmation(
+        TravelValidationResult result,
+        StoryStage stage,
+        ItemData item,
+        int year,
+        int month,
+        int day,
+        int previousFocus)
+    {
+        pendingTravelResult = result;
+        pendingTravelStage = stage;
+        pendingTravelItem = item;
+        pendingTravelYear = year;
+        pendingTravelMonth = month;
+        pendingTravelDay = day;
+        pendingCalendarFocus = previousFocus;
+
+        Close();
+
+        bool opened = dialogueUI != null && dialogueUI.OpenChoices(
+            new[] { "再看看", "继续穿越" },
+            HandleTravelConfirmationChoice,
+            CancelPendingTravel,
+            "年历",
+            "似乎还有一些地方没有调查，要不要再看看？");
+
+        if (!opened)
+        {
+            CancelPendingTravel();
+            RestoreCalendarFeedback(
+                "无法打开穿越确认，请检查 DialogueChoiceUI 配置。",
+                previousFocus);
+        }
+    }
+
+    private void HandleTravelConfirmationChoice(int selectedIndex)
+    {
+        if (selectedIndex != 1)
+        {
+            CancelPendingTravel();
+            return;
+        }
+
+        TravelValidationResult result = pendingTravelResult;
+        StoryStage stage = pendingTravelStage;
+        ItemData item = pendingTravelItem;
+        int year = pendingTravelYear;
+        int month = pendingTravelMonth;
+        int day = pendingTravelDay;
+        int previousFocus = pendingCalendarFocus;
+
+        bool confirmed = result != null && travelCoordinator != null &&
+            travelCoordinator.TryConfirmTravel(
+                result,
+                GetCurrentStage(),
+                item,
+                year,
+                month,
+                day,
+                out CalendarTravelRule matchedRule) &&
+            matchedRule != null;
+
+        ClearPendingTravel();
+
+        if (!confirmed)
+        {
+            RestoreCalendarFeedback(
+                travelCoordinator == null ||
+                string.IsNullOrWhiteSpace(travelCoordinator.LastError)
+                    ? "穿越条件已经发生变化，请重新确认。"
+                    : travelCoordinator.LastError,
+                previousFocus);
+            return;
+        }
+
+        ExecuteTravel(stage, item, year, month, day, previousFocus);
+    }
+
+    private void ExecuteTravel(
+        StoryStage originalStage,
+        ItemData item,
+        int year,
+        int month,
+        int day,
+        int previousFocus)
+    {
+        GameFlowController flow = GameFlowController.Instance;
+
+        if (flow == null)
+        {
+            RestoreCalendarFeedback(
+                "穿越系统尚未配置。", previousFocus);
+            return;
+        }
+
+        bool accepted = flow.TryCalendarTravel(
+            item,
+            year,
+            month,
+            day,
+            (succeeded, failureMessage) =>
+            {
+                if (succeeded)
+                {
+                    travelCoordinator.ResetFailuresAfterSuccess(
+                        originalStage);
+                    return;
+                }
+
+                RestoreCalendarFeedback(
+                    string.IsNullOrWhiteSpace(failureMessage)
+                        ? "穿越失败，已返回原地图。"
+                        : failureMessage,
+                    previousFocus);
+            },
+            out string message);
+
+        if (accepted)
+        {
+            return;
+        }
+
+        RestoreCalendarFeedback(message, previousFocus);
+    }
+
+    private void RestoreCalendarFeedback(
+        string message,
+        int previousFocus)
+    {
+        if (!IsOpen)
+        {
+            Open();
+        }
+
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        selectedTab = 1;
+        calendarFocus = previousFocus;
+        inContent = true;
+
+        Refresh();
+        infoText.text = message;
+    }
+
+    private void CancelPendingTravel()
+    {
+        if (travelCoordinator != null && pendingTravelResult != null)
+        {
+            travelCoordinator.CancelConfirmation(pendingTravelResult);
+        }
+
+        ClearPendingTravel();
+    }
+
+    private void ClearPendingTravel()
+    {
+        pendingTravelResult = null;
+        pendingTravelStage = default;
+        pendingTravelItem = null;
+        pendingTravelYear = 0;
+        pendingTravelMonth = 0;
+        pendingTravelDay = 0;
+        pendingCalendarFocus = 0;
+    }
+
+    private StoryStage GetCurrentStage()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        return flow != null
+            ? flow.CurrentStage
+            : pendingTravelStage;
+    }
+
+    private bool TryGetCalendarDate(
+        out int year,
+        out int month,
+        out int day)
+    {
+        year = 2000 + digits[0] * 10 + digits[1];
+        month = digits[2] * 10 + digits[3];
+        day = digits[4] * 10 + digits[5];
+
+        try
+        {
+            new DateTime(year, month, day);
+            return true;
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return false;
+        }
+    }
 
     private void HandleInventoryChanged()
     {
@@ -489,23 +878,4 @@ public class InventoryUI : MonoBehaviour
         return Input.GetKeyDown(KeyCode.Return) ||
                Input.GetKeyDown(KeyCode.KeypadEnter);
     }
-    private ItemData GetSelectedCalendarRelic()
-    {
-        List<ItemData> relics = inventory.GetCalendarRelics();
-
-        if (relics.Count == 0)
-        {
-            selectedCalendarRelic = 0;
-            return null;
-        }
-
-        selectedCalendarRelic = Mathf.Clamp(
-            selectedCalendarRelic,
-            0,
-            relics.Count - 1
-        );
-
-        return relics[selectedCalendarRelic];
-    }
-
 }
