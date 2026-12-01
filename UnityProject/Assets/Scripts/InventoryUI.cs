@@ -29,18 +29,18 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private GameObject calendarRoot;
     [SerializeField] private Image relicBox;
     [SerializeField] private Image relicIcon;
-
     [SerializeField] private TMP_Text[] digitTexts = new TMP_Text[6];
     [SerializeField] private Image[] digitBoxes = new Image[6];
 
-    [Header("设置：显示、音量、语言、返回标题")]
+    [Header("设置：显示、音量、键位介绍、返回标题")]
     [SerializeField] private GameObject settingsRoot;
     [SerializeField] private TMP_Text[] settingTexts = new TMP_Text[4];
 
     [Header("颜色")]
+    [Tooltip("左侧栏目未选中时的颜色")]
     [SerializeField] private Color normalTextColor = Color.white;
 
-    [Tooltip("物品、设置和底部说明的普通文字颜色")]
+    [Tooltip("物品、设置、年历数字和底部说明的普通文字颜色")]
     [SerializeField] private Color contentTextColor = Color.black;
 
     [SerializeField]
@@ -53,12 +53,16 @@ public class InventoryUI : MonoBehaviour
     private Color selectedBoxColor =
         new Color(1f, 0.9f, 0.65f);
 
+    private const string KEY_BINDINGS_TEXT =
+        "WASD/方向键：移动与选择\n" +
+        "Enter：交互/确认  F：背包\n" +
+        "Esc：返回/关闭界面";
+
     public bool IsOpen { get; private set; }
 
     // 0：物品；1：年历；2：设置
     private int selectedTab;
     private bool inContent;
-
     private int selectedSlot;
 
     // 0：物品框；1～6：六个日期数字
@@ -351,23 +355,36 @@ public class InventoryUI : MonoBehaviour
             }
             else if (selectedSetting == 2)
             {
-                infoText.text = "当前版本仅支持简体中文。";
+                infoText.text = KEY_BINDINGS_TEXT;
             }
             else
             {
-                Close();
-
-                if (!GameRoot.TryReturnToTitle(
-                        "SCN_Title", out string message))
-                {
-                    Open();
-                    selectedTab = 2;
-                    selectedSetting = 3;
-                    inContent = true;
-                    Refresh();
-                    infoText.text = message;
-                }
+                ReturnToTitle();
             }
+        }
+    }
+
+    private void ReturnToTitle()
+    {
+        Close();
+
+        if (!GameRoot.TryReturnToTitle(
+                "SCN_Title",
+                out string message))
+        {
+            Open();
+
+            if (!IsOpen)
+            {
+                return;
+            }
+
+            selectedTab = 2;
+            selectedSetting = 3;
+            inContent = true;
+
+            Refresh();
+            infoText.text = message;
         }
     }
 
@@ -417,11 +434,15 @@ public class InventoryUI : MonoBehaviour
                     ? selectedTextColor
                     : contentTextColor;
 
-            if (slotIcons != null && i < slotIcons.Length &&
+            if (slotIcons != null &&
+                i < slotIcons.Length &&
                 slotIcons[i] != null)
             {
-                slotIcons[i].sprite = item == null ? null : item.icon;
-                slotIcons[i].enabled = item != null && item.icon != null;
+                slotIcons[i].sprite =
+                    item == null ? null : item.icon;
+
+                slotIcons[i].enabled =
+                    item != null && item.icon != null;
             }
         }
 
@@ -483,11 +504,21 @@ public class InventoryUI : MonoBehaviour
             ? "等待你往其中放入什么"
             : item.description;
 
-        if (travelCoordinator != null && item != null &&
-            TryGetCalendarDate(out int year, out int month, out int day))
+        if (travelCoordinator != null &&
+            item != null &&
+            TryGetCalendarDate(
+                out int year,
+                out int month,
+                out int day))
         {
-            TravelValidationResult preview = travelCoordinator.Evaluate(
-                GetCurrentStage(), item, year, month, day);
+            TravelValidationResult preview =
+                travelCoordinator.Evaluate(
+                    GetCurrentStage(),
+                    item,
+                    year,
+                    month,
+                    day
+                );
 
             if (preview.Type == TravelValidationResultType.Blocked &&
                 travelCoordinator.HasConfigurationError)
@@ -504,10 +535,12 @@ public class InventoryUI : MonoBehaviour
 
         settingTexts[1].text =
             "音量  < " +
-            Mathf.RoundToInt(settingsController.MasterVolume * 100f) +
+            Mathf.RoundToInt(
+                settingsController.MasterVolume * 100f
+            ) +
             "% >";
 
-        settingTexts[2].text = "语言    简体中文（固定）";
+        settingTexts[2].text = "键位介绍";
         settingTexts[3].text = "返回标题";
 
         for (int i = 0; i < settingTexts.Length; i++)
@@ -531,13 +564,14 @@ public class InventoryUI : MonoBehaviour
                 break;
 
             case 2:
-                infoText.text =
-                    "当前版本仅支持简体中文。";
+                infoText.text = KEY_BINDINGS_TEXT;
                 break;
 
             case 3:
+                // 保存行为由GameRoot.TryReturnToTitle负责。
+                // 这里不假定自动存档已经实现。
                 infoText.text =
-                    "按 Enter 返回标题；未保存的进度会丢失。";
+                    "按Enter返回标题，请确认进度已保存。";
                 break;
         }
     }
@@ -571,7 +605,8 @@ public class InventoryUI : MonoBehaviour
 
         if (travelCoordinator == null)
         {
-            infoText.text = "穿越检验未配置：请绑定 TravelValidationCoordinator。";
+            infoText.text =
+                "穿越检验未配置：请绑定TravelValidationCoordinator。";
             return;
         }
 
@@ -579,13 +614,15 @@ public class InventoryUI : MonoBehaviour
         StoryStage originalStage = flow.CurrentStage;
         string submissionId = Guid.NewGuid().ToString("N");
 
-        TravelValidationResult result = travelCoordinator.SubmitAnswer(
-            submissionId,
-            originalStage,
-            item,
-            year,
-            month,
-            day);
+        TravelValidationResult result =
+            travelCoordinator.SubmitAnswer(
+                submissionId,
+                originalStage,
+                item,
+                year,
+                month,
+                day
+            );
 
         HandleTravelResult(
             result,
@@ -594,7 +631,8 @@ public class InventoryUI : MonoBehaviour
             year,
             month,
             day,
-            previousFocus);
+            previousFocus
+        );
     }
 
     private void HandleTravelResult(
@@ -610,19 +648,31 @@ public class InventoryUI : MonoBehaviour
         {
             case TravelValidationResultType.Success:
                 GameAudioController.PlayCalendarCorrect();
+
                 Close();
+
                 ExecuteTravel(
-                    originalStage, item, year, month, day, previousFocus);
+                    originalStage,
+                    item,
+                    year,
+                    month,
+                    day,
+                    previousFocus
+                );
                 break;
 
             case TravelValidationResultType.IncorrectAnswer:
                 GameAudioController.PlayCalendarIncorrect();
-                infoText.text = "这个物品与日期没有产生变化。";
+
+                infoText.text =
+                    "这个物品与日期没有产生变化。";
                 break;
 
             case TravelValidationResultType.ShowHint:
                 GameAudioController.PlayCalendarIncorrect();
-                infoText.text = travelCoordinator.GetHint(originalStage);
+
+                infoText.text =
+                    travelCoordinator.GetHint(originalStage);
                 break;
 
             case TravelValidationResultType.Blocked:
@@ -640,7 +690,8 @@ public class InventoryUI : MonoBehaviour
                     year,
                     month,
                     day,
-                    previousFocus);
+                    previousFocus
+                );
                 break;
         }
     }
@@ -664,19 +715,24 @@ public class InventoryUI : MonoBehaviour
 
         Close();
 
-        bool opened = dialogueUI != null && dialogueUI.OpenChoices(
-            new[] { "再看看", "继续穿越" },
-            HandleTravelConfirmationChoice,
-            CancelPendingTravel,
-            "年历",
-            "似乎还有一些地方没有调查，要不要再看看？");
+        bool opened =
+            dialogueUI != null &&
+            dialogueUI.OpenChoices(
+                new[] { "再看看", "继续穿越" },
+                HandleTravelConfirmationChoice,
+                CancelPendingTravel,
+                "年历",
+                "似乎还有一些地方没有调查，要不要再看看？"
+            );
 
         if (!opened)
         {
             CancelPendingTravel();
+
             RestoreCalendarFeedback(
-                "无法打开穿越确认，请检查 DialogueChoiceUI 配置。",
-                previousFocus);
+                "无法打开穿越确认，请检查DialogueChoiceUI配置。",
+                previousFocus
+            );
         }
     }
 
@@ -691,12 +747,15 @@ public class InventoryUI : MonoBehaviour
         TravelValidationResult result = pendingTravelResult;
         StoryStage stage = pendingTravelStage;
         ItemData item = pendingTravelItem;
+
         int year = pendingTravelYear;
         int month = pendingTravelMonth;
         int day = pendingTravelDay;
         int previousFocus = pendingCalendarFocus;
 
-        bool confirmed = result != null && travelCoordinator != null &&
+        bool confirmed =
+            result != null &&
+            travelCoordinator != null &&
             travelCoordinator.TryConfirmTravel(
                 result,
                 GetCurrentStage(),
@@ -704,23 +763,36 @@ public class InventoryUI : MonoBehaviour
                 year,
                 month,
                 day,
-                out CalendarTravelRule matchedRule) &&
+                out CalendarTravelRule matchedRule
+            ) &&
             matchedRule != null;
 
         ClearPendingTravel();
 
         if (!confirmed)
         {
-            RestoreCalendarFeedback(
+            string message =
                 travelCoordinator == null ||
                 string.IsNullOrWhiteSpace(travelCoordinator.LastError)
                     ? "穿越条件已经发生变化，请重新确认。"
-                    : travelCoordinator.LastError,
-                previousFocus);
+                    : travelCoordinator.LastError;
+
+            RestoreCalendarFeedback(
+                message,
+                previousFocus
+            );
+
             return;
         }
 
-        ExecuteTravel(stage, item, year, month, day, previousFocus);
+        ExecuteTravel(
+            stage,
+            item,
+            year,
+            month,
+            day,
+            previousFocus
+        );
     }
 
     private void ExecuteTravel(
@@ -736,7 +808,10 @@ public class InventoryUI : MonoBehaviour
         if (flow == null)
         {
             RestoreCalendarFeedback(
-                "穿越系统尚未配置。", previousFocus);
+                "穿越系统尚未配置。",
+                previousFocus
+            );
+
             return;
         }
 
@@ -747,10 +822,21 @@ public class InventoryUI : MonoBehaviour
             day,
             (succeeded, failureMessage) =>
             {
+                // 异步切换结束时，这个UI可能已经被销毁。
+                if (this == null)
+                {
+                    return;
+                }
+
                 if (succeeded)
                 {
-                    travelCoordinator.ResetFailuresAfterSuccess(
-                        originalStage);
+                    if (travelCoordinator != null)
+                    {
+                        travelCoordinator.ResetFailuresAfterSuccess(
+                            originalStage
+                        );
+                    }
+
                     return;
                 }
 
@@ -758,16 +844,21 @@ public class InventoryUI : MonoBehaviour
                     string.IsNullOrWhiteSpace(failureMessage)
                         ? "穿越失败，已返回原地图。"
                         : failureMessage,
-                    previousFocus);
+                    previousFocus
+                );
             },
-            out string message);
+            out string message
+        );
 
         if (accepted)
         {
             return;
         }
 
-        RestoreCalendarFeedback(message, previousFocus);
+        RestoreCalendarFeedback(
+            message,
+            previousFocus
+        );
     }
 
     private void RestoreCalendarFeedback(
@@ -794,9 +885,12 @@ public class InventoryUI : MonoBehaviour
 
     private void CancelPendingTravel()
     {
-        if (travelCoordinator != null && pendingTravelResult != null)
+        if (travelCoordinator != null &&
+            pendingTravelResult != null)
         {
-            travelCoordinator.CancelConfirmation(pendingTravelResult);
+            travelCoordinator.CancelConfirmation(
+                pendingTravelResult
+            );
         }
 
         ClearPendingTravel();
@@ -816,6 +910,7 @@ public class InventoryUI : MonoBehaviour
     private StoryStage GetCurrentStage()
     {
         GameFlowController flow = GameFlowController.Instance;
+
         return flow != null
             ? flow.CurrentStage
             : pendingTravelStage;
