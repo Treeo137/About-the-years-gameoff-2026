@@ -346,13 +346,17 @@ PrefabInstance:
       propertyPath: dialogueChoices.Array.data[1].followUpLines.Array.data[1].text
       value: "\u4EC0\u4E48\u4E5F\u6CA1\u53D1\u751F"
       objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].audioCue
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.74
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 2.02
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -401,6 +405,22 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.data[0]
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.x
+      value: 1.4846144
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.y
+      value: 1.5564089
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.7269218
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.7807679
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -466,11 +486,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.02
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 2.34
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -515,6 +535,22 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.x
+      value: 1.466666
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.y
+      value: 1.735896
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.4307686
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.43974286
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -566,13 +602,17 @@ PrefabInstance:
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].text
       value: "\u51B0\u51B7\u7684\u6C34\u6D41\u51B2\u5237\u7740\u4F60\u7684\u53CC\u624B\uFF0C\u4F60\u611F\u89C9\u597D\u591A\u4E86\u3002"
       objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].audioCue
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.31
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 2.53
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.z
@@ -629,6 +669,22 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.data[0]
       value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.x
+      value: 1.5025631
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Size.y
+      value: 1.5564094
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.25128156
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.27820468
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

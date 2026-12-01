@@ -57,8 +57,15 @@ public class PlayerMovement2D : MonoBehaviour
 
     public void ResetFacingDown()
     {
+        SetFacingDirection(Vector2.down);
+    }
+
+    public void SetFacingDirection(Vector2 direction)
+    {
         moveInput = Vector2.zero;
-        facingDirection = Vector2.down;
+        facingDirection = Mathf.Abs(direction.x) > Mathf.Abs(direction.y)
+            ? (direction.x >= 0f ? Vector2.right : Vector2.left)
+            : (direction.y > 0f ? Vector2.up : Vector2.down);
 
         if (rb != null)
         {
@@ -78,6 +85,11 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void Update()
     {
+        if (GameSaveStore.IsRestoring)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
         dialogueUI = DialogueUI.ResolveActive(dialogueUI);
         if (StoryEventPlaybackBridge.Instance != null &&
             StoryEventPlaybackBridge.Instance.IsPlaying)

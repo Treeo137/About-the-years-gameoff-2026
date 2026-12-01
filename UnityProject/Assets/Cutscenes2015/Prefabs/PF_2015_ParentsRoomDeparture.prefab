@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &890001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 890002}
+  m_Layer: 0
+  m_Name: "\u8DEF\u5F84\u70B903_\u5411\u4E0B\u5230\u51FA\u53E3\u6D88\u5931"
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &890002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 890001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4, y: -3.3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 355225854902312112}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &641922220673708723
 GameObject:
   m_ObjectHideFlags: 0
@@ -63,6 +94,7 @@ MonoBehaviour:
   afterAppearance: 0
   insideHold: 2
   beforeDisappearance: 0
+  afterDisappearance: 1
   stationaryFather: {fileID: 0}
   exitWaypoints:
   - {fileID: 298623945309550867}
@@ -71,11 +103,13 @@ MonoBehaviour:
   beforeDeparture: 0
   beforeBagSound: 0
   bagSource: {fileID: 7364451538466611320}
-  plasticBagSound: {fileID: 0}
+  plasticBagSound: {fileID: 8300000, guid: 9b35923c6a95dba449655e5c2ce2e5f2, type: 3}
+  plasticBagDuration: 2.5
   missingSoundDuration: 1.5
   beforeNarration: 0
   afterExitLines: []
   narration: "\u5916\u9762\u54CD\u8D77\u4E86\u6536\u62FE\u5851\u6599\u888B\u7684\u58F0\u97F3"
+  useStoryNarration: 0
   musicSource: {fileID: 0}
   listeningMusic: {fileID: 0}
   onCompleted:
@@ -94,7 +128,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8210225124525539627}
   m_Layer: 0
-  m_Name: 脚底排序参考点
+  m_Name: "\u811A\u5E95\u6392\u5E8F\u53C2\u8003\u70B9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125,7 +159,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6562546359732920884}
   m_Layer: 0
-  m_Name: 路径点02_向左转弯
+  m_Name: "\u8DEF\u5F84\u70B902_\u5411\u5DE6\u8F6C\u5F2F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -157,7 +191,7 @@ GameObject:
   - component: {fileID: 930478144105681690}
   - component: {fileID: 7364451538466611320}
   m_Layer: 0
-  m_Name: 塑料袋音效音源_可选
+  m_Name: "\u5851\u6599\u888B\u97F3\u6548\u97F3\u6E90_\u53EF\u9009"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -287,7 +321,7 @@ GameObject:
   - component: {fileID: 6985435471974126762}
   - component: {fileID: 3657888787862359747}
   m_Layer: 0
-  m_Name: 演出父亲
+  m_Name: "\u6F14\u51FA\u7236\u4EB2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -397,7 +431,7 @@ MonoBehaviour:
   animator: {fileID: 6985435471974126762}
   spriteRenderer: {fileID: 1770430713682284779}
   sortingPoint: {fileID: 8210225124525539627}
-  walkSpeed: 1.5
+  walkSpeed: 1.8
 --- !u!1 &7345957023097500689
 GameObject:
   m_ObjectHideFlags: 0
@@ -408,7 +442,7 @@ GameObject:
   m_Component:
   - component: {fileID: 298623945309550867}
   m_Layer: 0
-  m_Name: 路径点01_向下转弯
+  m_Name: "\u8DEF\u5F84\u70B901_\u5411\u4E0B\u8F6C\u5F2F"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -424,38 +458,6 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -1, y: -2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 355225854902312112}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-
---- !u!1 &890001
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 890002}
-  m_Layer: 0
-  m_Name: 路径点03_向下到出口消失
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &890002
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 890001}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4, y: -3.3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

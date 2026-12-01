@@ -28,6 +28,7 @@ public sealed class Father2015ChineseInspector : Editor
             Draw("afterAppearance", "出现后等待（秒）");
             Draw("insideHold", "到位后停留（秒）");
             Draw("beforeDisappearance", "返回门口后等待（秒）");
+            Draw("afterDisappearance", "消失到对话间隔（秒）");
             Heading("可选背景音乐");
             Draw("musicSource", "听歌音源");
             Draw("listeningMusic", "听歌曲目（暂留空）");
@@ -41,9 +42,11 @@ public sealed class Father2015ChineseInspector : Editor
             Draw("beforeDeparture", "对话关闭后等待（秒）");
             Draw("beforeBagSound", "消失到音效间隔（秒）");
             Draw("bagSource", "塑料袋音效音源");
-            Draw("plasticBagSound", "塑料袋音效（暂留空）");
+            Draw("plasticBagSound", "塑料袋音效");
+            Draw("plasticBagDuration", "塑料袋音效播放时长（秒；0为整段）");
             Draw("missingSoundDuration", "无音效时占位等待（秒）");
             Draw("beforeNarration", "音效到旁白间隔（秒）");
+            Draw("useStoryNarration", "使用原剧情中的旁白");
             Draw("afterExitLines", "自定义多页旁白（可留空）");
             Draw("narration", "默认旁白");
         }

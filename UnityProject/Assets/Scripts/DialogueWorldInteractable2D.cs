@@ -14,6 +14,9 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     [SerializeField] private string _forbiddenFlag;
     [Tooltip("仅在对话正常结束时设置；Esc 取消不会设置。")]
     [SerializeField] private string _completedFlag;
+    [Tooltip("可选：正常读完后获得物品；已经拥有时不会重复添加。")]
+    [SerializeField] private ItemData _rewardItem;
+    [SerializeField] private string _rewardFlag;
 
     private Interactable2D _dialogueInteraction;
 
@@ -24,7 +27,7 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         _dialogueUI = global::DialogueUI.ResolveActive(_dialogueUI);
 
     public override bool CanInteract =>
-        base.CanInteract && MeetsStoryConditions();
+        !GameSaveStore.IsRestoring && base.CanInteract && MeetsStoryConditions();
 
     private void Awake()
     {
@@ -71,6 +74,20 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     }
     private void OnDialogueCompleted()
     {
+        if (_rewardItem != null)
+        {
+            InventoryModel inventory = FindObjectOfType<InventoryModel>();
+            bool alreadyOwned = inventory != null && inventory.Contains(_rewardItem);
+            if (inventory == null ||
+                (!alreadyOwned && !inventory.TryAdd(_rewardItem)))
+            {
+                Debug.LogWarning("无法获得物品：背包已满或未配置。", this);
+                return;
+            }
+            if (!alreadyOwned) GameAudioController.PlayItemPickup();
+            GameFlowController.Instance?.SetFlag(_rewardFlag, true);
+        }
+
         if (string.IsNullOrWhiteSpace(_completedFlag))
         {
             return;

@@ -15,6 +15,7 @@ public static class StoryRuntimePrefabConfigurator
         public string id;
         public string required;
         public string forbidden;
+        public string completed;
     }
 
     private sealed class AutoRule
@@ -27,10 +28,11 @@ public static class StoryRuntimePrefabConfigurator
 
     private static readonly ConditionRule[] Conditions =
     {
-        new ConditionRule { id = "parentsroom_wardrobe_before_draft", forbidden = "wardrobe_searched" },
-        new ConditionRule { id = "parentsroom_wardrobe_after_draft", required = "wardrobe_searched" },
-        new ConditionRule { id = "parentsroom_drawer_locked", forbidden = "drawer_opened" },
-        new ConditionRule { id = "parentsroom_drawer_unlocked", required = "key_collected", forbidden = "drawer_opened" },
+        new ConditionRule { id = "parentsroom_wardrobe_before_draft", forbidden = "draft_read", completed = "" },
+        new ConditionRule { id = "parentsroom_wardrobe_after_draft", required = "draft_read", forbidden = "wardrobe_searched", completed = "wardrobe_searched" },
+        new ConditionRule { id = "parentsroom_drawer_locked", forbidden = "key_collected" },
+        new ConditionRule { id = "parentsroom_drawer_unlocked", required = "key_collected", forbidden = "drawer_opened", completed = "drawer_opened" },
+        new ConditionRule { id = "study_bookshelf_after_2015", forbidden = "study_bookshelf_after_2015_inspected" },
         new ConditionRule { id = "playerroom_desk_2015", forbidden = "homework_2015_unlocked" },
         new ConditionRule { id = "playerroom_homework_2015", required = "homework_2015_unlocked", forbidden = "mother_clothes_2015_inspected" },
         new ConditionRule { id = "playerroom_pack_homework_2015", required = "mother_clothes_2015_inspected", forbidden = "homework_2015_packed" },
@@ -42,7 +44,7 @@ public static class StoryRuntimePrefabConfigurator
     private static readonly AutoRule[] AutoTriggers =
     {
         new AutoRule { id = "playerroom_music_started_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "playerroom_father_at_door_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "father_2015_left_room", presentationEventId = "father_enter_2015" },
+        new AutoRule { id = "playerroom_father_at_door_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "father_2015_left_room", presentationEventId = "father_visit_playerroom_2015" },
         new AutoRule { id = "playerroom_resume_homework_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "homework_2015_resumed" },
         new AutoRule { id = "playerroom_replay_music_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "music_2015_replay_completed" },
         new AutoRule { id = "playerroom_father_calling_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
@@ -52,21 +54,20 @@ public static class StoryRuntimePrefabConfigurator
         new AutoRule { id = "dorm_future_phone_call", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnSceneEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part2", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered },
-        new AutoRule { id = "livingroom_important_items_review", mode = StoryAutoTriggerMode.WhenConditionsMet }
+        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered }
     };
 
     // 通过稳定 Object ID 与选项索引配置，不依赖“是/否”等显示文字。
     private static readonly string[] SecondChoiceSkipsCompletion =
     {
         "parentsroom_wardrobe_before_draft",
+        "parentsroom_wardrobe_after_draft",
         "parentsroom_drawer_unlocked",
         "parentsroom_key",
         "parentsroom_mother_photo",
         "playerroom_diary",
         "bathroom_sink_2015",
         "playerroom_mother_letter_2015",
-        "playerroom_father_at_door_2015",
         "playerroom_resume_homework_2015"
     };
 
@@ -84,6 +85,7 @@ public static class StoryRuntimePrefabConfigurator
             bool changed = false;
             try
             {
+                changed |= RemoveDeprecatedImportantItemsReview(root);
                 foreach (WorldInteractable2D world in
                     root.GetComponentsInChildren<WorldInteractable2D>(true))
                 {
@@ -94,6 +96,8 @@ public static class StoryRuntimePrefabConfigurator
                     changed |= ApplyAutoTrigger(world);
                     changed |= ApplyInlinePresentation(world);
                 }
+
+                changed |= EnsureEndingWeddingPhoto(root);
 
                 if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
             }
@@ -121,6 +125,8 @@ public static class StoryRuntimePrefabConfigurator
             var serialized = new SerializedObject(dialogue);
             bool changed = SetString(serialized.FindProperty("_requiredFlag"), rule.required) |
                            SetString(serialized.FindProperty("_forbiddenFlag"), rule.forbidden);
+            if (rule.completed != null)
+                changed |= SetString(serialized.FindProperty("_completedFlag"), rule.completed);
             if (changed) serialized.ApplyModifiedPropertiesWithoutUndo();
             return changed;
         }
@@ -200,15 +206,17 @@ public static class StoryRuntimePrefabConfigurator
         if (world.ObjectId == "playerroom_father_at_door_2015")
         {
             SerializedProperty choices = serialized.FindProperty("dialogueChoices");
-            if (choices.arraySize > 0)
+            bool changed = false;
+            for (int i = 0; i < choices.arraySize; i++)
             {
-                SerializedProperty lines = choices.GetArrayElementAtIndex(0)
+                SerializedProperty lines = choices.GetArrayElementAtIndex(i)
                     .FindPropertyRelative("followUpLines");
-                if (lines.arraySize > 0)
-                    destination = lines.GetArrayElementAtIndex(lines.arraySize - 1)
-                        .FindPropertyRelative("presentationEventIdAfter");
+                for (int j = 0; j < lines.arraySize; j++)
+                    changed |= SetString(lines.GetArrayElementAtIndex(j)
+                        .FindPropertyRelative("presentationEventIdAfter"), string.Empty);
             }
-            eventId = "father_leave_playerroom_2015";
+            if (changed) serialized.ApplyModifiedPropertiesWithoutUndo();
+            return changed;
         }
         else if (world.ObjectId == "father_clothes_2015_03")
         {
@@ -223,6 +231,61 @@ public static class StoryRuntimePrefabConfigurator
             return false;
         destination.stringValue = eventId;
         serialized.ApplyModifiedPropertiesWithoutUndo();
+        return true;
+    }
+
+    private static bool RemoveDeprecatedImportantItemsReview(GameObject root)
+    {
+        foreach (WorldInteractable2D world in
+            root.GetComponentsInChildren<WorldInteractable2D>(true))
+        {
+            if (world.ObjectId != "livingroom_important_items_review") continue;
+            UnityEngine.Object.DestroyImmediate(world.gameObject);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool EnsureEndingWeddingPhoto(GameObject root)
+    {
+        DialogueWorldInteractable2D source = null;
+        foreach (DialogueWorldInteractable2D candidate in
+            root.GetComponentsInChildren<DialogueWorldInteractable2D>(true))
+        {
+            if (candidate.ObjectId == "parentsroom_wedding_photo_ending") return false;
+            if (candidate.ObjectId == "parentsroom_wedding_photo_after_dorm")
+                source = candidate;
+        }
+        if (source == null) return false;
+
+        GameObject clone = UnityEngine.Object.Instantiate(source.gameObject,
+            source.transform.parent);
+        clone.name = "INT_WeddingPhoto_Ending";
+        clone.transform.localPosition = source.transform.localPosition;
+        DialogueWorldInteractable2D world =
+            clone.GetComponent<DialogueWorldInteractable2D>();
+        var worldSerialized = new SerializedObject(world);
+        worldSerialized.FindProperty("objectId").stringValue =
+            "parentsroom_wedding_photo_ending";
+        SerializedProperty stages = worldSerialized.FindProperty("_availableStages");
+        stages.arraySize = 1;
+        stages.GetArrayElementAtIndex(0).enumValueIndex = (int)StoryStage.Ending;
+        worldSerialized.FindProperty("_requiredFlag").stringValue = string.Empty;
+        worldSerialized.FindProperty("_forbiddenFlag").stringValue = string.Empty;
+        worldSerialized.FindProperty("_completedFlag").stringValue =
+            "wedding_photo_ending_inspected";
+        worldSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        Interactable2D interaction = clone.GetComponent<Interactable2D>();
+        var interactionSerialized = new SerializedObject(interaction);
+        SerializedProperty lines = interactionSerialized.FindProperty("dialogueEntries");
+        const string text = "你的心中有一种别样的感觉，父亲的形象在你心中变得清晰了，却又总是那么遥远。";
+        lines.arraySize = 1;
+        SerializedProperty line = lines.GetArrayElementAtIndex(0);
+        line.FindPropertyRelative("speakerName").stringValue = string.Empty;
+        line.FindPropertyRelative("text").stringValue = text;
+        interactionSerialized.ApplyModifiedPropertiesWithoutUndo();
         return true;
     }
 
@@ -259,6 +322,8 @@ public static class StoryRuntimePrefabConfigurator
             if (root.GetComponent<StoryEventPlaybackBridge>() == null)
                 root.AddComponent<StoryEventPlaybackBridge>();
 
+            ConfigureInventoryDetailImage(root);
+
             ConfigureTravelRules(root);
             PrefabUtility.SaveAsPrefabAsset(root, GameRootPath);
         }
@@ -266,6 +331,43 @@ public static class StoryRuntimePrefabConfigurator
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    private static void ConfigureInventoryDetailImage(GameObject root)
+    {
+        InventoryUI inventory = root.GetComponentInChildren<InventoryUI>(true);
+        if (inventory == null) return;
+
+        var serialized = new SerializedObject(inventory);
+        SerializedProperty slotsRootProperty = serialized.FindProperty("slotsRoot");
+        GameObject slotsRoot = slotsRootProperty.objectReferenceValue as GameObject;
+        if (slotsRoot == null) return;
+
+        Transform existing = slotsRoot.transform.Find("ItemDetailImage");
+        GameObject detailObject;
+        if (existing == null)
+        {
+            detailObject = new GameObject("ItemDetailImage", typeof(RectTransform),
+                typeof(UnityEngine.UI.Image));
+            detailObject.transform.SetParent(slotsRoot.transform, false);
+            RectTransform rect = detailObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-24f, 30f);
+            rect.sizeDelta = new Vector2(180f, 180f);
+        }
+        else
+        {
+            detailObject = existing.gameObject;
+        }
+
+        UnityEngine.UI.Image image = detailObject.GetComponent<UnityEngine.UI.Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        image.enabled = false;
+        serialized.FindProperty("detailImage").objectReferenceValue = image;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void ConfigureTravelRules(GameObject root)
@@ -300,7 +402,7 @@ public static class StoryRuntimePrefabConfigurator
         SerializedProperty rules = flowSerialized.FindProperty("_calendarRules");
         rules.arraySize = 3;
         SetTravelRule(rules.GetArrayElementAtIndex(0),
-            StoryStage.HomePresentInitial, photo, 2015, 9, 7,
+            StoryStage.HomePresentInitial, photo, 2015, 9, 1,
             StoryStage.HomePast2015, "SCN_L01_LivingRoom");
         SetTravelRule(rules.GetArrayElementAtIndex(1),
             StoryStage.HomePresentAfter2015, bookmark, 2016, 12, 31,
@@ -318,15 +420,15 @@ public static class StoryRuntimePrefabConfigurator
         configurations.arraySize = 3;
         SetStageConfiguration(configurations.GetArrayElementAtIndex(0),
             StoryStage.HomePresentInitial, "travel_2015",
-            new[] { "key_collected", "diary_collected", "old_photo_collected" },
+            new[] { "draft_read", "wardrobe_searched", "key_collected", "drawer_opened", "diary_collected", "old_photo_collected" },
             new[] { key, diary, photo });
         SetStageConfiguration(configurations.GetArrayElementAtIndex(1),
             StoryStage.HomePresentAfter2015, "travel_dorm",
-            new[] { "manga_book_collected", "bookmark_collected" },
+            new[] { "manga_book_collected", "bookmark_collected", "gift_box_after_2015_inspected" },
             new[] { manga, bookmark });
         SetStageConfiguration(configurations.GetArrayElementAtIndex(2),
             StoryStage.HomePresentAfterDorm, "travel_2014",
-            new[] { "folder_collected", "old_newspaper_collected", "pink_bear_collected" },
+            new[] { "folder_collected", "bear_after_dorm_inspected", "old_newspaper_collected", "pink_bear_collected", "traditional_books_after_newspaper_after_dorm_inspected" },
             new[] { folder, newspaper, bear });
         coordinatorSerialized.ApplyModifiedPropertiesWithoutUndo();
     }
@@ -352,7 +454,7 @@ public static class StoryRuntimePrefabConfigurator
         configuration.FindPropertyRelative("stage").enumValueIndex = (int)stage;
         configuration.FindPropertyRelative("puzzleId").stringValue = puzzleId;
         SetStringArray(configuration.FindPropertyRelative("requiredFlags"), flags);
-        configuration.FindPropertyRelative("checkItemCollection").boolValue = true;
+        configuration.FindPropertyRelative("checkItemCollection").boolValue = false;
         SerializedProperty requiredItems =
             configuration.FindPropertyRelative("requiredItems");
         requiredItems.arraySize = items.Length;

@@ -26,6 +26,9 @@ public class DialogueUI : MonoBehaviour
     private bool presentationPending;
     private string pendingPresentationEventId;
     private Action afterPresentation;
+    private bool presentationDialogueResumed;
+    private Action presentationDialogueCompleted;
+    private Action presentationDialogueCancelled;
     private StoryEventPlaybackBridge playbackBridge;
     private DialogueChoiceCompletion pendingChoiceCompletion =
         DialogueChoiceCompletion.CompleteInteraction;
@@ -97,9 +100,12 @@ public class DialogueUI : MonoBehaviour
 
 
     public bool IsOpen { get; private set; }
+    public bool IsWaitingForPresentation => presentationPending && !presentationDialogueResumed;
 
     private void Awake()
     {
+        PixelTextRendering.Configure(speakerText);
+        PixelTextRendering.Configure(contentText);
         CloseInternal(false);
     }
 
@@ -328,13 +334,11 @@ public class DialogueUI : MonoBehaviour
         // order. The key that opens dialogue must never also advance it.
         if (!IsOpen || openedFrame == Time.frameCount ||
             completionPending || choiceResolutionPending ||
-            presentationPending ||
+            (presentationPending && !presentationDialogueResumed) ||
             (choiceUI != null && choiceUI.IsOpen))
         {
             return;
         }
-
-        GameAudioController.PlayDialogueAdvance();
 
         if (standaloneChoicePromptPending)
         {
@@ -392,8 +396,34 @@ public class DialogueUI : MonoBehaviour
         pendingPresentationEventId = eventId;
         afterPresentation = onCompleted;
         playbackBridge.OnEventCompleted += HandlePresentationCompleted;
+        playbackBridge.OnEventCancelled += HandlePresentationCancelled;
+        // Keep the story dialogue state, but close its visual panel while the
+        // actor moves. The same dialogue resumes after the presentation.
+        dialoguePanel.SetActive(false);
         playbackBridge.PlayEvent(eventId);
         return true;
+    }
+
+    // The departure owns input until the original story narration closes.
+    // Resume that narration without opening a second copy of the dialogue.
+    public bool ResumePresentationDialogue(string eventId, Action onCompleted, Action onCancelled)
+    {
+        if (!IsOpen || !IsWaitingForPresentation || eventId != pendingPresentationEventId ||
+            currentLines == null || currentIndex + 1 >= currentLines.Length)
+            return false;
+        presentationDialogueResumed = true;
+        presentationDialogueCompleted = onCompleted;
+        presentationDialogueCancelled = onCancelled;
+        afterPresentation = null;
+        dialoguePanel.SetActive(true);
+        AdvanceLine();
+        return true;
+    }
+
+    private void HandlePresentationCancelled(string eventId)
+    {
+        if (presentationPending && eventId == pendingPresentationEventId)
+            Close();
     }
 
     private void HandlePresentationCompleted(string eventId)
@@ -405,6 +435,7 @@ public class DialogueUI : MonoBehaviour
 
         Action continuation = afterPresentation;
         ClearPresentationWait();
+        if (IsOpen) dialoguePanel.SetActive(true);
         continuation?.Invoke();
     }
 
@@ -413,11 +444,13 @@ public class DialogueUI : MonoBehaviour
         if (playbackBridge != null)
         {
             playbackBridge.OnEventCompleted -= HandlePresentationCompleted;
+            playbackBridge.OnEventCancelled -= HandlePresentationCancelled;
         }
         playbackBridge = null;
         presentationPending = false;
         pendingPresentationEventId = null;
         afterPresentation = null;
+        presentationDialogueResumed = false;
     }
 
     private void ShowCurrentLine()
@@ -429,6 +462,8 @@ public class DialogueUI : MonoBehaviour
         }
 
         DialogueLine line = currentLines[currentIndex];
+        GameAudioController.PlayDialogueAdvance();
+        GameAudioController.PlayStoryCue(line != null ? line.audioCue : StoryAudioCue.None);
         Sprite linePortrait = line != null ? line.portrait : null;
 
         SetDialogueContentVisible(true);
@@ -498,6 +533,8 @@ public class DialogueUI : MonoBehaviour
         }
 
         DialogueChoice choice = currentChoices[selectedIndex];
+        if (choice != null && choice.stopBackgroundMusic)
+            GameAudioController.StopBackgroundMusic();
         DialogueLine[] followUpLines = choice != null
             ? choice.followUpLines
             : null;
@@ -544,6 +581,7 @@ public class DialogueUI : MonoBehaviour
             ? onDialogueCompleted
             : null;
         string resultFlag = pendingChoiceResultFlag;
+        Action presentationFinished = presentationDialogueCompleted;
         CloseInternal(false);
 
         if (!string.IsNullOrWhiteSpace(resultFlag))
@@ -552,6 +590,7 @@ public class DialogueUI : MonoBehaviour
         }
 
         callback?.Invoke();
+        presentationFinished?.Invoke();
     }
 
 
@@ -562,9 +601,16 @@ public class DialogueUI : MonoBehaviour
 
     private void CloseInternal(bool invokeCancelled)
     {
+        if (IsOpen) GameAudioController.StopDialogueSounds();
         Action cancelled = invokeCancelled
             ? onDialogueCancelled
             : null;
+        Action presentationCancelled = invokeCancelled ? presentationDialogueCancelled : null;
+        StoryEventPlaybackBridge pendingBridge = playbackBridge;
+        string pendingEvent = pendingPresentationEventId;
+        ClearPresentationWait();
+        presentationDialogueCompleted = null;
+        presentationDialogueCancelled = null;
 
         IsOpen = false;
         openedFrame = -1;
@@ -594,7 +640,11 @@ public class DialogueUI : MonoBehaviour
         }
 
         cancelled?.Invoke();
+        presentationCancelled?.Invoke();
+        if (invokeCancelled && pendingBridge != null) pendingBridge.CancelEvent(pendingEvent);
     }
+
+    private void OnDisable() { CloseInternal(true); }
 
     private void SetDialogueContentVisible(bool visible)
     {

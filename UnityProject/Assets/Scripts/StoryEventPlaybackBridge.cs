@@ -18,11 +18,9 @@ public sealed class StoryEventPlaybackBridge : MonoBehaviour, IStoryEventPlayer
 
     private readonly Dictionary<string, Action<string>> handlers =
         new Dictionary<string, Action<string>>(StringComparer.Ordinal);
-    [SerializeField, Min(1f)] private float completionTimeoutSeconds = 60f;
-    private float eventStartedAt;
-
     public event Action<string> OnEventRequested;
     public event Action<string> OnEventCompleted;
+    public event Action<string> OnEventCancelled;
     public bool IsPlaying { get; private set; }
     public string CurrentEventId { get; private set; }
 
@@ -45,16 +43,7 @@ public sealed class StoryEventPlaybackBridge : MonoBehaviour, IStoryEventPlayer
         }
     }
 
-    private void Update()
-    {
-        if (IsPlaying && Time.unscaledTime - eventStartedAt >=
-            completionTimeoutSeconds)
-        {
-            Debug.LogError("演出完成通知超时，剧情将安全继续：" +
-                CurrentEventId, this);
-            CompleteCurrentEvent();
-        }
-    }
+    private void OnDisable() { CancelEvent(CurrentEventId); }
 
     public bool CanPlayEvent(string eventId)
     {
@@ -104,7 +93,6 @@ public sealed class StoryEventPlaybackBridge : MonoBehaviour, IStoryEventPlayer
 
         IsPlaying = true;
         CurrentEventId = eventId;
-        eventStartedAt = Time.unscaledTime;
         try
         {
             OnEventRequested?.Invoke(eventId);
@@ -113,7 +101,7 @@ public sealed class StoryEventPlaybackBridge : MonoBehaviour, IStoryEventPlayer
         catch (Exception exception)
         {
             Debug.LogException(exception, this);
-            CompleteCurrentEvent();
+            CancelEvent(eventId);
         }
     }
 
@@ -126,6 +114,15 @@ public sealed class StoryEventPlaybackBridge : MonoBehaviour, IStoryEventPlayer
         }
 
         CompleteCurrentEvent();
+    }
+
+    public void CancelEvent(string eventId)
+    {
+        if (!IsPlaying || string.IsNullOrWhiteSpace(eventId) || eventId != CurrentEventId)
+            return;
+        IsPlaying = false;
+        CurrentEventId = null;
+        OnEventCancelled?.Invoke(eventId);
     }
 
     private void CompleteCurrentEvent()

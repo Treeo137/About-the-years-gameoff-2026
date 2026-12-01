@@ -47,6 +47,32 @@ public class InventoryModel : MonoBehaviour
 
             items.Add(item);
         }
+
+        if (GameSaveStore.PendingRestore != null)
+        {
+            GameSaveCatalog catalog = GameSaveCatalog.Load();
+            if (catalog != null && catalog.TryResolve(
+                GameSaveStore.PendingRestore.itemIds, out List<ItemData> restored))
+                TryReplaceItems(restored);
+        }
+    }
+
+    // Validate the entire batch before replacing anything. Changed fires once.
+    public bool TryReplaceItems(IReadOnlyList<ItemData> replacement)
+    {
+        if (replacement == null || replacement.Count > Capacity) return false;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var next = new List<ItemData>();
+        foreach (ItemData item in replacement)
+        {
+            if (item == null || string.IsNullOrWhiteSpace(item.itemId) ||
+                !ids.Add(item.itemId)) return false;
+            next.Add(item);
+        }
+        items = next;
+        relics.Clear();
+        Changed?.Invoke();
+        return true;
     }
 
     public ItemData GetItem(int index)

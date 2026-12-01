@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6364080325965670319}
   - component: {fileID: 2564965006817174643}
   m_Layer: 0
-  m_Name: 演出父亲
+  m_Name: "\u6F14\u51FA\u7236\u4EB2"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -134,7 +134,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1389441189993279249}
   m_Layer: 0
-  m_Name: 父亲门口出现与消失点
+  m_Name: "\u7236\u4EB2\u95E8\u53E3\u51FA\u73B0\u4E0E\u6D88\u5931\u70B9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -215,9 +215,10 @@ MonoBehaviour:
   fatherEntrancePoint: {fileID: 1389441189993279249}
   fatherInsidePoint: {fileID: 6035234726702693260}
   beforeAppearance: 3
-  afterAppearance: 0
-  insideHold: 2
-  beforeDisappearance: 0
+  afterAppearance: 1
+  insideHold: 4
+  beforeDisappearance: 1
+  afterDisappearance: 1
   stationaryFather: {fileID: 0}
   exitWaypoints: []
   beforeDeparture: 0
@@ -228,6 +229,7 @@ MonoBehaviour:
   beforeNarration: 0
   afterExitLines: []
   narration: "\u5916\u9762\u54CD\u8D77\u4E86\u6536\u62FE\u5851\u6599\u888B\u7684\u58F0\u97F3"
+  useStoryNarration: 0
   musicSource: {fileID: 1772590417407419995}
   listeningMusic: {fileID: 0}
   onCompleted:
@@ -246,7 +248,7 @@ GameObject:
   m_Component:
   - component: {fileID: 122336374153499180}
   m_Layer: 0
-  m_Name: 主角书桌站位点
+  m_Name: "\u4E3B\u89D2\u4E66\u684C\u7AD9\u4F4D\u70B9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -277,7 +279,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2416749469159209512}
   m_Layer: 0
-  m_Name: 脚底排序参考点
+  m_Name: "\u811A\u5E95\u6392\u5E8F\u53C2\u8003\u70B9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -308,7 +310,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6035234726702693260}
   m_Layer: 0
-  m_Name: 父亲房间内停留点
+  m_Name: "\u7236\u4EB2\u623F\u95F4\u5185\u505C\u7559\u70B9"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -323,7 +325,7 @@ Transform:
   m_GameObject: {fileID: 7300656976824044623}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2, y: 1, z: 0}
+  m_LocalPosition: {x: 2, y: 0.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -340,7 +342,7 @@ GameObject:
   - component: {fileID: 3129528345821836489}
   - component: {fileID: 1772590417407419995}
   m_Layer: 0
-  m_Name: 听歌音源_可选
+  m_Name: "\u542C\u6B4C\u97F3\u6E90_\u53EF\u9009"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

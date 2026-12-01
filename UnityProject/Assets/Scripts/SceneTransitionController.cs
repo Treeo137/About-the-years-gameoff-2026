@@ -85,7 +85,8 @@ public class SceneTransitionController : MonoBehaviour
         float openingDuration,
         Action<bool, string> onCompleted)
     {
-        if (_isTransitioning)
+        if (_isTransitioning ||
+            (StoryEventPlaybackBridge.Instance != null && StoryEventPlaybackBridge.Instance.IsPlaying))
         {
             return false;
         }
@@ -118,7 +119,6 @@ public class SceneTransitionController : MonoBehaviour
 
         // 立即锁定，避免同一帧多个出口重复触发。
         _isTransitioning = true;
-        GameAudioController.PlaySceneTransition();
 
         StartCoroutine(TransitionRoutine(
             sceneName,
@@ -307,6 +307,8 @@ public class SceneTransitionController : MonoBehaviour
         _isTransitioning = false;
 
         onCompleted?.Invoke(succeeded, message);
+        if (succeeded)
+            GetComponent<AutoSaveController>()?.RequestCheckpoint();
     }
 
     public void RefreshCharacterAppearance()

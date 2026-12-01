@@ -29,6 +29,26 @@ public sealed class TravelValidator
 
     public int HintThreshold { get; }
 
+    public TravelFailureState[] ExportFailures()
+    {
+        var result = new List<TravelFailureState>();
+        foreach (var pair in failures)
+            result.Add(new TravelFailureState { puzzleId = pair.Key, count = pair.Value });
+        result.Sort((a, b) => StringComparer.Ordinal.Compare(a.puzzleId, b.puzzleId));
+        return result.ToArray();
+    }
+
+    public void RestoreFailures(TravelFailureState[] state)
+    {
+        failures.Clear();
+        submissions.Clear();
+        confirmations.Clear();
+        if (state == null) return;
+        foreach (TravelFailureState entry in state)
+            if (entry != null && !string.IsNullOrWhiteSpace(entry.puzzleId) && entry.count > 0)
+                failures[entry.puzzleId] = entry.count;
+    }
+
     // Compatibility entry point. Validation is intentionally side-effect free.
     public TravelValidationResult Validate(StoryStage stage, ItemData relic,
         int year, int month, int day)

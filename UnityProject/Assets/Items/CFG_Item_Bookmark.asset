@@ -15,8 +15,10 @@ MonoBehaviour:
   itemId: bookmark
   displayName: "\u4E66\u7B7E"
   category: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 17736d299dd266b4e8864805422c0ee6, type: 3}
+  detailImage: {fileID: 21300000, guid: 090640b2e9ba8dc458a765150e632354, type: 3}
   description: "\u5199\u7740\u201C\u7AF9\u6756\u8292\u978B\u8F7B\u80DC\u9A6C\uFF0C\u8C01\u6015\u201D\u7684\u4E66\u7B7E\uFF0C\u662F\u5929\u5929\u7684\u5B57\u8FF9\u3002"
+  endingDescription: "\u53E4\u65E9\u7684\u65E7\u7269\uFF0C\u4E0A\u9762\u5199\u7740\u6709\u4E9B\u5E7C\u7A1A\u7684\u8BDD\uFF0C\u975E\u5E38\u5177\u6709\u7EAA\u5FF5\u610F\u4E49\u3002"
   isCalendarRelic: 0
   targetYear: 2001
   targetMonth: 1

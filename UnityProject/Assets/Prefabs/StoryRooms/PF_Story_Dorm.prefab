@@ -501,6 +501,10 @@ PrefabInstance:
       value: "\u55EF\uFF0C\u62DC\u62DC\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].audioCue
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[0].portrait
       value: 
       objectReference: {fileID: 21300000, guid: 3bcedcfb6d855694499caad23c5b27d8, type: 3}

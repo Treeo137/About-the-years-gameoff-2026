@@ -27,7 +27,9 @@ namespace GameOff.Cutscenes2015
                 }
             }
             foreach (InventoryUI input in UnityEngine.Object.FindObjectsOfType<InventoryUI>()) Block(input);
-            foreach (StoryAutoDialogueTrigger input in UnityEngine.Object.FindObjectsOfType<StoryAutoDialogueTrigger>()) Block(input);
+            // Auto triggers stay subscribed while waiting for completion. Their
+            // bridge guard prevents new dialogue during the presentation.
+            foreach (StoryMusicInputController input in UnityEngine.Object.FindObjectsOfType<StoryMusicInputController>()) Block(input);
             foreach (SceneExitTrigger input in UnityEngine.Object.FindObjectsOfType<SceneExitTrigger>()) Block(input);
             foreach (StoryExitInteraction input in UnityEngine.Object.FindObjectsOfType<StoryExitInteraction>()) Block(input);
             if (extraInputs != null) foreach (Behaviour input in extraInputs) Block(input);

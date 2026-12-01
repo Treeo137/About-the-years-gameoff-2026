@@ -11,6 +11,9 @@ public class DialogueLine
 
     public Sprite portrait;
 
+    [Tooltip("该页显示时播放；具体音量和时长在 Resources/GameAudioSettings 调整。")]
+    public StoryAudioCue audioCue;
+
     [Tooltip("该句确认结束后先播放指定演出；演出完成后才进入下一句或完成回调。")]
     public string presentationEventIdAfter;
 }
@@ -27,6 +30,8 @@ public class DialogueChoice
 
     [Tooltip("选项及 Follow Up Lines 正常播放完成后写入；留空表示不写 Flag。")]
     public string resultFlag;
+    [Tooltip("选择此项时停止当前背景音乐；默认不操作音乐。")]
+    public bool stopBackgroundMusic;
 }
 
 public enum DialogueChoiceCompletion

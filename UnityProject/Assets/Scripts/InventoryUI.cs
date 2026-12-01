@@ -24,6 +24,7 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private GameObject slotsRoot;
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[8];
     [SerializeField] private Image[] slotIcons = new Image[8];
+    [SerializeField] private Image detailImage;
 
     [Header("年历")]
     [SerializeField] private GameObject calendarRoot;
@@ -83,6 +84,24 @@ public class InventoryUI : MonoBehaviour
 
     private void Awake()
     {
+        // Prefer this persistent UI's model over old scene-instance overrides.
+        inventory = GetComponent<InventoryModel>() ?? inventory;
+        PixelTextRendering.Configure(infoText);
+        if (relicBox != null)
+        {
+            Button itemButton = relicBox.GetComponent<Button>() ?? relicBox.gameObject.AddComponent<Button>();
+            itemButton.targetGraphic = relicBox;
+            Navigation navigation = itemButton.navigation;
+            navigation.mode = Navigation.Mode.None;
+            itemButton.navigation = navigation;
+            itemButton.onClick.AddListener(() =>
+            {
+                if (!IsOpen || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
+                inContent = true;
+                calendarFocus = 0;
+                Refresh();
+            });
+        }
         if (inventoryPanel != null)
         {
             inventoryPanel.SetActive(false);
@@ -110,6 +129,8 @@ public class InventoryUI : MonoBehaviour
 
     private void Update()
     {
+        // A travel confirmation owns these same keys until it closes.
+        if (IsOpen && dialogueUI != null && dialogueUI.IsOpen) return;
         if (StoryEventPlaybackBridge.Instance != null &&
             StoryEventPlaybackBridge.Instance.IsPlaying)
         {
@@ -257,6 +278,9 @@ public class InventoryUI : MonoBehaviour
         selectedSlot = 0;
         calendarFocus = 0;
         selectedSetting = 0;
+        // Entering the calendar tab immediately selects its item box.
+        // Escape still returns to the tab list.
+        if (selectedTab == 1) inContent = true;
     }
 
     private void HandleSlotInput()
@@ -308,7 +332,7 @@ public class InventoryUI : MonoBehaviour
                 if (items.Count > 0)
                 {
                     selectedCalendarItem =
-                        (selectedCalendarItem + direction + items.Count)
+                        (selectedCalendarItem - direction + items.Count)
                         % items.Count;
                 }
             }
@@ -456,9 +480,33 @@ public class InventoryUI : MonoBehaviour
 
         ItemData selectedItem = inventory.GetItem(selectedSlot);
 
+        if (detailImage != null)
+        {
+            Sprite selectedSprite = selectedItem == null
+                ? null
+                : (selectedItem.detailImage != null
+                    ? selectedItem.detailImage
+                    : selectedItem.icon);
+            detailImage.sprite = selectedSprite;
+            detailImage.enabled = selectedSprite != null;
+        }
+
         infoText.text = selectedItem == null
-            ? "这个栏位还没有东西。"
-            : selectedItem.description;
+            ? "这里空空的，什么都没有。"
+            : GetItemDescription(selectedItem);
+    }
+
+    private static string GetItemDescription(ItemData item)
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow != null &&
+            flow.CurrentStage == StoryStage.Ending &&
+            !string.IsNullOrWhiteSpace(item.endingDescription))
+        {
+            return item.endingDescription;
+        }
+
+        return item.description;
     }
 
     private ItemData GetSelectedCalendarItem()
@@ -509,8 +557,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         infoText.text = item == null
-            ? "等待你往其中放入什么"
-            : item.description;
+            ? "暂无可选物品，探索获得物品后可在这里切换。"
+            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）\n" +
+                item.description;
 
         if (travelCoordinator != null &&
             item != null &&
