@@ -23,6 +23,10 @@ public class DialogueUI : MonoBehaviour
     private bool completionPending;
     private bool choiceResolutionPending;
     private int pendingChoiceIndex = -1;
+    private bool presentationPending;
+    private string pendingPresentationEventId;
+    private Action afterPresentation;
+    private StoryEventPlaybackBridge playbackBridge;
     private DialogueChoiceCompletion pendingChoiceCompletion =
         DialogueChoiceCompletion.CompleteInteraction;
     private string pendingChoiceResultFlag;
@@ -30,6 +34,37 @@ public class DialogueUI : MonoBehaviour
     private bool standaloneChoicePromptPending;
     private string[] standaloneChoiceLabels;
     private Action<int> standaloneChoiceSelected;
+    private int openedFrame = -1;
+    private bool configurationErrorReported;
+
+    public bool IsConfigured => dialoguePanel != null &&
+        speakerText != null && contentText != null;
+
+    // Ignore disabled scene copies; prefer the persistent UI after a room change.
+    public static DialogueUI ResolveActive(DialogueUI current = null)
+    {
+        if (current != null && current.isActiveAndEnabled && current.IsConfigured)
+            return current;
+        DialogueUI fallback = null;
+        foreach (DialogueUI candidate in FindObjectsOfType<DialogueUI>())
+        {
+            if (!candidate.isActiveAndEnabled || !candidate.IsConfigured) continue;
+            if (candidate.gameObject.scene.name == "DontDestroyOnLoad") return candidate;
+            if (fallback == null) fallback = candidate;
+        }
+        return fallback;
+    }
+
+    private bool EnsureConfigured()
+    {
+        if (IsConfigured) return true;
+        if (!configurationErrorReported)
+        {
+            configurationErrorReported = true;
+            Debug.LogError("对话界面缺少面板、说话人文字或正文文字引用，请检查 UIManager 的 DialogueUI 组件。", this);
+        }
+        return false;
+    }
 
     private void ApplyLayout(Sprite portrait)
     {
@@ -119,6 +154,7 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
+        if (!EnsureConfigured()) return;
         Close();
 
         currentLines = lines;
@@ -127,6 +163,7 @@ public class DialogueUI : MonoBehaviour
         onDialogueCompleted = onCompleted;
 
         IsOpen = true;
+        openedFrame = Time.frameCount;
         dialoguePanel.SetActive(true);
         SetDialogueContentVisible(true);
         ShowCurrentLine();
@@ -166,7 +203,7 @@ public class DialogueUI : MonoBehaviour
         string title = null,
         string body = null)
     {
-        if (completionPending || choiceResolutionPending ||
+        if (!EnsureConfigured() || completionPending || choiceResolutionPending ||
             standaloneChoicePromptPending ||
             (choiceUI != null && choiceUI.IsOpen) ||
             choiceUI == null || !choiceUI.IsConfigured ||
@@ -178,6 +215,7 @@ public class DialogueUI : MonoBehaviour
         Close();
 
         IsOpen = true;
+        openedFrame = Time.frameCount;
         onDialogueCancelled = onCancelled;
         dialoguePanel.SetActive(true);
         SetDialogueContentVisible(true);
@@ -286,7 +324,11 @@ public class DialogueUI : MonoBehaviour
 
     public void NextLine()
     {
-        if (!IsOpen || completionPending || choiceResolutionPending ||
+        // The interaction and movement scripts may receive Enter in either
+        // order. The key that opens dialogue must never also advance it.
+        if (!IsOpen || openedFrame == Time.frameCount ||
+            completionPending || choiceResolutionPending ||
+            presentationPending ||
             (choiceUI != null && choiceUI.IsOpen))
         {
             return;
@@ -305,6 +347,20 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
+        DialogueLine currentLine = currentLines[currentIndex];
+        string eventId = currentLine != null
+            ? currentLine.presentationEventIdAfter
+            : null;
+        if (TryWaitForPresentation(eventId, AdvanceLine))
+        {
+            return;
+        }
+
+        AdvanceLine();
+    }
+
+    private void AdvanceLine()
+    {
         currentIndex++;
 
         if (currentIndex >= currentLines.Length)
@@ -314,6 +370,54 @@ public class DialogueUI : MonoBehaviour
         }
 
         ShowCurrentLine();
+    }
+
+    private bool TryWaitForPresentation(string eventId, Action onCompleted)
+    {
+        if (string.IsNullOrWhiteSpace(eventId))
+        {
+            return false;
+        }
+
+        playbackBridge = StoryEventPlaybackBridge.Instance;
+        if (playbackBridge == null || !playbackBridge.CanPlayEvent(eventId))
+        {
+            Debug.LogWarning(
+                "演出未注册，对话将直接继续：" + eventId,
+                this);
+            return false;
+        }
+
+        presentationPending = true;
+        pendingPresentationEventId = eventId;
+        afterPresentation = onCompleted;
+        playbackBridge.OnEventCompleted += HandlePresentationCompleted;
+        playbackBridge.PlayEvent(eventId);
+        return true;
+    }
+
+    private void HandlePresentationCompleted(string eventId)
+    {
+        if (!presentationPending || eventId != pendingPresentationEventId)
+        {
+            return;
+        }
+
+        Action continuation = afterPresentation;
+        ClearPresentationWait();
+        continuation?.Invoke();
+    }
+
+    private void ClearPresentationWait()
+    {
+        if (playbackBridge != null)
+        {
+            playbackBridge.OnEventCompleted -= HandlePresentationCompleted;
+        }
+        playbackBridge = null;
+        presentationPending = false;
+        pendingPresentationEventId = null;
+        afterPresentation = null;
     }
 
     private void ShowCurrentLine()
@@ -385,6 +489,7 @@ public class DialogueUI : MonoBehaviour
         int selectedIndex = pendingChoiceIndex;
         choiceResolutionPending = false;
         pendingChoiceIndex = -1;
+        ClearPresentationWait();
 
         if (!IsOpen || currentChoices == null ||
             selectedIndex < 0 || selectedIndex >= currentChoices.Length)
@@ -462,6 +567,7 @@ public class DialogueUI : MonoBehaviour
             : null;
 
         IsOpen = false;
+        openedFrame = -1;
         currentLines = null;
         currentChoices = null;
         currentIndex = 0;

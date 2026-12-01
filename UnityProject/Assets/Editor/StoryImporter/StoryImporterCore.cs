@@ -552,7 +552,8 @@ public static class StoryImporterCore
              interaction.forbiddenFlag != null ||
              interaction.completedFlag != null ||
              interaction.autoTriggerMode != null ||
-             interaction.autoCompletionGuardFlag != null))
+             interaction.autoCompletionGuardFlag != null ||
+             interaction.autoPresentationEventId != null))
         {
             Interactable2D dialogue = target.GetComponent<Interactable2D>();
 
@@ -1093,7 +1094,8 @@ public static class StoryImporterCore
         StoryInteractionImport import)
     {
         if (string.IsNullOrWhiteSpace(import.autoTriggerMode) &&
-            import.autoCompletionGuardFlag == null)
+            import.autoCompletionGuardFlag == null &&
+            import.autoPresentationEventId == null)
         {
             return;
         }
@@ -1116,6 +1118,10 @@ public static class StoryImporterCore
         SetStringIfProvided(
             serialized.FindProperty("completionGuardFlag"),
             import.autoCompletionGuardFlag
+        );
+        SetStringIfProvided(
+            serialized.FindProperty("presentationEventId"),
+            import.autoPresentationEventId
         );
         serialized.ApplyModifiedProperties();
         EditorUtility.SetDirty(trigger);
@@ -1220,6 +1226,8 @@ public static class StoryImporterCore
                 source.portrait == null
                     ? null
                     : ResolveSprite(source.portrait, out _);
+            line.FindPropertyRelative("presentationEventIdAfter").stringValue =
+                source.presentationEventIdAfter ?? string.Empty;
         }
     }
 
@@ -1601,6 +1609,8 @@ public static class StoryImporterCore
                         .enumValueIndex).ToString();
                 result.autoCompletionGuardFlag = triggerSerialized
                     .FindProperty("completionGuardFlag").stringValue;
+                result.autoPresentationEventId = triggerSerialized
+                    .FindProperty("presentationEventId").stringValue;
             }
         }
 
@@ -1654,6 +1664,8 @@ public static class StoryImporterCore
             {
                 speakerName = line.FindPropertyRelative("speakerName").stringValue,
                 text = line.FindPropertyRelative("text").stringValue,
+                presentationEventIdAfter = line
+                    .FindPropertyRelative("presentationEventIdAfter").stringValue,
                 portrait = ExportSprite(portrait)
             };
         }

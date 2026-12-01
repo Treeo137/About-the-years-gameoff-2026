@@ -15,11 +15,16 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         StoryAutoTriggerMode.ManualOnly;
     [Tooltip("通常填写同物体 DialogueWorldInteractable2D 的 Completed Flag。")]
     [SerializeField] private string completionGuardFlag;
+    [Header("Presentation (Optional)")]
+    [Tooltip("留空时直接播放对话；填写后先请求演出，并等待同 ID 的完成通知。")]
+    [SerializeField] private string presentationEventId;
 
     private DialogueWorldInteractable2D interaction;
     private GameFlowController subscribedFlow;
+    private StoryEventPlaybackBridge playbackBridge;
     private bool sceneEntryPending;
     private bool automaticAttemptPending;
+    private bool presentationPending;
     private bool triggerInProgress;
 
     private void Awake()
@@ -31,6 +36,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
     {
         SceneManager.sceneLoaded += HandleSceneLoaded;
         SubscribeFlow();
+        SubscribePlaybackBridge();
         sceneEntryPending = triggerMode == StoryAutoTriggerMode.OnSceneEntered;
         automaticAttemptPending = triggerMode != StoryAutoTriggerMode.ManualOnly;
     }
@@ -58,14 +64,58 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
     {
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         UnsubscribeFlow();
+        UnsubscribePlaybackBridge();
         triggerInProgress = false;
+        presentationPending = false;
         automaticAttemptPending = false;
     }
 
     public bool TryTrigger()
     {
-        if (triggerInProgress || interaction == null ||
+        if (triggerInProgress || presentationPending || interaction == null ||
             !interaction.CanInteract || IsAlreadyCompleted())
+        {
+            return false;
+        }
+
+        InventoryUI inventory = FindObjectOfType<InventoryUI>(true);
+        if (inventory != null && inventory.IsOpen)
+        {
+            return false;
+        }
+
+        if (!string.IsNullOrWhiteSpace(presentationEventId))
+        {
+            SubscribePlaybackBridge();
+            if (playbackBridge == null)
+            {
+                Debug.LogWarning(
+                    "自动剧情配置了演出 ID，但场景中没有 StoryEventPlaybackBridge。",
+                    this);
+                return OpenDialogue();
+            }
+
+            if (!playbackBridge.CanPlayEvent(presentationEventId))
+            {
+                Debug.LogWarning(
+                    "演出系统尚未接入，自动剧情将直接继续对话：" +
+                    presentationEventId,
+                    this);
+                return OpenDialogue();
+            }
+
+            presentationPending = true;
+            playbackBridge.PlayEvent(presentationEventId);
+            return true;
+        }
+
+        return OpenDialogue();
+    }
+
+    private bool OpenDialogue()
+    {
+        if (interaction == null || !interaction.CanInteract ||
+            IsAlreadyCompleted())
         {
             return false;
         }
@@ -79,6 +129,43 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         interaction.Interact();
         triggerInProgress = dialogueUI != null && dialogueUI.IsOpen;
         return triggerInProgress;
+    }
+
+    private void SubscribePlaybackBridge()
+    {
+        StoryEventPlaybackBridge bridge =
+            FindObjectOfType<StoryEventPlaybackBridge>(true);
+        if (playbackBridge == bridge)
+        {
+            return;
+        }
+
+        UnsubscribePlaybackBridge();
+        playbackBridge = bridge;
+        if (playbackBridge != null)
+        {
+            playbackBridge.OnEventCompleted += HandlePresentationCompleted;
+        }
+    }
+
+    private void UnsubscribePlaybackBridge()
+    {
+        if (playbackBridge != null)
+        {
+            playbackBridge.OnEventCompleted -= HandlePresentationCompleted;
+            playbackBridge = null;
+        }
+    }
+
+    private void HandlePresentationCompleted(string eventId)
+    {
+        if (!presentationPending || eventId != presentationEventId)
+        {
+            return;
+        }
+
+        presentationPending = false;
+        OpenDialogue();
     }
 
     private void TryTriggerConfigured()

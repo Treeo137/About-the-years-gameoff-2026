@@ -1016,9 +1016,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dialoguePanel: {fileID: 6377232824326126401}
-  speakerText: {fileID: 5018798350402933158}
-  contentText: {fileID: 1081977342788731824}
-  portraitImage: {fileID: 3983083401014933472}
+  speakerText: {fileID: 8622904570942297498}
+  contentText: {fileID: 4063115545604364980}
+  portraitImage: {fileID: 5378864707111846837}
   choiceUI: {fileID: 4610197562811435358}
 --- !u!114 &4610197562811435358
 MonoBehaviour:
@@ -4275,7 +4275,7 @@ MonoBehaviour:
   interactionRadius: 1
   interactionLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1
   dialogueUI: {fileID: 7856550087533594561}
   inventoryUI: {fileID: 3779369299229055549}
 --- !u!114 &8660518585716868899
@@ -4465,6 +4465,8 @@ GameObject:
   - component: {fileID: 4213260849835622539}
   - component: {fileID: 461544197311643277}
   - component: {fileID: 8571086902741114733}
+  - component: {fileID: 8172766541770946141}
+  - component: {fileID: 7510240393046573298}
   m_Layer: 0
   m_Name: PF_System_GameRoot
   m_TagString: Untagged
@@ -4547,12 +4549,12 @@ MonoBehaviour:
     requiredFlag: 
     year: 2015
     month: 9
-    day: 1
+    day: 7
     toStage: 1
     targetSceneName: SCN_L01_LivingRoom
     targetEntryId: FromTimeTravel
   - fromStage: 2
-    requiredRelic: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    requiredRelic: {fileID: 11400000, guid: 90720f1760d6e9047b9872f140690514, type: 2}
     requiredFlag: 
     year: 2016
     month: 12
@@ -4561,7 +4563,7 @@ MonoBehaviour:
     targetSceneName: SCN_L02_Dorm
     targetEntryId: FromTimeTravel
   - fromStage: 4
-    requiredRelic: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    requiredRelic: {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}
     requiredFlag: 
     year: 2014
     month: 4
@@ -4654,8 +4656,71 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flow: {fileID: 0}
   inventory: {fileID: 0}
-  stageConfigurations: []
+  stageConfigurations:
+  - stage: 0
+    puzzleId: travel_2015
+    requiredFlags:
+    - key_collected
+    - diary_collected
+    - old_photo_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 58bb6d7ce6843c144958abffac97b445, type: 2}
+    - {fileID: 11400000, guid: d1dae9585dfda6d408940026ec43c010, type: 2}
+    - {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    hintText: 
+  - stage: 2
+    puzzleId: travel_dorm
+    requiredFlags:
+    - manga_book_collected
+    - bookmark_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 807bde2069ae54346807bfb6c0ecff7f, type: 2}
+    - {fileID: 11400000, guid: 90720f1760d6e9047b9872f140690514, type: 2}
+    hintText: 
+  - stage: 4
+    puzzleId: travel_2014
+    requiredFlags:
+    - folder_collected
+    - old_newspaper_collected
+    - pink_bear_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 23c810c53f5ed8345a95f65076df8d6a, type: 2}
+    - {fileID: 11400000, guid: 9d6819f08ec8e9946b6c8e85ba0299bf, type: 2}
+    - {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}
+    hintText: 
   hintThreshold: 3
+--- !u!114 &8172766541770946141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4749208550154344998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b023a0b1fac48e9a54e199d408ca8d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  availableStage: 1
+  playKey: 108
+  requiredFlag: homework_2015_attempted
+  completedFlag: music_2015_started
+--- !u!114 &7510240393046573298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4749208550154344998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25fbcb7460784bb985a08fdf859b9cfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  completionTimeoutSeconds: 60
 --- !u!1 &4759399592542925926
 GameObject:
   m_ObjectHideFlags: 0
@@ -6523,7 +6588,7 @@ RectTransform:
   m_GameObject: {fileID: 6377232824326126401}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.86269, y: 1.86269, z: 1.86269}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3129068574722412778}
@@ -6534,9 +6599,9 @@ RectTransform:
   m_Father: {fileID: 33769360209048707}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -49.265106, y: -150.25}
-  m_SizeDelta: {x: 231.94617, y: 54}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 10}
+  m_SizeDelta: {x: 304, y: 54}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4541191796031019058
 CanvasRenderer:
@@ -7700,7 +7765,7 @@ RectTransform:
   m_GameObject: {fileID: 7039831302089546301}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 350531493628125139}
@@ -8019,7 +8084,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 320, y: 180}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &7228026305453709006
 GameObject:
@@ -8708,7 +8773,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &8942277733076122149
 RectTransform:
   m_ObjectHideFlags: 0

@@ -604,6 +604,10 @@ PrefabInstance:
       value: desk_2015_inspected
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: homework_2015_unlocked
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -725,16 +729,43 @@ PrefabInstance:
       propertyPath: _requiredFlag
       value: homework_2015_resumed
       objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _completedFlag
+      value: music_2015_replay_completed
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2184033828140056708}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
 --- !u!4 &3155981481343645896 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
   m_PrefabInstance: {fileID: 1449777275285067450}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5906522049330870273 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 1449777275285067450}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2184033828140056708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5906522049330870273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: music_2015_replay_completed
+  presentationEventId: 
 --- !u!1001 &1466563422875142176
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -766,6 +797,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[0].text
       value: "\u7EE7\u7EED\u5199\u4F5C\u4E1A\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[1].followUpLines.Array.size
@@ -828,6 +863,10 @@ PrefabInstance:
       value: father_2015_left_room
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _completedFlag
+      value: homework_2015_resumed
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -838,13 +877,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8833314315869280753}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
 --- !u!4 &3136949581656614482 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
   m_PrefabInstance: {fileID: 1466563422875142176}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5889808822391924379 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 1466563422875142176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8833314315869280753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5889808822391924379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: homework_2015_resumed
+  presentationEventId: 
 --- !u!1001 &1564579249977665127
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -894,6 +956,10 @@ PrefabInstance:
       value: "\u8981\u4E0D\u8981\u5173\u6389\u97F3\u4E50\uFF1F"
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
       value: 3
       objectReference: {fileID: 0}
@@ -916,6 +982,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[1].followUpLines.Array.data[0].text
       value: "\u4F60\u53EA\u662F\u611F\u5230\u6709\u4E9B\u7591\u60D1"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[2].presentationEventIdAfter
+      value: father_leave_playerroom_2015
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -970,6 +1040,10 @@ PrefabInstance:
       value: music_2015_intro_completed
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _completedFlag
+      value: father_2015_left_room
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -980,13 +1054,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4065791376980527951}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
 --- !u!4 &3054680961026590741 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
   m_PrefabInstance: {fileID: 1564579249977665127}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &5787137390203209948 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 1564579249977665127}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4065791376980527951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5787137390203209948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: father_2015_left_room
+  presentationEventId: father_enter_2015
 --- !u!1001 &1847153247268975265
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1258,13 +1355,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 362414096405866036}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
 --- !u!4 &1792064744486047131 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
   m_PrefabInstance: {fileID: 2813722601726780393}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7127741970407329106 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 2813722601726780393}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &362414096405866036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7127741970407329106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: music_2015_intro_completed
+  presentationEventId: 
 --- !u!1001 &3747058247321161881
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1406,6 +1526,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[1].text
       value: "\u6742\u7269\u4E2D\u5939\u7740\u4E00\u5C01\u4FE1\u4EF6\uFF0C\u5C55\u5F00\u5B83\u5417\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
@@ -1598,6 +1722,10 @@ PrefabInstance:
       value: "\u6709\u4E00\u672C\u4F60\u7684\u65E5\u8BB0\uFF0C\u8981\u4E0D\u8981\u62FF\u8D77\u6765\u770B\u770B\uFF1F"
       objectReference: {fileID: 0}
     - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
       value: 12
       objectReference: {fileID: 0}
@@ -1769,6 +1897,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _completedFlag
+      value: homework_2015_packed
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
       value: homework_2015_packed
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
@@ -1984,6 +2116,10 @@ PrefabInstance:
       value: homework_2015_attempted
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: mother_clothes_2015_inspected
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -2092,8 +2228,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4323552772572644214}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &3101626949887728779 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 7993250546846413360}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4323552772572644214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3101626949887728779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: father_2015_called
+  presentationEventId: 
 --- !u!4 &5854490031095553090 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}

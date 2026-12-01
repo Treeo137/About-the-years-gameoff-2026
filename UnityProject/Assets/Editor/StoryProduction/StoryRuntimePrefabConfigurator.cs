@@ -7,6 +7,8 @@ using UnityEngine;
 public static class StoryRuntimePrefabConfigurator
 {
     private const string Folder = "Assets/Prefabs/StoryRooms";
+    private const string GameRootPath =
+        "Assets/_Game/Prefabs/System/PF_System_GameRoot.prefab";
 
     private sealed class ConditionRule
     {
@@ -19,6 +21,8 @@ public static class StoryRuntimePrefabConfigurator
     {
         public string id;
         public StoryAutoTriggerMode mode;
+        public string completionFlag;
+        public string presentationEventId;
     }
 
     private static readonly ConditionRule[] Conditions =
@@ -38,9 +42,9 @@ public static class StoryRuntimePrefabConfigurator
     private static readonly AutoRule[] AutoTriggers =
     {
         new AutoRule { id = "playerroom_music_started_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "playerroom_father_at_door_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "playerroom_resume_homework_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "playerroom_replay_music_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
+        new AutoRule { id = "playerroom_father_at_door_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "father_2015_left_room", presentationEventId = "father_enter_2015" },
+        new AutoRule { id = "playerroom_resume_homework_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "homework_2015_resumed" },
+        new AutoRule { id = "playerroom_replay_music_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "music_2015_replay_completed" },
         new AutoRule { id = "playerroom_father_calling_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "father_clothes_2015_01", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "father_clothes_2015_02", mode = StoryAutoTriggerMode.WhenConditionsMet },
@@ -62,7 +66,8 @@ public static class StoryRuntimePrefabConfigurator
         "playerroom_diary",
         "bathroom_sink_2015",
         "playerroom_mother_letter_2015",
-        "playerroom_music_started_2015"
+        "playerroom_father_at_door_2015",
+        "playerroom_resume_homework_2015"
     };
 
     [MenuItem("Tools/Story Production/Apply Runtime Prefab Configuration")]
@@ -87,6 +92,7 @@ public static class StoryRuntimePrefabConfigurator
                     changed |= ApplyCondition(world);
                     changed |= ApplyChoiceResult(world);
                     changed |= ApplyAutoTrigger(world);
+                    changed |= ApplyInlinePresentation(world);
                 }
 
                 if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -100,6 +106,7 @@ public static class StoryRuntimePrefabConfigurator
         foreach (ConditionRule rule in Conditions) WarnIfMissing(found, rule.id);
         foreach (AutoRule rule in AutoTriggers) WarnIfMissing(found, rule.id);
         foreach (string id in SecondChoiceSkipsCompletion) WarnIfMissing(found, id);
+        ConfigureGameRoot();
         AssetDatabase.SaveAssets();
         Debug.Log("Story Runtime Prefab 配置完成。未修改正式地图 Scene。");
     }
@@ -150,6 +157,16 @@ public static class StoryRuntimePrefabConfigurator
         foreach (AutoRule rule in AutoTriggers)
         {
             if (rule.id != world.ObjectId) continue;
+            string guardFlag = string.IsNullOrWhiteSpace(rule.completionFlag)
+                ? dialogue.CompletedFlag
+                : rule.completionFlag;
+            if (!string.IsNullOrWhiteSpace(rule.completionFlag))
+            {
+                var dialogueSerialized = new SerializedObject(dialogue);
+                SetString(dialogueSerialized.FindProperty("_completedFlag"),
+                    rule.completionFlag);
+                dialogueSerialized.ApplyModifiedPropertiesWithoutUndo();
+            }
             StoryAutoDialogueTrigger trigger =
                 world.GetComponent<StoryAutoDialogueTrigger>();
             bool added = trigger == null;
@@ -157,14 +174,56 @@ public static class StoryRuntimePrefabConfigurator
             var serialized = new SerializedObject(trigger);
             SerializedProperty mode = serialized.FindProperty("triggerMode");
             SerializedProperty guard = serialized.FindProperty("completionGuardFlag");
+            SerializedProperty presentation =
+                serialized.FindProperty("presentationEventId");
             bool changed = added || mode.enumValueIndex != (int)rule.mode ||
-                           guard.stringValue != dialogue.CompletedFlag;
+                           guard.stringValue != guardFlag ||
+                           presentation.stringValue !=
+                           (rule.presentationEventId ?? string.Empty);
             mode.enumValueIndex = (int)rule.mode;
-            guard.stringValue = dialogue.CompletedFlag;
+            guard.stringValue = guardFlag;
+            presentation.stringValue = rule.presentationEventId ?? string.Empty;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return changed;
         }
         return false;
+    }
+
+    private static bool ApplyInlinePresentation(WorldInteractable2D world)
+    {
+        Interactable2D interaction = world.GetComponent<Interactable2D>();
+        if (interaction == null) return false;
+        var serialized = new SerializedObject(interaction);
+        SerializedProperty destination = null;
+        string eventId = null;
+
+        if (world.ObjectId == "playerroom_father_at_door_2015")
+        {
+            SerializedProperty choices = serialized.FindProperty("dialogueChoices");
+            if (choices.arraySize > 0)
+            {
+                SerializedProperty lines = choices.GetArrayElementAtIndex(0)
+                    .FindPropertyRelative("followUpLines");
+                if (lines.arraySize > 0)
+                    destination = lines.GetArrayElementAtIndex(lines.arraySize - 1)
+                        .FindPropertyRelative("presentationEventIdAfter");
+            }
+            eventId = "father_leave_playerroom_2015";
+        }
+        else if (world.ObjectId == "father_clothes_2015_03")
+        {
+            SerializedProperty lines = serialized.FindProperty("dialogueEntries");
+            if (lines.arraySize > 0)
+                destination = lines.GetArrayElementAtIndex(0)
+                    .FindPropertyRelative("presentationEventIdAfter");
+            eventId = "father_leave_clothes_2015";
+        }
+
+        if (destination == null || destination.stringValue == eventId)
+            return false;
+        destination.stringValue = eventId;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
+        return true;
     }
 
     private static bool SetString(SerializedProperty property, string value)
@@ -178,6 +237,134 @@ public static class StoryRuntimePrefabConfigurator
     private static void WarnIfMissing(HashSet<string> found, string id)
     {
         if (!found.Contains(id)) Debug.LogWarning("未找到剧情 Object ID：" + id);
+    }
+
+    private static void ConfigureGameRoot()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(GameRootPath);
+        try
+        {
+            PlayerInteractor2D interactor =
+                root.GetComponentInChildren<PlayerInteractor2D>(true);
+            if (interactor != null)
+            {
+                var serialized = new SerializedObject(interactor);
+                serialized.FindProperty("interactionLayers").intValue =
+                    1 << LayerMask.NameToLayer("Default");
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            if (root.GetComponent<StoryMusicInputController>() == null)
+                root.AddComponent<StoryMusicInputController>();
+            if (root.GetComponent<StoryEventPlaybackBridge>() == null)
+                root.AddComponent<StoryEventPlaybackBridge>();
+
+            ConfigureTravelRules(root);
+            PrefabUtility.SaveAsPrefabAsset(root, GameRootPath);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    private static void ConfigureTravelRules(GameObject root)
+    {
+        ItemData photo = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_OldPhoto.asset");
+        ItemData key = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_Key.asset");
+        ItemData diary = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_Diary.asset");
+        ItemData manga = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_MangaBook.asset");
+        ItemData bookmark = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_Bookmark.asset");
+        ItemData folder = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_Folder.asset");
+        ItemData newspaper = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_OldNewspaper.asset");
+        ItemData bear = AssetDatabase.LoadAssetAtPath<ItemData>(
+            "Assets/Items/CFG_Item_PinkBear.asset");
+
+        ItemData[] required =
+            { photo, key, diary, manga, bookmark, folder, newspaper, bear };
+        foreach (ItemData item in required)
+        {
+            if (item == null)
+                throw new InvalidOperationException("正式穿越物品资源缺失。");
+        }
+
+        GameFlowController flow = root.GetComponent<GameFlowController>();
+        var flowSerialized = new SerializedObject(flow);
+        SerializedProperty rules = flowSerialized.FindProperty("_calendarRules");
+        rules.arraySize = 3;
+        SetTravelRule(rules.GetArrayElementAtIndex(0),
+            StoryStage.HomePresentInitial, photo, 2015, 9, 7,
+            StoryStage.HomePast2015, "SCN_L01_LivingRoom");
+        SetTravelRule(rules.GetArrayElementAtIndex(1),
+            StoryStage.HomePresentAfter2015, bookmark, 2016, 12, 31,
+            StoryStage.DormFuture, "SCN_L02_Dorm");
+        SetTravelRule(rules.GetArrayElementAtIndex(2),
+            StoryStage.HomePresentAfterDorm, bear, 2014, 4, 5,
+            StoryStage.HomePast2014, "SCN_L01_LivingRoom");
+        flowSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        TravelValidationCoordinator coordinator =
+            root.GetComponent<TravelValidationCoordinator>();
+        var coordinatorSerialized = new SerializedObject(coordinator);
+        SerializedProperty configurations = coordinatorSerialized
+            .FindProperty("stageConfigurations");
+        configurations.arraySize = 3;
+        SetStageConfiguration(configurations.GetArrayElementAtIndex(0),
+            StoryStage.HomePresentInitial, "travel_2015",
+            new[] { "key_collected", "diary_collected", "old_photo_collected" },
+            new[] { key, diary, photo });
+        SetStageConfiguration(configurations.GetArrayElementAtIndex(1),
+            StoryStage.HomePresentAfter2015, "travel_dorm",
+            new[] { "manga_book_collected", "bookmark_collected" },
+            new[] { manga, bookmark });
+        SetStageConfiguration(configurations.GetArrayElementAtIndex(2),
+            StoryStage.HomePresentAfterDorm, "travel_2014",
+            new[] { "folder_collected", "old_newspaper_collected", "pink_bear_collected" },
+            new[] { folder, newspaper, bear });
+        coordinatorSerialized.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static void SetTravelRule(SerializedProperty rule,
+        StoryStage from, ItemData relic, int year, int month, int day,
+        StoryStage to, string scene)
+    {
+        rule.FindPropertyRelative("fromStage").enumValueIndex = (int)from;
+        rule.FindPropertyRelative("requiredRelic").objectReferenceValue = relic;
+        rule.FindPropertyRelative("requiredFlag").stringValue = string.Empty;
+        rule.FindPropertyRelative("year").intValue = year;
+        rule.FindPropertyRelative("month").intValue = month;
+        rule.FindPropertyRelative("day").intValue = day;
+        rule.FindPropertyRelative("toStage").enumValueIndex = (int)to;
+        rule.FindPropertyRelative("targetSceneName").stringValue = scene;
+        rule.FindPropertyRelative("targetEntryId").stringValue = "FromTimeTravel";
+    }
+
+    private static void SetStageConfiguration(SerializedProperty configuration,
+        StoryStage stage, string puzzleId, string[] flags, ItemData[] items)
+    {
+        configuration.FindPropertyRelative("stage").enumValueIndex = (int)stage;
+        configuration.FindPropertyRelative("puzzleId").stringValue = puzzleId;
+        SetStringArray(configuration.FindPropertyRelative("requiredFlags"), flags);
+        configuration.FindPropertyRelative("checkItemCollection").boolValue = true;
+        SerializedProperty requiredItems =
+            configuration.FindPropertyRelative("requiredItems");
+        requiredItems.arraySize = items.Length;
+        for (int index = 0; index < items.Length; index++)
+            requiredItems.GetArrayElementAtIndex(index).objectReferenceValue = items[index];
+    }
+
+    private static void SetStringArray(SerializedProperty property, string[] values)
+    {
+        property.arraySize = values.Length;
+        for (int index = 0; index < values.Length; index++)
+            property.GetArrayElementAtIndex(index).stringValue = values[index];
     }
 }
 #endif
