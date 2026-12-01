@@ -1,0 +1,42 @@
+{
+  "entries": [
+    {"room":"Story_LivingRoom","stage":"Past_2015","name":"INT_BlackTrashBag_2015","objectId":"livingroom_black_trash_bag_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_StorageRoom","stage":"Past_2015","name":"EVT_FatherPacking_2015","objectId":"storageroom_father_packing_2015","kind":"investigation","disableCollider":true},
+    {"room":"Story_Corridor","stage":"Past_2015","name":"EVT_LeaveHome_2015","objectId":"corridor_leave_home_2015","kind":"investigation","disableCollider":true},
+
+    {"room":"Story_ParentsRoom","stage":"Present_After2015","name":"INT_Wardrobe_After2015","objectId":"parentsroom_wardrobe_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_PlayerRoom","stage":"Present_After2015","name":"INT_Desk_After2015","objectId":"playerroom_desk_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_StorageRoom","stage":"Present_After2015","name":"INT_StorageBooks_After2015","objectId":"storageroom_books_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_StorageRoom","stage":"Present_After2015","name":"EVT_LeaveStorage_After2015","objectId":"storageroom_leave_after_2015","kind":"investigation","disableCollider":true},
+    {"room":"Story_Bathroom","stage":"Present_After2015","name":"INT_Sink_After2015","objectId":"bathroom_sink_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Present_After2015","name":"EVT_EnterBalcony_After2015","objectId":"livingroom_enter_balcony_after_2015","kind":"investigation","disableCollider":true},
+    {"room":"Story_LivingRoom","stage":"Present_After2015","name":"INT_Plant_After2015","objectId":"livingroom_plant_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Present_After2015","name":"INT_WorldMap_After2015","objectId":"livingroom_world_map_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_Study","stage":"Present_After2015","name":"INT_StudyBookshelf_After2015","objectId":"study_bookshelf_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_Study","stage":"Present_After2015","name":"PICKUP_MangaBook_After2015","objectId":"study_manga_book_after_2015","kind":"inspectionPickup","disableCollider":false},
+    {"room":"Story_Study","stage":"Present_After2015","name":"PICKUP_Bookmark_After2015","objectId":"study_bookmark_after_2015","kind":"inspectionPickup","disableCollider":false},
+    {"room":"Story_PlayerRoom","stage":"Present_After2015","name":"INT_GiftBox_After2015","objectId":"playerroom_gift_box_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_Corridor","stage":"Present_After2015","name":"EVT_TravelDorm_After2015","objectId":"corridor_travel_dorm_after_2015","kind":"investigation","disableCollider":true},
+
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormDesk","objectId":"dorm_future_desk","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormFeltBoard","objectId":"dorm_future_felt_board","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormCalendar","objectId":"dorm_future_calendar","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormWardrobe","objectId":"dorm_future_wardrobe","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"PICKUP_PinkBear","objectId":"dorm_future_pink_bear","kind":"inspectionPickup","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormBookshelf","objectId":"dorm_future_bookshelf","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"EVT_DormPhoneCall","objectId":"dorm_future_phone_call","kind":"investigation","disableCollider":true},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormDoorClock","objectId":"dorm_future_door_clock","kind":"investigation","disableCollider":false},
+    {"room":"Story_Dorm","stage":"Dorm_Future","name":"EVT_ReturnPresent_Dorm","objectId":"dorm_future_return_present","kind":"investigation","disableCollider":true},
+
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"EVT_FamilyTalk_2014_Part1","objectId":"livingroom_family_talk_2014_part1","kind":"investigation","disableCollider":true},
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"EVT_FamilyTalk_2014_Part2","objectId":"livingroom_family_talk_2014_part2","kind":"investigation","disableCollider":true},
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_FamilyConversation_2014","objectId":"livingroom_family_conversation_2014","kind":"investigation","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_KitchenMedicine_2014","objectId":"livingroom_kitchen_medicine_2014","kind":"investigation","disableCollider":false},
+    {"room":"Story_Study","stage":"Past_2014","name":"INT_MedicalReport_2014","objectId":"study_medical_report_2014","kind":"investigation","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_CalendarRecord_2014","objectId":"livingroom_calendar_record_2014","kind":"investigation","disableCollider":false},
+
+    {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_EndingNarration","objectId":"livingroom_ending_narration","kind":"investigation","disableCollider":true},
+    {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_ImportantItemsReview","objectId":"livingroom_important_items_review","kind":"investigation","disableCollider":true},
+    {"room":"Story_Corridor","stage":"Ending","name":"EVT_FinalExit","objectId":"corridor_final_exit","kind":"investigation","disableCollider":true}
+  ]
+}
