@@ -5166,8 +5166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52091566f58c84b4c92e2244743ec952, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  items:
-  - {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+  items: []
   relics: []
 --- !u!114 &3779369299229055549
 MonoBehaviour:

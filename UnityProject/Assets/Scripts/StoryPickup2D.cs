@@ -32,6 +32,8 @@ public class StoryPickup2D : WorldInteractable2D
 
     [Tooltip("留空表示不要求可见性 Flag。")]
     [SerializeField] private string visibilityRequiredFlag;
+    [Tooltip("该 Flag 已存在时隐藏物品；留空表示不使用反向条件。")]
+    [SerializeField] private string visibilityForbiddenFlag;
 
     [Header("Pickup Conditions")]
     [Tooltip("留空表示所有可见阶段均可拾取。")]
@@ -39,6 +41,8 @@ public class StoryPickup2D : WorldInteractable2D
 
     [Tooltip("留空表示不要求拾取前置 Flag。")]
     [SerializeField] private string pickupRequiredFlag;
+    [Tooltip("该 Flag 已存在时禁止拾取；留空表示不使用反向条件。")]
+    [SerializeField] private string pickupForbiddenFlag;
 
     [Header("Completion")]
     [Tooltip("拾取成功后设置；留空表示不设置。")]
@@ -273,14 +277,16 @@ public class StoryPickup2D : WorldInteractable2D
     private bool MeetsVisibilityConditions()
     {
         return MeetsStageCondition(visibleStages) &&
-               MeetsFlagCondition(visibilityRequiredFlag);
+               MeetsFlagCondition(visibilityRequiredFlag) &&
+               MeetsForbiddenFlagCondition(visibilityForbiddenFlag);
     }
 
     private bool MeetsPickupConditions()
     {
         return MeetsVisibilityConditions() &&
                MeetsStageCondition(pickupStages) &&
-               MeetsFlagCondition(pickupRequiredFlag);
+               MeetsFlagCondition(pickupRequiredFlag) &&
+               MeetsForbiddenFlagCondition(pickupForbiddenFlag);
     }
 
     private bool MeetsStageCondition(StoryStage[] stages)
@@ -316,12 +322,20 @@ public class StoryPickup2D : WorldInteractable2D
         return flow != null && flow.HasFlag(requiredFlag);
     }
 
+    private bool MeetsForbiddenFlagCondition(string forbiddenFlag)
+    {
+        return string.IsNullOrWhiteSpace(forbiddenFlag) ||
+               (flow != null && !flow.HasFlag(forbiddenFlag));
+    }
+
     private bool RequiresFlow()
     {
         return HasConfiguredStages(visibleStages) ||
                HasConfiguredStages(pickupStages) ||
                !string.IsNullOrWhiteSpace(visibilityRequiredFlag) ||
+               !string.IsNullOrWhiteSpace(visibilityForbiddenFlag) ||
                !string.IsNullOrWhiteSpace(pickupRequiredFlag) ||
+               !string.IsNullOrWhiteSpace(pickupForbiddenFlag) ||
                !string.IsNullOrWhiteSpace(completedFlag);
     }
 

@@ -10,10 +10,17 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     [SerializeField] private StoryStage[] _availableStages;
     [Tooltip("留空表示不要求前置 Flag。")]
     [SerializeField] private string _requiredFlag;
+    [Tooltip("该 Flag 已存在时禁止调查；留空表示不使用反向条件。")]
+    [SerializeField] private string _forbiddenFlag;
     [Tooltip("仅在对话正常结束时设置；Esc 取消不会设置。")]
     [SerializeField] private string _completedFlag;
 
     private Interactable2D _dialogueInteraction;
+
+    public string RequiredFlag => _requiredFlag;
+    public string ForbiddenFlag => _forbiddenFlag;
+    public string CompletedFlag => _completedFlag;
+    public DialogueUI DialogueUI => _dialogueUI;
 
     public override bool CanInteract =>
         base.CanInteract && MeetsStoryConditions();
@@ -87,8 +94,10 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
             _availableStages != null && _availableStages.Length > 0;
         bool hasRequiredFlag =
             !string.IsNullOrWhiteSpace(_requiredFlag);
+        bool hasForbiddenFlag =
+            !string.IsNullOrWhiteSpace(_forbiddenFlag);
 
-        if (!hasStages && !hasRequiredFlag)
+        if (!hasStages && !hasRequiredFlag && !hasForbiddenFlag)
         {
             return true;
         }
@@ -101,6 +110,12 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         }
 
         if (hasRequiredFlag && !flow.HasFlag(_requiredFlag))
+        {
+            return false;
+        }
+
+
+        if (hasForbiddenFlag && flow.HasFlag(_forbiddenFlag))
         {
             return false;
         }

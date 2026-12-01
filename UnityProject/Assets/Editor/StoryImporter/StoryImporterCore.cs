@@ -549,7 +549,10 @@ public static class StoryImporterCore
              interaction.displayName != null ||
              interaction.availableStages != null ||
              interaction.requiredFlag != null ||
-             interaction.completedFlag != null))
+             interaction.forbiddenFlag != null ||
+             interaction.completedFlag != null ||
+             interaction.autoTriggerMode != null ||
+             interaction.autoCompletionGuardFlag != null))
         {
             Interactable2D dialogue = target.GetComponent<Interactable2D>();
 
@@ -566,6 +569,7 @@ public static class StoryImporterCore
             bool hasWorldSettings =
                 interaction.availableStages != null ||
                 interaction.requiredFlag != null ||
+                interaction.forbiddenFlag != null ||
                 interaction.completedFlag != null;
 
             if (hasWorldSettings &&
@@ -585,7 +589,18 @@ public static class StoryImporterCore
                 report
             );
             WarnFlag(interaction.requiredFlag, scenePath, report);
+            WarnFlag(interaction.forbiddenFlag, scenePath, report);
             WarnFlag(interaction.completedFlag, scenePath, report);
+
+            if (!string.IsNullOrWhiteSpace(interaction.autoTriggerMode) &&
+                !Enum.TryParse(interaction.autoTriggerMode, true,
+                    out StoryAutoTriggerMode _))
+            {
+                report.Add(StoryImportSeverity.Error,
+                    scenePath + ": invalid autoTriggerMode " +
+                    interaction.autoTriggerMode);
+            }
+            WarnFlag(interaction.autoCompletionGuardFlag, scenePath, report);
 
         }
 
@@ -664,6 +679,16 @@ public static class StoryImporterCore
                 continue;
             }
 
+            if (!string.IsNullOrWhiteSpace(choice.completion) &&
+                !Enum.TryParse(choice.completion, true,
+                    out DialogueChoiceCompletion _))
+            {
+                report.Add(StoryImportSeverity.Error,
+                    context + ": invalid choice completion at index " +
+                    choiceIndex + ": " + choice.completion);
+            }
+            WarnFlag(choice.resultFlag, context, report);
+
             if (choice.followUpLines == null)
             {
                 continue;
@@ -739,7 +764,9 @@ public static class StoryImporterCore
         ValidateStages(pickup.pickupStages, context + " pickupStages", report);
 
         WarnFlag(pickup.visibilityRequiredFlag, context, report);
+        WarnFlag(pickup.visibilityForbiddenFlag, context, report);
         WarnFlag(pickup.pickupRequiredFlag, context, report);
+        WarnFlag(pickup.pickupForbiddenFlag, context, report);
         WarnFlag(pickup.completedFlag, context, report);
     }
 
@@ -928,6 +955,7 @@ public static class StoryImporterCore
                         if ((scope & StoryImportScope.Dialogues) != 0)
                         {
                             ApplyDialogue(target, interaction);
+                            ApplyAutoTrigger(target, interaction);
                         }
 
                         if ((scope & StoryImportScope.Pickups) != 0 &&
@@ -1007,6 +1035,18 @@ public static class StoryImporterCore
                         source.followUpLines
                     );
                 }
+
+                if (!string.IsNullOrWhiteSpace(source.completion) &&
+                    Enum.TryParse(source.completion, true,
+                        out DialogueChoiceCompletion completion))
+                {
+                    destination.FindPropertyRelative("completion")
+                        .enumValueIndex = (int)completion;
+                }
+                SetStringIfProvided(
+                    destination.FindPropertyRelative("resultFlag"),
+                    source.resultFlag
+                );
             }
         }
 
@@ -1036,12 +1076,49 @@ public static class StoryImporterCore
             import.requiredFlag
         );
         SetStringIfProvided(
+            worldSerialized.FindProperty("_forbiddenFlag"),
+            import.forbiddenFlag
+        );
+        SetStringIfProvided(
             worldSerialized.FindProperty("_completedFlag"),
             import.completedFlag
         );
         worldSerialized.ApplyModifiedProperties();
         EditorUtility.SetDirty(worldDialogue);
 
+    }
+
+    private static void ApplyAutoTrigger(
+        GameObject target,
+        StoryInteractionImport import)
+    {
+        if (string.IsNullOrWhiteSpace(import.autoTriggerMode) &&
+            import.autoCompletionGuardFlag == null)
+        {
+            return;
+        }
+
+        StoryAutoDialogueTrigger trigger =
+            target.GetComponent<StoryAutoDialogueTrigger>();
+        if (trigger == null)
+        {
+            trigger = Undo.AddComponent<StoryAutoDialogueTrigger>(target);
+        }
+
+        Undo.RecordObject(trigger, "Import Story Auto Trigger");
+        var serialized = new SerializedObject(trigger);
+        if (!string.IsNullOrWhiteSpace(import.autoTriggerMode) &&
+            Enum.TryParse(import.autoTriggerMode, true,
+                out StoryAutoTriggerMode mode))
+        {
+            serialized.FindProperty("triggerMode").enumValueIndex = (int)mode;
+        }
+        SetStringIfProvided(
+            serialized.FindProperty("completionGuardFlag"),
+            import.autoCompletionGuardFlag
+        );
+        serialized.ApplyModifiedProperties();
+        EditorUtility.SetDirty(trigger);
     }
 
     private static void ApplyPickup(
@@ -1095,8 +1172,16 @@ public static class StoryImporterCore
             import.visibilityRequiredFlag
         );
         SetStringIfProvided(
+            serialized.FindProperty("visibilityForbiddenFlag"),
+            import.visibilityForbiddenFlag
+        );
+        SetStringIfProvided(
             serialized.FindProperty("pickupRequiredFlag"),
             import.pickupRequiredFlag
+        );
+        SetStringIfProvided(
+            serialized.FindProperty("pickupForbiddenFlag"),
+            import.pickupForbiddenFlag
         );
         SetStringIfProvided(
             serialized.FindProperty("completedFlag"),
@@ -1501,8 +1586,22 @@ public static class StoryImporterCore
             );
             result.requiredFlag = serialized
                 .FindProperty("_requiredFlag").stringValue;
+            result.forbiddenFlag = serialized
+                .FindProperty("_forbiddenFlag").stringValue;
             result.completedFlag = serialized
                 .FindProperty("_completedFlag").stringValue;
+
+            StoryAutoDialogueTrigger trigger =
+                target.GetComponent<StoryAutoDialogueTrigger>();
+            if (trigger != null)
+            {
+                var triggerSerialized = new SerializedObject(trigger);
+                result.autoTriggerMode = ((StoryAutoTriggerMode)
+                    triggerSerialized.FindProperty("triggerMode")
+                        .enumValueIndex).ToString();
+                result.autoCompletionGuardFlag = triggerSerialized
+                    .FindProperty("completionGuardFlag").stringValue;
+            }
         }
 
         if (pickup != null)
@@ -1524,11 +1623,15 @@ public static class StoryImporterCore
                 ),
                 visibilityRequiredFlag = serialized
                     .FindProperty("visibilityRequiredFlag").stringValue,
+                visibilityForbiddenFlag = serialized
+                    .FindProperty("visibilityForbiddenFlag").stringValue,
                 pickupStages = ExportEnumArray(
                     serialized.FindProperty("pickupStages")
                 ),
                 pickupRequiredFlag = serialized
                     .FindProperty("pickupRequiredFlag").stringValue,
+                pickupForbiddenFlag = serialized
+                    .FindProperty("pickupForbiddenFlag").stringValue,
                 completedFlag = serialized
                     .FindProperty("completedFlag").stringValue
             };
@@ -1569,6 +1672,11 @@ public static class StoryImporterCore
             result[index] = new StoryDialogueChoiceImport
             {
                 text = choice.FindPropertyRelative("text").stringValue,
+                completion = ((DialogueChoiceCompletion)choice
+                    .FindPropertyRelative("completion").enumValueIndex)
+                    .ToString(),
+                resultFlag = choice.FindPropertyRelative("resultFlag")
+                    .stringValue,
                 followUpLines = ExportLines(
                     choice.FindPropertyRelative("followUpLines")
                 )

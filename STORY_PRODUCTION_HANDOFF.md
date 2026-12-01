@@ -227,3 +227,17 @@
 - Unity 2022.3.62f3c1 批处理完成资源刷新和脚本编译，日志未出现 C# 编译错误，正常以返回码 0 退出。
 - 初始背包旧照片、年历测试答案、空阶段配置、标题入口未接线、结尾条件及重复 CG 引用属于已知待配置项，本次合并未修改。
 - 详细冲突、资源核对和后续事项见仓库根目录 `MERGE_INTEGRATION_REPORT.md`。
+
+## 第一批剧情资源收尾（2026-12-01）
+
+- 以《关卡策划(6)》为第三次探索文字依据，新增 7 个 `HomePresentAfterDorm` 对象；原有药壶、结婚照、阳台绿植及其两项浇水选择均完整保留。
+- 新增 6 个 `HomePast2014` 占位对象，全部无对白、无头像、无 Required Flag，并禁用 Collider，不能作为正式可玩剧情使用。
+- 新增 `CFG_Item_OldNewspaper` 与 `CFG_Item_Folder`；图标暂为空，未设置年历信物和日期。
+- 工作场景由 66 个唯一 Object ID 增至 79 个，仍无重复。
+- 八个房间根对象已分别保存并连接到 `Assets/Prefabs/StoryRooms/` 下的独立 Prefab。后续剧情数据以房间 Prefab 为主资源，在工作场景的连接实例上修改后应 Apply 回对应 Prefab，避免维护两份分叉数据。
+- 第三次探索的小熊只录入调查文字，未创建第二个 ItemData，也未改变未来宿舍的粉色小熊拾取逻辑。策划中的“获得小熊”待明确两者关系后再配置。
+- `EVT_Travel2014_AfterDorm` 只建立禁用 Collider 的结构占位，没有写入未确认的最终日期、信物答案或新对白。
+- 传统文化书籍“查阅旧报纸前”的对象仍需要后续 Forbidden Flag/反向条件，防止获得旧报纸后与“查阅后”对象同时可用。
+- 结尾回顾的旧数据仍写有“画册”，位置包括 `STORY_PRODUCTION_DIALOGUE.json` 及 `PF_Story_LivingRoom.prefab` 中的 `EVT_ImportantItemsReview`；本轮按要求只记录，未改写结尾对白。
+- Unity 2022.3.62f3c1 批处理导入、Prefab 保存和脚本编译正常完成，返回码 0；未执行 Play Mode 运行验收。
+- 完整对象、GUID、房间统计及待办见 `STORY_RESOURCE_FINALIZATION_REPORT.md`。

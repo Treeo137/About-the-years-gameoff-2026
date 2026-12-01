@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {"room":"Story_Study","stage":"Present_AfterDorm","name":"INT_TraditionalBooks_BeforeNewspaper_AfterDorm","objectId":"study_traditional_books_before_newspaper_after_dorm","kind":"investigation","disableCollider":false},
+    {"room":"Story_Study","stage":"Present_AfterDorm","name":"INT_TraditionalBooks_AfterNewspaper_AfterDorm","objectId":"study_traditional_books_after_newspaper_after_dorm","kind":"investigation","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Present_AfterDorm","name":"PICKUP_Folder_AfterDorm","objectId":"livingroom_folder_after_dorm","kind":"inspectionPickup","disableCollider":false},
+    {"room":"Story_ParentsRoom","stage":"Present_AfterDorm","name":"PICKUP_OldNewspaper_AfterDorm","objectId":"parentsroom_old_newspaper_after_dorm","kind":"inspectionPickup","disableCollider":false},
+    {"room":"Story_LivingRoom","stage":"Present_AfterDorm","name":"INT_WorldMap_AfterDorm","objectId":"livingroom_world_map_after_dorm","kind":"investigation","disableCollider":false},
+    {"room":"Story_PlayerRoom","stage":"Present_AfterDorm","name":"INT_Bear_AfterDorm","objectId":"playerroom_bear_after_dorm","kind":"investigation","disableCollider":false},
+    {"room":"Story_Corridor","stage":"Present_AfterDorm","name":"EVT_Travel2014_AfterDorm","objectId":"corridor_travel_2014_after_dorm","kind":"investigation","disableCollider":true},
+
+    {"room":"Story_PlayerRoom","stage":"Past_2014","name":"INT_StudyPlan_2014","objectId":"playerroom_study_plan_2014","kind":"investigation","disableCollider":true},
+    {"room":"Story_ParentsRoom","stage":"Past_2014","name":"INT_MotherStorageBox_2014","objectId":"parentsroom_mother_storage_box_2014","kind":"investigation","disableCollider":true},
+    {"room":"Story_Study","stage":"Past_2014","name":"INT_MedicalBills_2014","objectId":"study_medical_bills_2014","kind":"investigation","disableCollider":true},
+    {"room":"Story_Study","stage":"Past_2014","name":"INT_PrepareDocuments_2014","objectId":"study_prepare_documents_2014","kind":"investigation","disableCollider":true},
+    {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_Cooking_2014","objectId":"livingroom_cooking_2014","kind":"investigation","disableCollider":true},
+    {"room":"Story_Corridor","stage":"Past_2014","name":"EVT_LeaveForMedicine_2014","objectId":"corridor_leave_for_medicine_2014","kind":"investigation","disableCollider":true}
+  ]
+}

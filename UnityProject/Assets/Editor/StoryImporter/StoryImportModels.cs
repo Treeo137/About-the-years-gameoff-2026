@@ -64,7 +64,10 @@ public sealed class StoryInteractionImport
     public StoryDialogueChoiceImport[] dialogueChoices;
     public string[] availableStages;
     public string requiredFlag;
+    public string forbiddenFlag;
     public string completedFlag;
+    public string autoTriggerMode;
+    public string autoCompletionGuardFlag;
     public StoryPickupImport pickup;
 }
 
@@ -81,6 +84,8 @@ public sealed class StoryDialogueChoiceImport
 {
     public string text;
     public StoryDialogueLineImport[] followUpLines;
+    public string completion;
+    public string resultFlag;
 }
 
 [Serializable]
@@ -92,8 +97,10 @@ public sealed class StoryPickupImport
     public string inspectionPrompt;
     public string[] visibleStages;
     public string visibilityRequiredFlag;
+    public string visibilityForbiddenFlag;
     public string[] pickupStages;
     public string pickupRequiredFlag;
+    public string pickupForbiddenFlag;
     public string completedFlag;
 }
 

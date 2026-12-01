@@ -23,6 +23,9 @@ public class DialogueUI : MonoBehaviour
     private bool completionPending;
     private bool choiceResolutionPending;
     private int pendingChoiceIndex = -1;
+    private DialogueChoiceCompletion pendingChoiceCompletion =
+        DialogueChoiceCompletion.CompleteInteraction;
+    private string pendingChoiceResultFlag;
 
     private bool standaloneChoicePromptPending;
     private string[] standaloneChoiceLabels;
@@ -395,6 +398,12 @@ public class DialogueUI : MonoBehaviour
             : null;
 
         currentChoices = null;
+        pendingChoiceCompletion = choice != null
+            ? choice.completion
+            : DialogueChoiceCompletion.CompleteInteraction;
+        pendingChoiceResultFlag = choice != null
+            ? choice.resultFlag
+            : null;
 
         if (followUpLines == null || followUpLines.Length == 0)
         {
@@ -425,8 +434,18 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
-        Action callback = onDialogueCompleted;
+        Action callback = pendingChoiceCompletion ==
+            DialogueChoiceCompletion.CompleteInteraction
+            ? onDialogueCompleted
+            : null;
+        string resultFlag = pendingChoiceResultFlag;
         CloseInternal(false);
+
+        if (!string.IsNullOrWhiteSpace(resultFlag))
+        {
+            GameFlowController.Instance?.SetFlag(resultFlag, true);
+        }
+
         callback?.Invoke();
     }
 
@@ -451,6 +470,9 @@ public class DialogueUI : MonoBehaviour
         completionPending = false;
         choiceResolutionPending = false;
         pendingChoiceIndex = -1;
+        pendingChoiceCompletion =
+            DialogueChoiceCompletion.CompleteInteraction;
+        pendingChoiceResultFlag = null;
         standaloneChoicePromptPending = false;
         standaloneChoiceLabels = null;
         standaloneChoiceSelected = null;
