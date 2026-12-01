@@ -10,6 +10,9 @@ public class DialogueLine
     public string text;
 
     public Sprite portrait;
+
+    [Tooltip("该句确认结束后先播放指定演出；演出完成后才进入下一句或完成回调。")]
+    public string presentationEventIdAfter;
 }
 
 [Serializable]

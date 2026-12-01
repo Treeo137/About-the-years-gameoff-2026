@@ -78,6 +78,13 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void Update()
     {
+        if (StoryEventPlaybackBridge.Instance != null &&
+            StoryEventPlaybackBridge.Instance.IsPlaying)
+        {
+            moveInput = Vector2.zero;
+            return;
+        }
+
         // F 或 Esc 这一帧，不处理人物移动和交互。
         // 避免关闭菜单时，同一按键又传给人物。
         if (Input.GetKeyDown(KeyCode.F) ||
@@ -123,7 +130,9 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (dialogueUI != null && dialogueUI.IsOpen)
+        if ((dialogueUI != null && dialogueUI.IsOpen) ||
+            (StoryEventPlaybackBridge.Instance != null &&
+             StoryEventPlaybackBridge.Instance.IsPlaying))
         {
             moveInput = Vector2.zero;
         }

@@ -110,6 +110,12 @@ public class InventoryUI : MonoBehaviour
 
     private void Update()
     {
+        if (StoryEventPlaybackBridge.Instance != null &&
+            StoryEventPlaybackBridge.Instance.IsPlaying)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.F))
         {
             if (IsOpen)
@@ -169,6 +175,8 @@ public class InventoryUI : MonoBehaviour
     public void Open()
     {
         if (IsOpen ||
+            (StoryEventPlaybackBridge.Instance != null &&
+             StoryEventPlaybackBridge.Instance.IsPlaying) ||
             (dialogueUI != null && dialogueUI.IsOpen))
         {
             return;

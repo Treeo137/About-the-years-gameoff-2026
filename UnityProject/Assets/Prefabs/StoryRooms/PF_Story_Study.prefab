@@ -482,6 +482,10 @@ PrefabInstance:
       value: traditional_books_before_newspaper_after_dorm_inspected
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: old_newspaper_collected
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}

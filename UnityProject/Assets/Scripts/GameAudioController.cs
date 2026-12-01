@@ -110,4 +110,32 @@ public sealed class GameAudioController : MonoBehaviour
     {
         Instance?.Play(Instance.sceneTransition);
     }
+
+    public static void PlayBackgroundMusic(AudioClip clip = null)
+    {
+        if (Instance == null || Instance.musicSource == null)
+            return;
+        if (clip != null && Instance.musicSource.clip != clip)
+            Instance.musicSource.clip = clip;
+        if (Instance.musicSource.clip != null &&
+            !Instance.musicSource.isPlaying)
+            Instance.musicSource.Play();
+    }
+
+    public static void StopBackgroundMusic()
+    {
+        Instance?.musicSource?.Stop();
+    }
+
+    public static void PauseBackgroundMusic()
+    {
+        Instance?.musicSource?.Pause();
+    }
+
+    public static void ResumeBackgroundMusic()
+    {
+        if (Instance?.musicSource != null &&
+            Instance.musicSource.clip != null)
+            Instance.musicSource.UnPause();
+    }
 }

@@ -23,6 +23,10 @@ public class DialogueUI : MonoBehaviour
     private bool completionPending;
     private bool choiceResolutionPending;
     private int pendingChoiceIndex = -1;
+    private bool presentationPending;
+    private string pendingPresentationEventId;
+    private Action afterPresentation;
+    private StoryEventPlaybackBridge playbackBridge;
     private DialogueChoiceCompletion pendingChoiceCompletion =
         DialogueChoiceCompletion.CompleteInteraction;
     private string pendingChoiceResultFlag;
@@ -287,6 +291,7 @@ public class DialogueUI : MonoBehaviour
     public void NextLine()
     {
         if (!IsOpen || completionPending || choiceResolutionPending ||
+            presentationPending ||
             (choiceUI != null && choiceUI.IsOpen))
         {
             return;
@@ -305,6 +310,20 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
+        DialogueLine currentLine = currentLines[currentIndex];
+        string eventId = currentLine != null
+            ? currentLine.presentationEventIdAfter
+            : null;
+        if (TryWaitForPresentation(eventId, AdvanceLine))
+        {
+            return;
+        }
+
+        AdvanceLine();
+    }
+
+    private void AdvanceLine()
+    {
         currentIndex++;
 
         if (currentIndex >= currentLines.Length)
@@ -314,6 +333,54 @@ public class DialogueUI : MonoBehaviour
         }
 
         ShowCurrentLine();
+    }
+
+    private bool TryWaitForPresentation(string eventId, Action onCompleted)
+    {
+        if (string.IsNullOrWhiteSpace(eventId))
+        {
+            return false;
+        }
+
+        playbackBridge = StoryEventPlaybackBridge.Instance;
+        if (playbackBridge == null || !playbackBridge.CanPlayEvent(eventId))
+        {
+            Debug.LogWarning(
+                "演出未注册，对话将直接继续：" + eventId,
+                this);
+            return false;
+        }
+
+        presentationPending = true;
+        pendingPresentationEventId = eventId;
+        afterPresentation = onCompleted;
+        playbackBridge.OnEventCompleted += HandlePresentationCompleted;
+        playbackBridge.PlayEvent(eventId);
+        return true;
+    }
+
+    private void HandlePresentationCompleted(string eventId)
+    {
+        if (!presentationPending || eventId != pendingPresentationEventId)
+        {
+            return;
+        }
+
+        Action continuation = afterPresentation;
+        ClearPresentationWait();
+        continuation?.Invoke();
+    }
+
+    private void ClearPresentationWait()
+    {
+        if (playbackBridge != null)
+        {
+            playbackBridge.OnEventCompleted -= HandlePresentationCompleted;
+        }
+        playbackBridge = null;
+        presentationPending = false;
+        pendingPresentationEventId = null;
+        afterPresentation = null;
     }
 
     private void ShowCurrentLine()
@@ -385,6 +452,7 @@ public class DialogueUI : MonoBehaviour
         int selectedIndex = pendingChoiceIndex;
         choiceResolutionPending = false;
         pendingChoiceIndex = -1;
+        ClearPresentationWait();
 
         if (!IsOpen || currentChoices == null ||
             selectedIndex < 0 || selectedIndex >= currentChoices.Length)
