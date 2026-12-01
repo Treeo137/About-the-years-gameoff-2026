@@ -212,3 +212,18 @@
 ## 用户接手点
 
 如本轮批量 Apply 成功，下一项应从 `Story_ParentsRoom/Present_AfterDorm` 的 2016 第三次探索开始；先补充正式谜题文案，再创建对象。不要从 2015 母亲衣物或收拾作业重新开始。
+
+## 最终整合记录（2026-12-01）
+
+- 剧情成果恢复点：`feature/story-implementation`，提交 `8d07f2c9c9c563a3a8b9787ffe2bfb82ad99c123`。
+- 最终整合分支：`feature/final-integration`。
+- A 版来源：`origin/feature/title-ending-room-updates`，提交 `1e71e9ed0a9a5d2041bd8ced5b50f84e940c4b35`。
+- 合并提交：`684c547`。
+- 合并前重新读取已保存的 `WORK_StoryProduction.unity`：共有 66 个交互 Object ID，66 个均唯一，无重复。
+- 已保留新增的 `Present_AfterDorm` 对象：`INT_MedicinePot_AfterDorm`、`INT_Plant_AfterDorm`、`INT_WeddingPhoto_AfterDorm`。
+- 七项 ItemData 的 Meta GUID 合并前后保持不变；漫画书、书签、粉色小熊等剧情物品完整保留。
+- 唯一 Git 冲突为 `Assets/UI/CutePixel_2.asset`。整合分支暂时保留剧情侧字体版本；A 版和剧情侧版本均备份在 `MergeBackups/20261201_final_integration/`，后续需在 Unity 内重建包含双方字形的字体资产。
+- A 的标题场景、结尾 CG、正式客厅和书房地图修改均已接入；本地未跟踪的 `Assets/Art/CG/` 未被删除或覆盖。
+- Unity 2022.3.62f3c1 批处理完成资源刷新和脚本编译，日志未出现 C# 编译错误，正常以返回码 0 退出。
+- 初始背包旧照片、年历测试答案、空阶段配置、标题入口未接线、结尾条件及重复 CG 引用属于已知待配置项，本次合并未修改。
+- 详细冲突、资源核对和后续事项见仓库根目录 `MERGE_INTEGRATION_REPORT.md`。
