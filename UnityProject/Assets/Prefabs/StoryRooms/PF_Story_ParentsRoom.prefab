@@ -489,7 +489,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _requiredFlag
-      value: draft_read
+      value: wardrobe_searched
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
@@ -536,6 +536,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[0].text
       value: "\u64C5\u81EA\u6253\u5F00\u662F\u4E0D\u662F\u4E0D\u592A\u597D\uFF0C\u8981\u4E0D\u8981\u6253\u5F00\u5B83\uFF1F\n"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
@@ -592,6 +596,10 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: objectId
       value: parentsroom_wardrobe_before_draft
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: wardrobe_searched
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
@@ -784,6 +792,10 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: objectId
       value: parentsroom_drawer_locked
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: drawer_opened
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
@@ -1040,13 +1052,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6093150723004348644}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
 --- !u!4 &40790705185342934 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
   m_PrefabInstance: {fileID: 4558208253821709220}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8837337915507328287 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 4558208253821709220}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6093150723004348644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8837337915507328287}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: father_clothes_2015_round2
+  presentationEventId: 
 --- !u!1001 &4751275098752962249
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1078,6 +1113,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[0].text
       value: "\u662F\u5426\u8981\u7528\u94A5\u5319\u6253\u5F00\u5B83\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
@@ -1146,6 +1185,10 @@ PrefabInstance:
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _requiredFlag
       value: key_collected
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: drawer_opened
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
@@ -1499,6 +1542,10 @@ PrefabInstance:
       propertyPath: dialogueEntries.Array.data[0].portrait
       value: 
       objectReference: {fileID: 21300000, guid: 8772c9b0bb112c84c92bda1b763abd02, type: 3}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].presentationEventIdAfter
+      value: father_leave_clothes_2015
+      objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1566,8 +1613,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 897732149555470473}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &1831066446552924857 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 6669773297909017602}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &897732149555470473
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1831066446552924857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: father_clothes_2015_completed
+  presentationEventId: 
 --- !u!4 &7159918386695012976 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
@@ -1648,6 +1718,10 @@ PrefabInstance:
     - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
       propertyPath: dialogueEntries.Array.data[1].text
       value: "\u8981\u4E0D\u8981\u7FFB\u9605\u4E00\u4E0B\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
@@ -1830,8 +1904,31 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8645103828739028121}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &3410610026034643908 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 7688315254027218303}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8645103828739028121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3410610026034643908}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  triggerMode: 2
+  completionGuardFlag: father_clothes_2015_round1
+  presentationEventId: 
 --- !u!4 &6152068079296463629 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}

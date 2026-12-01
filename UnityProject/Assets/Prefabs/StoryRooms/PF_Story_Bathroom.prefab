@@ -323,6 +323,10 @@ PrefabInstance:
       value: "\u8981\u4E0D\u8981\u6D17\u624B\uFF1F"
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[1].completion
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
       value: 1
       objectReference: {fileID: 0}

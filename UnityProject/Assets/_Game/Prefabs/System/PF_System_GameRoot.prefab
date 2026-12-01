@@ -4465,6 +4465,8 @@ GameObject:
   - component: {fileID: 4213260849835622539}
   - component: {fileID: 461544197311643277}
   - component: {fileID: 8571086902741114733}
+  - component: {fileID: 8172766541770946141}
+  - component: {fileID: 7510240393046573298}
   m_Layer: 0
   m_Name: PF_System_GameRoot
   m_TagString: Untagged
@@ -4547,12 +4549,12 @@ MonoBehaviour:
     requiredFlag: 
     year: 2015
     month: 9
-    day: 1
+    day: 7
     toStage: 1
     targetSceneName: SCN_L01_LivingRoom
     targetEntryId: FromTimeTravel
   - fromStage: 2
-    requiredRelic: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    requiredRelic: {fileID: 11400000, guid: 90720f1760d6e9047b9872f140690514, type: 2}
     requiredFlag: 
     year: 2016
     month: 12
@@ -4561,7 +4563,7 @@ MonoBehaviour:
     targetSceneName: SCN_L02_Dorm
     targetEntryId: FromTimeTravel
   - fromStage: 4
-    requiredRelic: {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    requiredRelic: {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}
     requiredFlag: 
     year: 2014
     month: 4
@@ -4654,8 +4656,71 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   flow: {fileID: 0}
   inventory: {fileID: 0}
-  stageConfigurations: []
+  stageConfigurations:
+  - stage: 0
+    puzzleId: travel_2015
+    requiredFlags:
+    - key_collected
+    - diary_collected
+    - old_photo_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 58bb6d7ce6843c144958abffac97b445, type: 2}
+    - {fileID: 11400000, guid: d1dae9585dfda6d408940026ec43c010, type: 2}
+    - {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+    hintText: 
+  - stage: 2
+    puzzleId: travel_dorm
+    requiredFlags:
+    - manga_book_collected
+    - bookmark_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 807bde2069ae54346807bfb6c0ecff7f, type: 2}
+    - {fileID: 11400000, guid: 90720f1760d6e9047b9872f140690514, type: 2}
+    hintText: 
+  - stage: 4
+    puzzleId: travel_2014
+    requiredFlags:
+    - folder_collected
+    - old_newspaper_collected
+    - pink_bear_collected
+    checkItemCollection: 1
+    requiredItems:
+    - {fileID: 11400000, guid: 23c810c53f5ed8345a95f65076df8d6a, type: 2}
+    - {fileID: 11400000, guid: 9d6819f08ec8e9946b6c8e85ba0299bf, type: 2}
+    - {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}
+    hintText: 
   hintThreshold: 3
+--- !u!114 &8172766541770946141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4749208550154344998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b023a0b1fac48e9a54e199d408ca8d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  availableStage: 1
+  playKey: 108
+  requiredFlag: homework_2015_attempted
+  completedFlag: music_2015_started
+--- !u!114 &7510240393046573298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4749208550154344998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 25fbcb7460784bb985a08fdf859b9cfa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  completionTimeoutSeconds: 60
 --- !u!1 &4759399592542925926
 GameObject:
   m_ObjectHideFlags: 0

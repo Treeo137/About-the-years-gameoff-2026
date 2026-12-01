@@ -12,7 +12,6 @@ public class PlayerInteractor2D : MonoBehaviour
     [SerializeField] private InventoryUI inventoryUI;
 
     private WorldInteractable2D currentTarget;
-
     private void Awake()
     {
         if (interactionLayers.value == 0)
@@ -35,7 +34,9 @@ public class PlayerInteractor2D : MonoBehaviour
         ResolveInterfaces();
         bool blocked =
             (dialogueUI != null && dialogueUI.IsOpen) ||
-            (inventoryUI != null && inventoryUI.IsOpen);
+            (inventoryUI != null && inventoryUI.IsOpen) ||
+            (StoryEventPlaybackBridge.Instance != null &&
+             StoryEventPlaybackBridge.Instance.IsPlaying);
 
         if (blocked ||
             Input.GetKeyDown(KeyCode.F) ||

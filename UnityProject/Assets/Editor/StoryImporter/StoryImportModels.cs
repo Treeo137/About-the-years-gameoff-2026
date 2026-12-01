@@ -68,6 +68,7 @@ public sealed class StoryInteractionImport
     public string completedFlag;
     public string autoTriggerMode;
     public string autoCompletionGuardFlag;
+    public string autoPresentationEventId;
     public StoryPickupImport pickup;
 }
 
@@ -77,6 +78,7 @@ public sealed class StoryDialogueLineImport
     public string speakerName;
     public string text;
     public StorySpriteReference portrait;
+    public string presentationEventIdAfter;
 }
 
 [Serializable]
