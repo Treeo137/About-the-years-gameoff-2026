@@ -42,6 +42,8 @@ namespace GameOff.Cutscenes2015
         [SerializeField, Min(0)] private float insideHold = 2f;
         [Tooltip("父亲返回门口后等待多少秒才消失。")]
         [SerializeField, Min(0)] private float beforeDisappearance;
+        [Tooltip("父亲消失后等待多少秒，再通知剧情显示关音乐的对话。等待期间仍锁定操作。")]
+        [SerializeField, Min(0)] private float afterDisappearance = 1f;
 
         [Header("动画二：父母房间，最后一句对话关闭后离开")]
         [Tooltip("绑定正式地图里固定站位的可交互父亲。演出时将他隐藏，由演出父亲代替；仅独立测试允许留空。")]
@@ -54,6 +56,7 @@ namespace GameOff.Cutscenes2015
         [SerializeField, Min(0)] private float beforeBagSound;
         [SerializeField] private AudioSource bagSource;
         [SerializeField] private AudioClip plasticBagSound;
+        [SerializeField, Min(0)] private float plasticBagDuration = 2.5f;
         [Tooltip("仅音效未绑定时使用，模拟等待音效播完。绑定音效后会等待实际播放结束。")]
         [SerializeField, Min(0)] private float missingSoundDuration = 1.5f;
         [Tooltip("音效播放结束后，等待多少秒才显示旁白。")]
@@ -61,6 +64,8 @@ namespace GameOff.Cutscenes2015
         [Tooltip("可选：剧情侧录入的多页旁白。留空则使用下方默认旁白；此处不设置选项。")]
         [SerializeField] private DialogueLine[] afterExitLines;
         [SerializeField, TextArea] private string narration = "外面响起了收拾塑料袋的声音";
+        [Tooltip("正式接入：音效结束后继续原剧情对话中的旁白，翻完才结束演出。独立预览保持关闭。")]
+        [SerializeField] private bool useStoryNarration;
 
         [Header("可选背景音乐：曲目暂时留空")]
         [SerializeField] private AudioSource musicSource;
@@ -83,6 +88,7 @@ namespace GameOff.Cutscenes2015
         private bool originalNpcActive;
         private bool ownsNarration;
         private bool narrationCompleted;
+        private bool narrationCancelled;
         private bool startedMusic;
 
         private void Awake() { if (father != null) father.SetVisible(false); }
@@ -102,7 +108,7 @@ namespace GameOff.Cutscenes2015
                 Debug.LogError("2015 cutscene cannot start: " + error, this);
                 return false;
             }
-            if (dialogueUI != null && dialogueUI.IsOpen) return false;
+            if (dialogueUI != null && dialogueUI.IsOpen && !dialogueUI.IsWaitingForPresentation) return false;
             foreach (InventoryUI inventory in FindObjectsOfType<InventoryUI>())
                 if (inventory.IsOpen) return false;
 
@@ -176,13 +182,7 @@ namespace GameOff.Cutscenes2015
                 Vector3 desk = playerDeskPoint.position;
                 desk.z = player.transform.position.z;
                 player.transform.position = desk;
-                Animator playerAnimator = player.GetComponent<Animator>();
-                if (playerAnimator != null && playerAnimator.runtimeAnimatorController != null)
-                {
-                    playerAnimator.SetFloat("MoveX", playerFacing.x);
-                    playerAnimator.SetFloat("MoveY", playerFacing.y);
-                    playerAnimator.SetFloat("Speed", 0f);
-                }
+                player.SetFacingDirection(playerFacing);
                 if (listeningMusic != null)
                 {
                     musicSource.clip = listeningMusic;
@@ -200,6 +200,7 @@ namespace GameOff.Cutscenes2015
                 yield return father.WalkTo(fatherEntrancePoint);
                 yield return Delay(beforeDisappearance);
                 father.SetVisible(false);
+                yield return Delay(afterDisappearance);
             }
             else
             {
@@ -215,24 +216,38 @@ namespace GameOff.Cutscenes2015
                 yield return Delay(beforeBagSound);
                 if (plasticBagSound != null)
                 {
+                    var audioSettings = Resources.Load<GameAudioSettings>("GameAudioSettings");
+                    float soundDuration = plasticBagDuration;
+                    if (audioSettings != null && plasticBagSound == audioSettings.plasticBag)
+                    {
+                        soundDuration = audioSettings.plasticBagSeconds;
+                        bagSource.volume = audioSettings.sfxVolume;
+                    }
                     bagSource.clip = plasticBagSound;
                     bagSource.loop = false;
                     bagSource.Play();
-                    yield return null;
-                    while (bagSource.isPlaying) yield return null;
+                    yield return Delay(soundDuration > 0
+                        ? Mathf.Min(soundDuration, plasticBagSound.length) : plasticBagSound.length);
+                    bagSource.Stop();
                 }
                 else yield return Delay(missingSoundDuration);
                 yield return Delay(beforeNarration);
                 ownsNarration = true;
                 narrationCompleted = false;
+                narrationCancelled = false;
                 Action finished = () => narrationCompleted = true;
-                if (afterExitLines != null && afterExitLines.Length > 0)
+                if (useStoryNarration)
+                {
+                    if (!dialogueUI.ResumePresentationDialogue(EventId, finished, () => narrationCancelled = true))
+                    { Abort(); yield break; }
+                }
+                else if (afterExitLines != null && afterExitLines.Length > 0)
                     dialogueUI.Open(afterExitLines, null, finished);
                 else dialogueUI.Open("", new[] { narration }, finished);
                 if (!dialogueUI.IsOpen) { Abort(); yield break; }
                 while (!narrationCompleted)
                 {
-                    if (!dialogueUI.IsOpen) { Abort(); yield break; }
+                    if (narrationCancelled || !dialogueUI.IsOpen) { Abort(); yield break; }
                     yield return null;
                 }
                 ownsNarration = false;
@@ -278,8 +293,13 @@ namespace GameOff.Cutscenes2015
 
         private void Release(bool aborted)
         {
-            if (ownsNarration && dialogueUI != null) dialogueUI.Close();
+            // Closing suspended story dialogue can synchronously cancel the
+            // bridge. Mark released first so that cancellation cannot re-enter.
+            IsPlaying = false;
+            if (active == this) active = null;
+            bool closeNarration = ownsNarration;
             ownsNarration = false;
+            if (closeNarration && dialogueUI != null) dialogueUI.Close();
             if (bagSource != null) bagSource.Stop();
             if (startedMusic && musicSource != null) musicSource.Stop();
             startedMusic = false;

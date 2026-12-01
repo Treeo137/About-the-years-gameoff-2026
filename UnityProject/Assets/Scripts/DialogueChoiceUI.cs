@@ -18,6 +18,7 @@ public class DialogueChoiceUI : MonoBehaviour
     [SerializeField] private GameObject choicePanel;
     [SerializeField] private Transform choiceContainer;
     [SerializeField] private Button choiceButtonPrefab;
+    [SerializeField] private TMP_Text dialogueContentText;
 
     [Header("Selection Visual")]
     [SerializeField] private Color normalTextColor = Color.white;
@@ -51,12 +52,14 @@ public class DialogueChoiceUI : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.W) ||
+        if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow) ||
+            Input.GetKeyDown(KeyCode.W) ||
             Input.GetKeyDown(KeyCode.UpArrow))
         {
             SetSelectedIndex(selectedIndex - 1);
         }
-        else if (Input.GetKeyDown(KeyCode.S) ||
+        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow) ||
+                 Input.GetKeyDown(KeyCode.S) ||
                  Input.GetKeyDown(KeyCode.DownArrow))
         {
             SetSelectedIndex(selectedIndex + 1);
@@ -109,7 +112,14 @@ public class DialogueChoiceUI : MonoBehaviour
 
             if (label != null)
             {
+                if (dialogueContentText != null)
+                {
+                    label.enableAutoSizing = false;
+                    label.font = dialogueContentText.font;
+                    label.fontSize = dialogueContentText.fontSize;
+                }
                 label.text = choices[index];
+                PixelTextRendering.Configure(label);
             }
 
             Navigation navigation = button.navigation;
@@ -227,6 +237,9 @@ public class DialogueChoiceUI : MonoBehaviour
             }
 
             choice.button.onClick.RemoveListener(choice.handler);
+            // Destroy is deferred until the end of the frame. Stop TMP/Canvas
+            // rebuilds on choices that are already being torn down.
+            choice.button.gameObject.SetActive(false);
             Destroy(choice.button.gameObject);
         }
 

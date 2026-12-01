@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a9836ad6a154588802338b012c16da9, type: 3}
+  m_Name: GameSaveCatalog
+  m_EditorClassIdentifier: 
+  gameRootPrefab: {fileID: 4749208550154344998, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+  items:
+  - {fileID: 11400000, guid: 90720f1760d6e9047b9872f140690514, type: 2}
+  - {fileID: 11400000, guid: d1dae9585dfda6d408940026ec43c010, type: 2}
+  - {fileID: 11400000, guid: 23c810c53f5ed8345a95f65076df8d6a, type: 2}
+  - {fileID: 11400000, guid: 58bb6d7ce6843c144958abffac97b445, type: 2}
+  - {fileID: 11400000, guid: 807bde2069ae54346807bfb6c0ecff7f, type: 2}
+  - {fileID: 11400000, guid: 9d6819f08ec8e9946b6c8e85ba0299bf, type: 2}
+  - {fileID: 11400000, guid: 69930a25fa4a6ec4c99df7675b244b9f, type: 2}
+  - {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}

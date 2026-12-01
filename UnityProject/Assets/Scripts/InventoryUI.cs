@@ -24,6 +24,7 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private GameObject slotsRoot;
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[8];
     [SerializeField] private Image[] slotIcons = new Image[8];
+    [SerializeField] private Image detailImage;
 
     [Header("年历")]
     [SerializeField] private GameObject calendarRoot;
@@ -83,6 +84,25 @@ public class InventoryUI : MonoBehaviour
 
     private void Awake()
     {
+        // Prefer this persistent UI's model over old scene-instance overrides.
+        inventory = GetComponent<InventoryModel>() ?? inventory;
+        PixelTextRendering.Configure(infoText);
+        HideItemImages();
+        if (relicBox != null)
+        {
+            Button itemButton = relicBox.GetComponent<Button>() ?? relicBox.gameObject.AddComponent<Button>();
+            itemButton.targetGraphic = relicBox;
+            Navigation navigation = itemButton.navigation;
+            navigation.mode = Navigation.Mode.None;
+            itemButton.navigation = navigation;
+            itemButton.onClick.AddListener(() =>
+            {
+                if (!IsOpen || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
+                inContent = true;
+                calendarFocus = 0;
+                Refresh();
+            });
+        }
         if (inventoryPanel != null)
         {
             inventoryPanel.SetActive(false);
@@ -110,6 +130,8 @@ public class InventoryUI : MonoBehaviour
 
     private void Update()
     {
+        // A travel confirmation owns these same keys until it closes.
+        if (IsOpen && dialogueUI != null && dialogueUI.IsOpen) return;
         if (StoryEventPlaybackBridge.Instance != null &&
             StoryEventPlaybackBridge.Instance.IsPlaying)
         {
@@ -257,6 +279,9 @@ public class InventoryUI : MonoBehaviour
         selectedSlot = 0;
         calendarFocus = 0;
         selectedSetting = 0;
+        // Entering the calendar tab immediately selects its item box.
+        // Escape still returns to the tab list.
+        if (selectedTab == 1) inContent = true;
     }
 
     private void HandleSlotInput()
@@ -308,7 +333,7 @@ public class InventoryUI : MonoBehaviour
                 if (items.Count > 0)
                 {
                     selectedCalendarItem =
-                        (selectedCalendarItem + direction + items.Count)
+                        (selectedCalendarItem - direction + items.Count)
                         % items.Count;
                 }
             }
@@ -429,6 +454,7 @@ public class InventoryUI : MonoBehaviour
 
     private void RefreshSlots()
     {
+        HideItemImages();
         for (int i = 0; i < slotTexts.Length; i++)
         {
             ItemData item = inventory.GetItem(i);
@@ -441,24 +467,48 @@ public class InventoryUI : MonoBehaviour
                 inContent && i == selectedSlot
                     ? selectedTextColor
                     : contentTextColor;
-
-            if (slotIcons != null &&
-                i < slotIcons.Length &&
-                slotIcons[i] != null)
-            {
-                slotIcons[i].sprite =
-                    item == null ? null : item.icon;
-
-                slotIcons[i].enabled =
-                    item != null && item.icon != null;
-            }
         }
 
         ItemData selectedItem = inventory.GetItem(selectedSlot);
 
         infoText.text = selectedItem == null
-            ? "这个栏位还没有东西。"
-            : selectedItem.description;
+            ? "这里空空的，什么都没有。"
+            : GetItemDescription(selectedItem);
+    }
+
+    private void HideItemImages()
+    {
+        // Some slot icons are children of the labels without a slotIcons binding.
+        foreach (TMP_Text label in slotTexts)
+        {
+            if (label == null) continue;
+            foreach (Image image in label.GetComponentsInChildren<Image>(true))
+                HideItemImage(image);
+        }
+        if (slotIcons != null)
+            foreach (Image image in slotIcons) HideItemImage(image);
+        HideItemImage(detailImage);
+    }
+
+    private static void HideItemImage(Image image)
+    {
+        if (image == null) return;
+        image.enabled = false;
+        image.raycastTarget = false;
+        image.sprite = null;
+    }
+
+    private static string GetItemDescription(ItemData item)
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow != null &&
+            flow.CurrentStage == StoryStage.Ending &&
+            !string.IsNullOrWhiteSpace(item.endingDescription))
+        {
+            return item.endingDescription;
+        }
+
+        return item.description;
     }
 
     private ItemData GetSelectedCalendarItem()
@@ -509,8 +559,9 @@ public class InventoryUI : MonoBehaviour
         }
 
         infoText.text = item == null
-            ? "等待你往其中放入什么"
-            : item.description;
+            ? "暂无可选物品，探索获得物品后可在这里切换。"
+            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）\n" +
+                item.description;
 
         if (travelCoordinator != null &&
             item != null &&

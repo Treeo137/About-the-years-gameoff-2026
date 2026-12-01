@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b92b0f55e6b105a45bbc41f9fd8abbfd, type: 3}
+  m_Name: GameAudioSettings
+  m_EditorClassIdentifier: 
+  daily: {fileID: 8300000, guid: d4f31ba6a00da1b4b9a0d132dce9cad0, type: 3}
+  past2015: {fileID: 8300000, guid: 4a82872466177de4db5f4bf8d51b7566, type: 3}
+  past2014: {fileID: 8300000, guid: a2cc6bee8f28acf44b1361ea2c8acbca, type: 3}
+  present2016: {fileID: 8300000, guid: 8b6208052323ec04080a3d333be1f5d8, type: 3}
+  ending: {fileID: 8300000, guid: b726d8e85d2d7484ea74123c025358fa, type: 3}
+  pickup: {fileID: 8300000, guid: 2ed9d289cdd87ba4a8d98595a493dfb9, type: 3}
+  menu: {fileID: 8300000, guid: 290506f217c34c74a95eb5d2ad74e759, type: 3}
+  travel: {fileID: 8300000, guid: 0564f49f5be7eae40bcf520a8638cb96, type: 3}
+  typing: {fileID: 8300000, guid: a2f07b67c5cb66949a9b59172313e7c2, type: 3}
+  washHands: {fileID: 8300000, guid: 2b9f40f108711c34d8fd99523cd8cbfb, type: 3}
+  book: {fileID: 8300000, guid: 9dbdaa2c4868f2a46809830c19c58957, type: 3}
+  ringtone: {fileID: 8300000, guid: a3a8b5077df3245499f03eb2fa4295a1, type: 3}
+  vibration: {fileID: 8300000, guid: 13f86570bf3af004b9c5a69f90347c70, type: 3}
+  plasticBag: {fileID: 8300000, guid: 9b35923c6a95dba449655e5c2ce2e5f2, type: 3}
+  musicVolume: 0.45
+  sfxVolume: 0.7
+  typingSeconds: 0.18
+  bookSeconds: 0.8
+  washSeconds: 3
+  vibrationSeconds: 1.5
+  ringtoneSeconds: 2
+  plasticBagSeconds: 2.5

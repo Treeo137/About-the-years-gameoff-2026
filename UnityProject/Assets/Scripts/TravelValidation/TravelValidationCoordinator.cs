@@ -42,6 +42,11 @@ public sealed class TravelValidationCoordinator : MonoBehaviour
 
     private TravelValidator validator;
 
+    public TravelFailureState[] ExportFailures()
+    {
+        return TryInitialize() ? validator.ExportFailures() : Array.Empty<TravelFailureState>();
+    }
+
     public bool IsReady => TryInitialize();
     public bool HasConfigurationError { get; private set; }
     public string LastError { get; private set; }
@@ -162,8 +167,9 @@ public sealed class TravelValidationCoordinator : MonoBehaviour
 
         if (flow == null)
         {
-            flow = GameFlowController.Instance;
+            flow = GetComponent<GameFlowController>() ?? GameFlowController.Instance;
         }
+        if (inventory == null) inventory = GetComponentInChildren<InventoryModel>(true);
 
         if (flow == null || inventory == null)
         {
@@ -192,6 +198,9 @@ public sealed class TravelValidationCoordinator : MonoBehaviour
             new GameFlowFlagReader(flow),
             new InventoryItemReader(inventory),
             hintThreshold);
+
+        if (GameSaveStore.PendingRestore != null)
+            validator.RestoreFailures(GameSaveStore.PendingRestore.travelFailures);
 
         ClearError();
         return true;
@@ -228,7 +237,17 @@ public sealed class TravelValidationCoordinator : MonoBehaviour
             if (rule != null && rule.fromStage == stage)
             {
                 hasCalendarRule = true;
-                break;
+                if (rule.requiredRelic == null)
+                {
+                    SetConfigurationError("穿越检验配置错误：" + stage + " 的年历信物为空或资源引用丢失。");
+                    return false;
+                }
+                try { new DateTime(rule.year, rule.month, rule.day); }
+                catch (ArgumentOutOfRangeException)
+                {
+                    SetConfigurationError("穿越检验配置错误：" + stage + " 的年历日期无效。");
+                    return false;
+                }
             }
         }
 

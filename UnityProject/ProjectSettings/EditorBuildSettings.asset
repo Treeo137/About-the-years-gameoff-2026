@@ -15,9 +15,6 @@ EditorBuildSettings:
     path: Assets/SCN_L01_LivingRoom.unity
     guid: c04521309350bba4587454e2694cc196
   - enabled: 1
-    path: Assets/SCN_Ending.unity
-    guid: 85797dce529acb741a121c31c14d57dd
-  - enabled: 1
     path: Assets/SCN_L01_Bathroom.unity
     guid: dfb30a0418bd209409e1bc3356731313
   - enabled: 1
@@ -38,4 +35,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/SCN_L02_Dorm.unity
     guid: 7438333ce75e0e540ac47c89ea4009cf
+  - enabled: 1
+    path: Assets/SCN_Ending.unity
+    guid: 85797dce529acb741a121c31c14d57dd
   m_configObjects: {}

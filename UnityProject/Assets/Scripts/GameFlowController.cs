@@ -83,6 +83,23 @@ public class GameFlowController : MonoBehaviour
 
     public StoryStage CurrentStage => _currentStage;
     public int CurrentYear => _currentYear;
+    public string[] ExportFlags()
+    {
+        var result = new List<string>(_flags);
+        result.Sort(StringComparer.Ordinal);
+        return result.ToArray();
+    }
+
+    public void RestoreState(StoryStage stage, int year, string[] flags)
+    {
+        _currentStage = stage;
+        _currentYear = year;
+        _flags.Clear();
+        if (flags != null)
+            foreach (string flag in flags)
+                if (!string.IsNullOrWhiteSpace(flag)) _flags.Add(flag.Trim());
+        OnWorldContextChanged?.Invoke();
+    }
     public IReadOnlyList<CalendarTravelRule> CalendarTravelRules =>
         _calendarRules ?? Array.Empty<CalendarTravelRule>();
 
@@ -102,13 +119,20 @@ public class GameFlowController : MonoBehaviour
 
         Instance = this;
 
+        if (GameSaveStore.PendingRestore != null)
+        {
+            GameSnapshot snapshot = GameSaveStore.PendingRestore;
+            RestoreState(snapshot.stage, snapshot.year, snapshot.flags);
+            return;
+        }
+
         if (_initialFlags != null)
         {
             foreach (string flag in _initialFlags)
             {
                 if (!string.IsNullOrWhiteSpace(flag))
                 {
-                    _flags.Add(flag);
+                    _flags.Add(flag.Trim());
                 }
             }
         }
@@ -125,7 +149,7 @@ public class GameFlowController : MonoBehaviour
     public bool HasFlag(string flag)
     {
         return string.IsNullOrWhiteSpace(flag) ||
-               _flags.Contains(flag);
+               _flags.Contains(flag.Trim());
     }
 
     // 临时对接入口：由剧情系统通知条件变化。
@@ -136,6 +160,8 @@ public class GameFlowController : MonoBehaviour
         {
             return;
         }
+
+        flag = flag.Trim();
 
         bool changed;
 
@@ -309,6 +335,7 @@ public class GameFlowController : MonoBehaviour
         }
 
         message = "";
+        GameAudioController.PlaySceneTransition();
         return true;
     }
 }

@@ -72,6 +72,10 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
 
     public bool TryTrigger()
     {
+        if (GameSaveStore.IsRestoring ||
+            (StoryEventPlaybackBridge.Instance != null && StoryEventPlaybackBridge.Instance.IsPlaying) ||
+            (SceneTransitionController.Instance != null &&
+             SceneTransitionController.Instance.IsTransitioning)) return false;
         if (triggerInProgress || presentationPending || interaction == null ||
             !interaction.CanInteract || IsAlreadyCompleted())
         {
@@ -145,6 +149,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         if (playbackBridge != null)
         {
             playbackBridge.OnEventCompleted += HandlePresentationCompleted;
+            playbackBridge.OnEventCancelled += HandlePresentationCancelled;
         }
     }
 
@@ -153,6 +158,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         if (playbackBridge != null)
         {
             playbackBridge.OnEventCompleted -= HandlePresentationCompleted;
+            playbackBridge.OnEventCancelled -= HandlePresentationCancelled;
             playbackBridge = null;
         }
     }
@@ -166,6 +172,14 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
 
         presentationPending = false;
         OpenDialogue();
+    }
+
+    private void HandlePresentationCancelled(string eventId)
+    {
+        if (eventId != presentationEventId) return;
+        presentationPending = false;
+        // A later story/world change may retry; cancellation never writes flags.
+        automaticAttemptPending = false;
     }
 
     private void TryTriggerConfigured()

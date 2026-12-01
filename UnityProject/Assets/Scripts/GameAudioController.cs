@@ -1,8 +1,11 @@
 using UnityEngine;
+using System.Collections;
+using UnityEngine.SceneManagement;
 
 public sealed class GameAudioController : MonoBehaviour
 {
     public static GameAudioController Instance { get; private set; }
+    public bool IsBackgroundMusicPlaying => musicSource != null && musicSource.isPlaying;
 
     [Header("Sources (optional; created automatically when empty)")]
     [SerializeField] private AudioSource musicSource;
@@ -19,31 +22,85 @@ public sealed class GameAudioController : MonoBehaviour
     [SerializeField] private AudioClip calendarCorrect;
     [SerializeField] private AudioClip calendarIncorrect;
     [SerializeField] private AudioClip sceneTransition;
+    [SerializeField] private GameAudioSettings settings;
+    private AudioSource typingSource, storySource;
+    private Coroutine typingRoutine, storyRoutine;
+    private GameFlowController flow;
+    private StoryStage? musicStage;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void InstallTitleAudio()
+    {
+        SceneManager.sceneLoaded -= HandleTitleScene;
+        SceneManager.sceneLoaded += HandleTitleScene;
+        HandleTitleScene(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    private static void HandleTitleScene(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.name == "SCN_Title" && (Instance == null || Instance.gameObject.scene.name != "SCN_Title"))
+            new GameObject("TitleAudio").AddComponent<GameAudioController>();
+    }
 
     private void Awake()
     {
         if (Instance != null && Instance != this)
         {
-            enabled = false;
-            return;
+            if (Instance.gameObject.scene.name == "SCN_Title" || gameObject.scene.name == "SCN_Title")
+            {
+                Instance.musicSource?.Stop();
+                Instance.enabled = false;
+            }
+            else { enabled = false; return; }
         }
 
         Instance = this;
         EnsureSources();
+        if (settings == null) settings = Resources.Load<GameAudioSettings>("GameAudioSettings");
+        if (settings != null)
+        {
+            musicSource.volume = settings.musicVolume;
+            sfxSource.volume = typingSource.volume = storySource.volume = settings.sfxVolume;
+            choiceMove = choiceConfirm = settings.menu;
+            itemPickup = settings.pickup;
+            sceneTransition = settings.travel;
+            backgroundMusic = settings.daily;
+        }
 
         if (backgroundMusic != null && musicSource != null)
         {
             musicSource.clip = backgroundMusic;
             musicSource.loop = true;
-            if (!musicSource.isPlaying)
+            if (!GameSaveStore.IsRestoring && !musicSource.isPlaying)
             {
                 musicSource.Play();
             }
         }
     }
 
+    private void Start()
+    {
+        flow = GetComponent<GameFlowController>();
+        if (flow != null)
+        {
+            flow.OnWorldContextChanged += RefreshMusic;
+            RefreshMusic();
+        }
+    }
+
+    private void RefreshMusic()
+    {
+        if (flow == null || settings == null || musicStage == flow.CurrentStage) return;
+        musicStage = flow.CurrentStage;
+        AudioClip clip = settings.MusicFor(flow.CurrentStage);
+        musicSource.Stop();
+        musicSource.clip = clip;
+        if (!GameSaveStore.IsRestoring && clip != null) musicSource.Play();
+    }
+
     private void OnDestroy()
     {
+        if (flow != null) flow.OnWorldContextChanged -= RefreshMusic;
         if (Instance == this)
         {
             Instance = null;
@@ -66,6 +123,9 @@ public sealed class GameAudioController : MonoBehaviour
         musicSource.loop = true;
         sfxSource.playOnAwake = false;
         sfxSource.loop = false;
+        typingSource = gameObject.AddComponent<AudioSource>();
+        storySource = gameObject.AddComponent<AudioSource>();
+        typingSource.playOnAwake = storySource.playOnAwake = false;
     }
 
     private void Play(AudioClip clip)
@@ -78,7 +138,51 @@ public sealed class GameAudioController : MonoBehaviour
 
     public static void PlayDialogueAdvance()
     {
-        Instance?.Play(Instance.dialogueAdvance);
+        if (Instance == null) return;
+        if (Instance.settings == null) { Instance.Play(Instance.dialogueAdvance); return; }
+        if (Instance.typingRoutine != null) Instance.StopCoroutine(Instance.typingRoutine);
+        Instance.typingRoutine = Instance.StartCoroutine(Instance.PlayTimed(
+            Instance.typingSource, Instance.settings.typing, Instance.settings.typingSeconds));
+    }
+
+    private IEnumerator PlayTimed(AudioSource source, AudioClip clip, float seconds)
+    {
+        source.Stop();
+        if (clip == null) yield break;
+        source.clip = clip;
+        source.Play();
+        yield return new WaitForSecondsRealtime(seconds > 0 ? Mathf.Min(seconds, clip.length) : clip.length);
+        source.Stop();
+    }
+
+    public static void PlayStoryCue(StoryAudioCue cue)
+    {
+        if (Instance == null || Instance.settings == null || cue == StoryAudioCue.None) return;
+        if (Instance.storyRoutine != null) Instance.StopCoroutine(Instance.storyRoutine);
+        Instance.storyRoutine = Instance.StartCoroutine(Instance.StoryCue(cue));
+    }
+
+    public static void StopDialogueSounds()
+    {
+        if (Instance == null) return;
+        if (Instance.typingRoutine != null) Instance.StopCoroutine(Instance.typingRoutine);
+        if (Instance.storyRoutine != null) Instance.StopCoroutine(Instance.storyRoutine);
+        Instance.typingSource?.Stop();
+        Instance.storySource?.Stop();
+    }
+
+    private IEnumerator StoryCue(StoryAudioCue cue)
+    {
+        switch (cue)
+        {
+            case StoryAudioCue.Book:
+                yield return PlayTimed(storySource, settings.book, settings.bookSeconds); break;
+            case StoryAudioCue.WashHands:
+                yield return PlayTimed(storySource, settings.washHands, settings.washSeconds); break;
+            case StoryAudioCue.Phone:
+                yield return PlayTimed(storySource, settings.vibration, settings.vibrationSeconds);
+                yield return PlayTimed(storySource, settings.ringtone, settings.ringtoneSeconds); break;
+        }
     }
 
     public static void PlayChoiceMove()
@@ -116,7 +220,10 @@ public sealed class GameAudioController : MonoBehaviour
         if (Instance == null || Instance.musicSource == null)
             return;
         if (clip != null && Instance.musicSource.clip != clip)
+        {
+            Instance.musicSource.Stop();
             Instance.musicSource.clip = clip;
+        }
         if (Instance.musicSource.clip != null &&
             !Instance.musicSource.isPlaying)
             Instance.musicSource.Play();

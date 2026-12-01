@@ -21,8 +21,15 @@ public class ItemData : ScriptableObject
 
     public Sprite icon;
 
+    [Tooltip("背包详情面板显示的大图；为空时回退到图标")]
+    public Sprite detailImage;
+
     [TextArea(2, 6)]
     public string description;
+
+    [TextArea(2, 6)]
+    [Tooltip("最终探索阶段的专属描述；为空时继续使用普通描述")]
+    public string endingDescription;
 
     [Header("年历特殊信物")]
     public bool isCalendarRelic;

@@ -15,7 +15,7 @@
     {"room":"Story_Study","stage":"Present_After2015","name":"INT_StudyBookshelf_After2015","objectId":"study_bookshelf_after_2015","kind":"investigation","disableCollider":false},
     {"room":"Story_Study","stage":"Present_After2015","name":"PICKUP_MangaBook_After2015","objectId":"study_manga_book_after_2015","kind":"inspectionPickup","disableCollider":false},
     {"room":"Story_Study","stage":"Present_After2015","name":"PICKUP_Bookmark_After2015","objectId":"study_bookmark_after_2015","kind":"inspectionPickup","disableCollider":false},
-    {"room":"Story_PlayerRoom","stage":"Present_After2015","name":"INT_GiftBox_After2015","objectId":"playerroom_gift_box_after_2015","kind":"investigation","disableCollider":false},
+    {"room":"Story_StorageRoom","stage":"Present_After2015","name":"INT_GiftBox_After2015","objectId":"playerroom_gift_box_after_2015","kind":"investigation","disableCollider":false},
     {"room":"Story_Corridor","stage":"Present_After2015","name":"EVT_TravelDorm_After2015","objectId":"corridor_travel_dorm_after_2015","kind":"investigation","disableCollider":true},
 
     {"room":"Story_Dorm","stage":"Dorm_Future","name":"INT_DormDesk","objectId":"dorm_future_desk","kind":"investigation","disableCollider":false},
@@ -36,7 +36,6 @@
     {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_CalendarRecord_2014","objectId":"livingroom_calendar_record_2014","kind":"investigation","disableCollider":false},
 
     {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_EndingNarration","objectId":"livingroom_ending_narration","kind":"investigation","disableCollider":true},
-    {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_ImportantItemsReview","objectId":"livingroom_important_items_review","kind":"investigation","disableCollider":true},
     {"room":"Story_Corridor","stage":"Ending","name":"EVT_FinalExit","objectId":"corridor_final_exit","kind":"investigation","disableCollider":true}
   ]
 }

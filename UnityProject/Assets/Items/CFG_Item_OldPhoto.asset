@@ -15,8 +15,10 @@ MonoBehaviour:
   itemId: old_photo
   displayName: "\u65E7\u7167\u7247"
   category: 1
-  icon: {fileID: 10901, guid: 0000000000000000f000000000000000, type: 0}
-  description: "\u7167\u7247\u80CC\u9762\u5199\u7740\uFF1A2001\u5E743\u67085\u65E5\u3002"
+  icon: {fileID: 21300000, guid: 8ca57a1b967adba45ba474aaa5588da0, type: 3}
+  detailImage: {fileID: 21300000, guid: 8ca57a1b967adba45ba474aaa5588da0, type: 3}
+  description: "\u7167\u7247\u80CC\u9762\u5199\u7740\uFF1A2001\u5E74\u3002"
+  endingDescription: "\u900F\u8FC7\u6CEA\u6C34\uFF0C\u7167\u7247\u4E2D\u6BCD\u4EB2\u7684\u5F62\u8C61\u53D8\u5F97\u6E05\u6670\u8D77\u6765"
   isCalendarRelic: 1
   targetYear: 2001
   targetMonth: 3

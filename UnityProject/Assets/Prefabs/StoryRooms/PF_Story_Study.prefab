@@ -359,6 +359,10 @@ PrefabInstance:
       propertyPath: dialogueEntries.Array.data[1].text
       value: "\u8457\u540D\u65E5\u672C\u6F2B\u753B\u5BB6\u7684\u300ADon't Look Back\u300B\uFF0C\u8BB2\u8FF0\u4E86\u4E24\u4E2A\u597D\u670B\u53CB\u4E92\u76F8\u6BD4\u8F83\u53C8\u5F7C\u6B64\u9F13\u52B1\u7684\u6545\u4E8B\u3002\u51FA\u4E8E\u5BF9\u8FD9\u4F4D\u4F5C\u8005\u7684\u523B\u677F\u5370\u8C61\uFF0C\u4F60\u539F\u4EE5\u4E3A\u662F\u4E00\u4E2A\u6709\u70B9\u60E8\u75DB\u7684\u6545\u4E8B\uFF0C\u6CA1\u60F3\u5230\u610F\u5916\u5730\u6E29\u99A8\u3002"
       objectReference: {fileID: 0}
+    - target: {fileID: 5645279025603061168, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].audioCue
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
       propertyPath: item
       value: 
@@ -428,6 +432,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[1].text
       value: "\u8FD9\u66FE\u7ECF\u662F\u5988\u5988\u6700\u7231\u7684\u4F4D\u7F6E\uFF0C\u6709\u65F6\u5019\u4F60\u4F1A\u88AB\u8D76\u8D70\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].audioCue
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -771,6 +779,14 @@ PrefabInstance:
       propertyPath: displayName
       value: "\u533B\u7597\u8D44\u6599"
       objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E00\u5927\u53E0\u4E00\u5927\u53E0\u7684\u533B\u7597\u8D44\u6599\u5360\u636E\u4E86\u539F\u672C\u65F6\u6708\u653E\u4E66\u672C\u548C\u6559\u6750\u7684\u4F4D\u7F6E\u3002\u8FD9\u8BA9\u4F60\u6709\u4E9B\u70E6\u8E81\u53C8\u6709\u4E9B\u65E0\u5948\u3002"
+      objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -872,6 +888,10 @@ PrefabInstance:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[2].text
       value: "\u6709\u65F6\u4F60\u4F1A\u7528\u5B83\u4EEC\u67E5\u4E00\u4E9B\u6587\u5B66\u5E38\u8BC6\uFF0C\u6709\u65F6\u5019\u53EA\u662F\u60F3\u77E5\u9053\u4EC0\u4E48\u65F6\u5019\u653E\u5047\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].audioCue
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1024,6 +1044,10 @@ PrefabInstance:
       value: study_bookshelf_after_2015_inspected
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: study_bookshelf_after_2015_inspected
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -1051,7 +1075,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: displayName
-      value: "\u8D44\u6599"
+      value: "\u533B\u7597\u7F34\u8D39\u5355"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u684C\u9762\u4E0A\u653E\u7F6E\u7740\u4E00\u5F20\u533B\u7597\u7F34\u8D39\u5355\uFF0C\u4E0A\u9762\u5217\u7740\u4E09\u5341\u4F59\u884C\u7684\u836F\u7269\u3002\u76F8\u6BD4\u4E8E\u8FD9\u4E9B\u770B\u4E0D\u61C2\u7684\u4E1C\u897F\uFF0C\u7F34\u8D39\u680F\u4E0A\u7684\u4E24\u4E07\u591A\u5143\u66F4\u80FD\u89E6\u52A8\u4F60\u3002\u4F60\u611F\u5230\u75B2\u60EB\u3002\u4E5F\u662F\u65F6\u5019\u51FA\u95E8\u62FF\u836F\u4E86\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
