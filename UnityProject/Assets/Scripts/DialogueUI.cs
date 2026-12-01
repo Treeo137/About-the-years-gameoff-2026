@@ -9,6 +9,15 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TMP_Text speakerText;
     [SerializeField] private TMP_Text contentText;
+    [Header("文字区域布局")]
+    [Tooltip("无头像时文字距对话框左侧的距离。上下位置和高度在 ContentText / SpeakerText 的 Rect Transform 中调整。")]
+    [SerializeField] private float textLeftWithoutPortrait = 9f;
+    [Min(1f), Tooltip("无头像时正文和说话人文字区域的宽度。")]
+    [SerializeField] private float textWidthWithoutPortrait = 286f;
+    [Tooltip("有头像时文字距对话框左侧的距离。")]
+    [SerializeField] private float textLeftWithPortrait = 55f;
+    [Min(1f), Tooltip("有头像时正文和说话人文字区域的宽度。")]
+    [SerializeField] private float textWidthWithPortrait = 240f;
     [Header("Portrait")]
     [SerializeField] private Image portraitImage;
     [Header("Choices (Optional)")]
@@ -79,8 +88,8 @@ public class DialogueUI : MonoBehaviour
             portraitImage.gameObject.SetActive(showPortrait);
         }
 
-        float x = showPortrait ? 55f : 9f;
-        float width = showPortrait ? 248f : 294f;
+        float x = showPortrait ? textLeftWithPortrait : textLeftWithoutPortrait;
+        float width = showPortrait ? textWidthWithPortrait : textWidthWithoutPortrait;
 
         SetTextLayout(speakerText.rectTransform, x, width);
         SetTextLayout(contentText.rectTransform, x, width);

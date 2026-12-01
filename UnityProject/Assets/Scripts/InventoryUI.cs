@@ -87,6 +87,7 @@ public class InventoryUI : MonoBehaviour
         // Prefer this persistent UI's model over old scene-instance overrides.
         inventory = GetComponent<InventoryModel>() ?? inventory;
         PixelTextRendering.Configure(infoText);
+        HideItemImages();
         if (relicBox != null)
         {
             Button itemButton = relicBox.GetComponent<Button>() ?? relicBox.gameObject.AddComponent<Button>();
@@ -453,6 +454,7 @@ public class InventoryUI : MonoBehaviour
 
     private void RefreshSlots()
     {
+        HideItemImages();
         for (int i = 0; i < slotTexts.Length; i++)
         {
             ItemData item = inventory.GetItem(i);
@@ -465,35 +467,35 @@ public class InventoryUI : MonoBehaviour
                 inContent && i == selectedSlot
                     ? selectedTextColor
                     : contentTextColor;
-
-            if (slotIcons != null &&
-                i < slotIcons.Length &&
-                slotIcons[i] != null)
-            {
-                slotIcons[i].sprite =
-                    item == null ? null : item.icon;
-
-                slotIcons[i].enabled =
-                    item != null && item.icon != null;
-            }
         }
 
         ItemData selectedItem = inventory.GetItem(selectedSlot);
 
-        if (detailImage != null)
-        {
-            Sprite selectedSprite = selectedItem == null
-                ? null
-                : (selectedItem.detailImage != null
-                    ? selectedItem.detailImage
-                    : selectedItem.icon);
-            detailImage.sprite = selectedSprite;
-            detailImage.enabled = selectedSprite != null;
-        }
-
         infoText.text = selectedItem == null
             ? "这里空空的，什么都没有。"
             : GetItemDescription(selectedItem);
+    }
+
+    private void HideItemImages()
+    {
+        // Some slot icons are children of the labels without a slotIcons binding.
+        foreach (TMP_Text label in slotTexts)
+        {
+            if (label == null) continue;
+            foreach (Image image in label.GetComponentsInChildren<Image>(true))
+                HideItemImage(image);
+        }
+        if (slotIcons != null)
+            foreach (Image image in slotIcons) HideItemImage(image);
+        HideItemImage(detailImage);
+    }
+
+    private static void HideItemImage(Image image)
+    {
+        if (image == null) return;
+        image.enabled = false;
+        image.raycastTarget = false;
+        image.sprite = null;
     }
 
     private static string GetItemDescription(ItemData item)

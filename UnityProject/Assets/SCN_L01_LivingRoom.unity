@@ -4160,6 +4160,10 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: -0.77477336
       objectReference: {fileID: 0}
+    - target: {fileID: 8442374670962373839, guid: a2018ce22be8c9048a911304e15d594a, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].text
+      value: "\u8FD9\u91CC\u662F\u4F60\u548C\u5BB6\u4EBA\u7684\u5408\u7167\uFF0C\u611F\u89C9\u6709\u4E9B\u4E45\u8FDC\u3002"
+      objectReference: {fileID: 0}
     - target: {fileID: 8855104787334515644, guid: a2018ce22be8c9048a911304e15d594a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 3.75
@@ -5252,6 +5256,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 2131078916}
+    - target: {fileID: 948740457669507914, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -85.6
+      objectReference: {fileID: 0}
     - target: {fileID: 1048405040001206386, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0
@@ -5288,6 +5296,18 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 2131078916}
+    - target: {fileID: 2927870759090983184, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -57
+      objectReference: {fileID: 0}
+    - target: {fileID: 3129068574722412778, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3779369299229055549, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+      propertyPath: slotIcons.Array.size
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3786435634571111766, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
@@ -5364,6 +5384,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 2131078916}
+    - target: {fileID: 9050407516048551107, guid: 1ab7429295396134d89cdd108c12ae3c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -18
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
