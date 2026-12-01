@@ -30,6 +30,37 @@ public class DialogueUI : MonoBehaviour
     private bool standaloneChoicePromptPending;
     private string[] standaloneChoiceLabels;
     private Action<int> standaloneChoiceSelected;
+    private int openedFrame = -1;
+    private bool configurationErrorReported;
+
+    public bool IsConfigured => dialoguePanel != null &&
+        speakerText != null && contentText != null;
+
+    // Ignore disabled scene copies; prefer the persistent UI after a room change.
+    public static DialogueUI ResolveActive(DialogueUI current = null)
+    {
+        if (current != null && current.isActiveAndEnabled && current.IsConfigured)
+            return current;
+        DialogueUI fallback = null;
+        foreach (DialogueUI candidate in FindObjectsOfType<DialogueUI>())
+        {
+            if (!candidate.isActiveAndEnabled || !candidate.IsConfigured) continue;
+            if (candidate.gameObject.scene.name == "DontDestroyOnLoad") return candidate;
+            if (fallback == null) fallback = candidate;
+        }
+        return fallback;
+    }
+
+    private bool EnsureConfigured()
+    {
+        if (IsConfigured) return true;
+        if (!configurationErrorReported)
+        {
+            configurationErrorReported = true;
+            Debug.LogError("对话界面缺少面板、说话人文字或正文文字引用，请检查 UIManager 的 DialogueUI 组件。", this);
+        }
+        return false;
+    }
 
     private void ApplyLayout(Sprite portrait)
     {
@@ -119,6 +150,7 @@ public class DialogueUI : MonoBehaviour
             return;
         }
 
+        if (!EnsureConfigured()) return;
         Close();
 
         currentLines = lines;
@@ -127,6 +159,7 @@ public class DialogueUI : MonoBehaviour
         onDialogueCompleted = onCompleted;
 
         IsOpen = true;
+        openedFrame = Time.frameCount;
         dialoguePanel.SetActive(true);
         SetDialogueContentVisible(true);
         ShowCurrentLine();
@@ -166,7 +199,7 @@ public class DialogueUI : MonoBehaviour
         string title = null,
         string body = null)
     {
-        if (completionPending || choiceResolutionPending ||
+        if (!EnsureConfigured() || completionPending || choiceResolutionPending ||
             standaloneChoicePromptPending ||
             (choiceUI != null && choiceUI.IsOpen) ||
             choiceUI == null || !choiceUI.IsConfigured ||
@@ -178,6 +211,7 @@ public class DialogueUI : MonoBehaviour
         Close();
 
         IsOpen = true;
+        openedFrame = Time.frameCount;
         onDialogueCancelled = onCancelled;
         dialoguePanel.SetActive(true);
         SetDialogueContentVisible(true);
@@ -286,7 +320,10 @@ public class DialogueUI : MonoBehaviour
 
     public void NextLine()
     {
-        if (!IsOpen || completionPending || choiceResolutionPending ||
+        // The interaction and movement scripts may receive Enter in either
+        // order. The key that opens dialogue must never also advance it.
+        if (!IsOpen || openedFrame == Time.frameCount ||
+            completionPending || choiceResolutionPending ||
             (choiceUI != null && choiceUI.IsOpen))
         {
             return;
@@ -462,6 +499,7 @@ public class DialogueUI : MonoBehaviour
             : null;
 
         IsOpen = false;
+        openedFrame = -1;
         currentLines = null;
         currentChoices = null;
         currentIndex = 0;

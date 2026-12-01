@@ -20,7 +20,8 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     public string RequiredFlag => _requiredFlag;
     public string ForbiddenFlag => _forbiddenFlag;
     public string CompletedFlag => _completedFlag;
-    public DialogueUI DialogueUI => _dialogueUI;
+    public DialogueUI DialogueUI =>
+        _dialogueUI = global::DialogueUI.ResolveActive(_dialogueUI);
 
     public override bool CanInteract =>
         base.CanInteract && MeetsStoryConditions();
@@ -29,10 +30,7 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     {
         _dialogueInteraction = GetComponent<Interactable2D>();
 
-        if (_dialogueUI == null)
-        {
-            _dialogueUI = FindObjectOfType<DialogueUI>(true);
-        }
+        _dialogueUI = global::DialogueUI.ResolveActive(_dialogueUI);
     }
 
     public override void Interact()
@@ -42,16 +40,15 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
             return;
         }
 
-        if (_dialogueUI == null)
-        {
-            _dialogueUI = FindObjectOfType<DialogueUI>(true);
-        }
+        _dialogueUI = global::DialogueUI.ResolveActive(_dialogueUI);
 
         if (_dialogueUI == null || _dialogueInteraction == null)
         {
             Debug.LogWarning("NPC 对话组件没有配置完整。", this);
             return;
         }
+
+        if (_dialogueUI.IsOpen) return;
 
         SceneTransitionController transition =
             SceneTransitionController.Instance;

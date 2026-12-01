@@ -107,6 +107,11 @@ public class FixedAspectViewport : MonoBehaviour
             _lastHeight / 180f
         );
 
+        // sizeDelta is the logical size only for fixed centre anchors. Stretch
+        // anchors add the canvas size and push the bottom dialogue offscreen.
+        _uiContentRoot.anchorMin = new Vector2(0.5f, 0.5f);
+        _uiContentRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        _uiContentRoot.pivot = new Vector2(0.5f, 0.5f);
         _uiContentRoot.sizeDelta = new Vector2(320f, 180f);
         _uiContentRoot.anchoredPosition = Vector2.zero;
         _uiContentRoot.localScale =

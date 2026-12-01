@@ -78,6 +78,7 @@ public class PlayerMovement2D : MonoBehaviour
 
     private void Update()
     {
+        dialogueUI = DialogueUI.ResolveActive(dialogueUI);
         // F 或 Esc 这一帧，不处理人物移动和交互。
         // 避免关闭菜单时，同一按键又传给人物。
         if (Input.GetKeyDown(KeyCode.F) ||
