@@ -36,7 +36,6 @@
     {"room":"Story_LivingRoom","stage":"Past_2014","name":"INT_CalendarRecord_2014","objectId":"livingroom_calendar_record_2014","kind":"investigation","disableCollider":false},
 
     {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_EndingNarration","objectId":"livingroom_ending_narration","kind":"investigation","disableCollider":true},
-    {"room":"Story_LivingRoom","stage":"Ending","name":"EVT_ImportantItemsReview","objectId":"livingroom_important_items_review","kind":"investigation","disableCollider":true},
     {"room":"Story_Corridor","stage":"Ending","name":"EVT_FinalExit","objectId":"corridor_final_exit","kind":"investigation","disableCollider":true}
   ]
 }

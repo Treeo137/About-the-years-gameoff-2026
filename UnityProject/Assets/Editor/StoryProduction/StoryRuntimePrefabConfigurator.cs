@@ -52,8 +52,7 @@ public static class StoryRuntimePrefabConfigurator
         new AutoRule { id = "dorm_future_phone_call", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnSceneEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part2", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered },
-        new AutoRule { id = "livingroom_important_items_review", mode = StoryAutoTriggerMode.WhenConditionsMet }
+        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered }
     };
 
     // 通过稳定 Object ID 与选项索引配置，不依赖“是/否”等显示文字。
@@ -84,6 +83,7 @@ public static class StoryRuntimePrefabConfigurator
             bool changed = false;
             try
             {
+                changed |= RemoveDeprecatedImportantItemsReview(root);
                 foreach (WorldInteractable2D world in
                     root.GetComponentsInChildren<WorldInteractable2D>(true))
                 {
@@ -94,6 +94,8 @@ public static class StoryRuntimePrefabConfigurator
                     changed |= ApplyAutoTrigger(world);
                     changed |= ApplyInlinePresentation(world);
                 }
+
+                changed |= EnsureEndingWeddingPhoto(root);
 
                 if (changed) PrefabUtility.SaveAsPrefabAsset(root, path);
             }
@@ -226,6 +228,61 @@ public static class StoryRuntimePrefabConfigurator
         return true;
     }
 
+    private static bool RemoveDeprecatedImportantItemsReview(GameObject root)
+    {
+        foreach (WorldInteractable2D world in
+            root.GetComponentsInChildren<WorldInteractable2D>(true))
+        {
+            if (world.ObjectId != "livingroom_important_items_review") continue;
+            UnityEngine.Object.DestroyImmediate(world.gameObject);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool EnsureEndingWeddingPhoto(GameObject root)
+    {
+        DialogueWorldInteractable2D source = null;
+        foreach (DialogueWorldInteractable2D candidate in
+            root.GetComponentsInChildren<DialogueWorldInteractable2D>(true))
+        {
+            if (candidate.ObjectId == "parentsroom_wedding_photo_ending") return false;
+            if (candidate.ObjectId == "parentsroom_wedding_photo_after_dorm")
+                source = candidate;
+        }
+        if (source == null) return false;
+
+        GameObject clone = UnityEngine.Object.Instantiate(source.gameObject,
+            source.transform.parent);
+        clone.name = "INT_WeddingPhoto_Ending";
+        clone.transform.localPosition = source.transform.localPosition;
+        DialogueWorldInteractable2D world =
+            clone.GetComponent<DialogueWorldInteractable2D>();
+        var worldSerialized = new SerializedObject(world);
+        worldSerialized.FindProperty("objectId").stringValue =
+            "parentsroom_wedding_photo_ending";
+        SerializedProperty stages = worldSerialized.FindProperty("_availableStages");
+        stages.arraySize = 1;
+        stages.GetArrayElementAtIndex(0).enumValueIndex = (int)StoryStage.Ending;
+        worldSerialized.FindProperty("_requiredFlag").stringValue = string.Empty;
+        worldSerialized.FindProperty("_forbiddenFlag").stringValue = string.Empty;
+        worldSerialized.FindProperty("_completedFlag").stringValue =
+            "wedding_photo_ending_inspected";
+        worldSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+        Interactable2D interaction = clone.GetComponent<Interactable2D>();
+        var interactionSerialized = new SerializedObject(interaction);
+        SerializedProperty lines = interactionSerialized.FindProperty("dialogueEntries");
+        const string text = "你的心中有一种别样的感觉，父亲的形象在你心中变得清晰了，却又总是那么遥远。";
+        lines.arraySize = 1;
+        SerializedProperty line = lines.GetArrayElementAtIndex(0);
+        line.FindPropertyRelative("speakerName").stringValue = string.Empty;
+        line.FindPropertyRelative("text").stringValue = text;
+        interactionSerialized.ApplyModifiedPropertiesWithoutUndo();
+        return true;
+    }
+
     private static bool SetString(SerializedProperty property, string value)
     {
         value = value ?? string.Empty;
@@ -259,6 +316,8 @@ public static class StoryRuntimePrefabConfigurator
             if (root.GetComponent<StoryEventPlaybackBridge>() == null)
                 root.AddComponent<StoryEventPlaybackBridge>();
 
+            ConfigureInventoryDetailImage(root);
+
             ConfigureTravelRules(root);
             PrefabUtility.SaveAsPrefabAsset(root, GameRootPath);
         }
@@ -266,6 +325,43 @@ public static class StoryRuntimePrefabConfigurator
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
+    }
+
+    private static void ConfigureInventoryDetailImage(GameObject root)
+    {
+        InventoryUI inventory = root.GetComponentInChildren<InventoryUI>(true);
+        if (inventory == null) return;
+
+        var serialized = new SerializedObject(inventory);
+        SerializedProperty slotsRootProperty = serialized.FindProperty("slotsRoot");
+        GameObject slotsRoot = slotsRootProperty.objectReferenceValue as GameObject;
+        if (slotsRoot == null) return;
+
+        Transform existing = slotsRoot.transform.Find("ItemDetailImage");
+        GameObject detailObject;
+        if (existing == null)
+        {
+            detailObject = new GameObject("ItemDetailImage", typeof(RectTransform),
+                typeof(UnityEngine.UI.Image));
+            detailObject.transform.SetParent(slotsRoot.transform, false);
+            RectTransform rect = detailObject.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(1f, 0.5f);
+            rect.anchoredPosition = new Vector2(-24f, 30f);
+            rect.sizeDelta = new Vector2(180f, 180f);
+        }
+        else
+        {
+            detailObject = existing.gameObject;
+        }
+
+        UnityEngine.UI.Image image = detailObject.GetComponent<UnityEngine.UI.Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        image.enabled = false;
+        serialized.FindProperty("detailImage").objectReferenceValue = image;
+        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void ConfigureTravelRules(GameObject root)

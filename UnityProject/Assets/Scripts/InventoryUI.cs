@@ -24,6 +24,7 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private GameObject slotsRoot;
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[8];
     [SerializeField] private Image[] slotIcons = new Image[8];
+    [SerializeField] private Image detailImage;
 
     [Header("年历")]
     [SerializeField] private GameObject calendarRoot;
@@ -456,9 +457,33 @@ public class InventoryUI : MonoBehaviour
 
         ItemData selectedItem = inventory.GetItem(selectedSlot);
 
+        if (detailImage != null)
+        {
+            Sprite selectedSprite = selectedItem == null
+                ? null
+                : (selectedItem.detailImage != null
+                    ? selectedItem.detailImage
+                    : selectedItem.icon);
+            detailImage.sprite = selectedSprite;
+            detailImage.enabled = selectedSprite != null;
+        }
+
         infoText.text = selectedItem == null
-            ? "这个栏位还没有东西。"
-            : selectedItem.description;
+            ? "这里空空的，什么都没有。"
+            : GetItemDescription(selectedItem);
+    }
+
+    private static string GetItemDescription(ItemData item)
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow != null &&
+            flow.CurrentStage == StoryStage.Ending &&
+            !string.IsNullOrWhiteSpace(item.endingDescription))
+        {
+            return item.endingDescription;
+        }
+
+        return item.description;
     }
 
     private ItemData GetSelectedCalendarItem()

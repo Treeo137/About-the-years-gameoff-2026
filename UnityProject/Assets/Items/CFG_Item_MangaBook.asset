@@ -15,8 +15,10 @@ MonoBehaviour:
   itemId: manga_book
   displayName: "\u6F2B\u753B\u4E66"
   category: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 6d5d6802a3a903e47b4945381b28b484, type: 3}
+  detailImage: {fileID: 21300000, guid: 3c133dd8b87530f44bacd95d06fdd81d, type: 3}
   description: "\u4E00\u672C\u670B\u53CB\u9001\u7ED9\u4F60\u7684\u6F2B\u753B\u4E66\u3002"
+  endingDescription: "\u4E00\u672C\u5F88\u6709\u611F\u89E6\u7684\u6F2B\u753B\uFF0C\u8BA9\u4F60\u89C9\u5F97\u670B\u53CB\u5C31\u5728\u8EAB\u8FB9\u3002"
   isCalendarRelic: 0
   targetYear: 2001
   targetMonth: 1

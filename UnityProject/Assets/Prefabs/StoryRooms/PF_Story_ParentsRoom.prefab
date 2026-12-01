@@ -1214,7 +1214,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: displayName
-      value: "\u6536\u7EB3\u76D2"
+      value: "\u6BCD\u4EB2\u7684\u5316\u5986\u76D2"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u8FD9\u662F\u65F6\u6708\u7684\u5316\u5986\u7BB1\uFF0C\u5979\u5DF2\u7ECF\u5F88\u4E45\u90FD\u6CA1\u6709\u7528\u8FC7\u8FD9\u4E9B\u7269\u54C1\u4E86\uFF0C\u867D\u7136\u5979\u4E4B\u524D\u4E5F\u4E0D\u600E\u4E48\u7528\u3002\u5316\u5986\u7BB1\u4E2D\u7684\u5316\u5986\u54C1\u548C\u62A4\u80A4\u54C1\u79CD\u7C7B\u53EA\u6709\u90A3\u4E48\u51E0\u6837\uFF0C\u770B\u8D77\u6765\u6574\u6574\u9F50\u9F50\uFF0C\u57FA\u672C\u6CA1\u7528\u8FC7\u3002\u4E4B\u524D\u5979\u81F3\u5C11\u4F1A\u5076\u5C14\u6D82\u70B9\u53E3\u7EA2\u3002\u8FD9\u8BA9\u4F60\u611F\u5230\u4E00\u9635\u60B2\u89C2\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x

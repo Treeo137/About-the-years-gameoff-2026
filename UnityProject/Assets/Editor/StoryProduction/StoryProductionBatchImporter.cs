@@ -36,6 +36,14 @@ public static class StoryProductionBatchImporter
         Run(true);
     }
 
+    public static void ApplyBatchMode()
+    {
+        Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        if (!scene.IsValid())
+            throw new InvalidOperationException("无法打开剧情工作场景。");
+        Run(true);
+    }
+
     private static void Run(bool apply)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)

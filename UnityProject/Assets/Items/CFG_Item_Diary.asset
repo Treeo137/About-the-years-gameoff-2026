@@ -16,7 +16,9 @@ MonoBehaviour:
   displayName: "\u65E5\u8BB0"
   category: 1
   icon: {fileID: 21300000, guid: 5dec08e6e0e42314f969af9e38c8a07d, type: 3}
+  detailImage: {fileID: 21300000, guid: 31a8c60ad3f6e3e42a2833b46b7478e6, type: 3}
   description: "\u4E00\u672C\u8D77\u4E86\u6BDB\u8FB9\u7684\u65E7\u65E5\u8BB0\uFF0C\u4F60\u5DF2\u7ECF\u6709\u6BB5\u65F6\u95F4\u6CA1\u6709\u4F7F\u7528\u5B83\u4E86"
+  endingDescription: "\u4E00\u672C\u65E7\u65E5\u8BB0\uFF0C\u8BB0\u8FF0\u7740\u4E00\u4E9B\u75DB\u82E6\u7684\u8FC7\u5F80\u3002"
   isCalendarRelic: 1
   targetYear: 2001
   targetMonth: 3

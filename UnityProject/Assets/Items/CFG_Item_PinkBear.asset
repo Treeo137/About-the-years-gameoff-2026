@@ -15,8 +15,10 @@ MonoBehaviour:
   itemId: pink_bear
   displayName: "\u7C89\u8272\u5C0F\u718A\u73A9\u5076"
   category: 0
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 91f2070a17c831445a352e9f6918afe4, type: 3}
+  detailImage: {fileID: 21300000, guid: e5a473635456e4f45909ec32f5a19b83, type: 3}
   description: "\u4E00\u53EA\u892A\u4E86\u8272\u7684\u7C89\u8272\u5C0F\u718A\u73A9\u5076\uFF0C\u966A\u4F34\u4E86\u4F60\u5F88\u4E45\u3002"
+  endingDescription: "\u4E00\u4E2A\u65E7\u65E7\u7684\u73A9\u5076\uFF0C\u662F\u4F60\u7AE5\u5E74\u4E0E\u5E78\u798F\u7684\u8F7D\u7269\u3002\u81F3\u5C11\u5B83\u4E00\u76F4\u5B89\u629A\u7740\u4F60\u3002"
   isCalendarRelic: 0
   targetYear: 2001
   targetMonth: 1

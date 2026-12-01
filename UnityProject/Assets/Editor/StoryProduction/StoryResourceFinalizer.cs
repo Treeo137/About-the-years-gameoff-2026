@@ -148,7 +148,13 @@ public static class StoryResourceFinalizer
             string prefabName = "PF_" + roomName + ".prefab";
             string path = RoomPrefabFolder + "/" + prefabName;
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
-                throw new InvalidOperationException("同名房间 Prefab 已存在，工具不会覆盖：" + path);
+            {
+                if (PrefabUtility.GetOutermostPrefabInstanceRoot(room) != room)
+                    throw new InvalidOperationException(
+                        "已有房间资源不是对应 Prefab 实例，拒绝覆盖：" + path);
+                PrefabUtility.ApplyPrefabInstance(room, InteractionMode.UserAction);
+                continue;
+            }
 
             GameObject prefab = PrefabUtility.SaveAsPrefabAssetAndConnect(
                 room, path, InteractionMode.UserAction, out bool success);
