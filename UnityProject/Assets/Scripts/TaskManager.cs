@@ -1,117 +1,137 @@
-
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 public class TaskManager : MonoBehaviour
 {
-    [Serializable]
-    public class TaskRule
-    {
-        public string taskId;
-        public StoryStage stage;
-
-        public string title;
-
-        [TextArea(2, 4)]
-        public string content;
-
-        public string[] requiredFlags;
-        public string[] completionFlags;
-    }
-
     [Header("References")]
     [SerializeField] private TaskUI taskUI;
 
-    [Header("Task Rules")]
-    [SerializeField] private TaskRule[] tasks;
+    [Header("Task Configurations")]
+    [SerializeField] private TaskData[] tasks;
+
+    // A room can recreate TaskManager while the same GameFlowController
+    // continues the run. Keep superseded tasks scoped to that flow instance.
+    private static readonly ConditionalWeakTable<GameFlowController, HashSet<TaskData>>
+        supersededByFlow = new ConditionalWeakTable<GameFlowController, HashSet<TaskData>>();
 
     private GameFlowController flow;
+    private HashSet<TaskData> supersededTasks;
+    private TaskData currentTask;
+    private bool started;
 
     private void Start()
     {
-        flow = GameFlowController.Instance;
-
-        if (flow == null || taskUI == null)
-        {
-            UnityEngine.Debug.LogWarning(
-                "TaskManager references are missing.",
-                this
-            );
-            return;
-        }
-
-        flow.OnFlagChanged += HandleFlagChanged;
-        flow.OnWorldContextChanged += RefreshTask;
-
-        RefreshTask();
+        started = true;
+        BindFlow();
     }
 
-    private void OnDestroy()
+    private void OnEnable()
     {
-        if (flow != null)
+        if (started)
+            BindFlow();
+    }
+
+    private void OnDisable()
+    {
+        if (!ReferenceEquals(flow, null))
         {
             flow.OnFlagChanged -= HandleFlagChanged;
-            flow.OnWorldContextChanged -= RefreshTask;
-        }
-    }
-
-    private void HandleFlagChanged(
-        string flag, bool isSatisfied)
-    {
-        RefreshTask();
-    }
-
-    private bool AllFlagsSatisfied(string[] flags)
-    {
-        if (flags == null || flags.Length == 0)
-        {
-            return false;
+            flow.OnWorldContextChanged -= RestoreTaskFromFlags;
         }
 
-        foreach (string flag in flags)
-        {
-            if (string.IsNullOrWhiteSpace(flag) ||
-                !flow.HasFlag(flag))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        flow = null;
+        supersededTasks = null;
     }
 
-    public void RefreshTask()
+    private void BindFlow()
     {
-        if (flow == null || taskUI == null)
+        if (flow != null)
+            return;
+
+        GameFlowController activeFlow = GameFlowController.Instance;
+        if (activeFlow == null || taskUI == null)
         {
+            ShowTask(null);
+            Debug.LogWarning("TaskManager: Missing references.", this);
             return;
         }
 
-        if (tasks != null)
+        flow = activeFlow;
+        supersededTasks = supersededByFlow.GetValue(flow, _ => new HashSet<TaskData>());
+        flow.OnFlagChanged += HandleFlagChanged;
+        flow.OnWorldContextChanged += RestoreTaskFromFlags;
+        RestoreTaskFromFlags();
+    }
+
+    private void HandleFlagChanged(string flag, bool isSatisfied)
+    {
+        if (isSatisfied)
         {
-            foreach (TaskRule task in tasks)
+            TaskData nextTask = FindEligibleTask(flag);
+            if (nextTask != null && nextTask != currentTask)
             {
-                if (task == null ||
-                    task.stage != flow.CurrentStage)
-                {
-                    continue;
-                }
+                if (currentTask != null)
+                    supersededTasks.Add(currentTask);
 
-                if (!AllFlagsSatisfied(task.requiredFlags))
-                {
-                    continue;
-                }
-
-                if (AllFlagsSatisfied(task.completionFlags))
-                {
-                    continue;
-                }
-
-                taskUI.Show(task.title, task.content);
+                ShowTask(nextTask);
                 return;
             }
         }
 
-        taskUI.Hide();
+        if (CanShow(currentTask))
+            return;
+
+        // A revoked completion can reopen its own task if no task is active.
+        ShowTask(isSatisfied ? null : FindEligibleTask(flag, matchCompletedFlag: true));
+    }
+
+    private bool CanShow(TaskData task)
+    {
+        return task != null &&
+               flow != null &&
+               task.Stage == flow.CurrentStage &&
+               !supersededTasks.Contains(task) &&
+               !string.IsNullOrWhiteSpace(task.TriggerFlag) &&
+               !string.IsNullOrWhiteSpace(task.CompletedFlag) &&
+               flow.HasFlag(task.TriggerFlag) &&
+               !flow.HasFlag(task.CompletedFlag);
+    }
+
+    private TaskData FindEligibleTask(string changedFlag = null, bool matchCompletedFlag = false)
+    {
+        if (tasks == null)
+            return null;
+
+        foreach (TaskData task in tasks)
+        {
+            if (!CanShow(task))
+                continue;
+
+            string taskFlag = matchCompletedFlag ? task.CompletedFlag : task.TriggerFlag;
+            if (changedFlag == null ||
+                string.Equals(taskFlag.Trim(), changedFlag, StringComparison.Ordinal))
+                return task;
+        }
+
+        return null;
+    }
+
+    private void RestoreTaskFromFlags()
+    {
+        ShowTask(CanShow(currentTask) ? currentTask : FindEligibleTask());
+    }
+
+    private void ShowTask(TaskData task)
+    {
+        currentTask = task;
+        if (taskUI == null)
+            return;
+
+        if (task == null)
+            taskUI.HideTask();
+        else
+            taskUI.ShowTask(task.TaskName, task.TaskContent);
     }
 }

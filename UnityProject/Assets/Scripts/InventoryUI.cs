@@ -61,6 +61,9 @@ public class InventoryUI : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    private readonly ItemReviewProgress reviewProgress = new ItemReviewProgress();
+    public ItemReviewProgress ReviewProgress => reviewProgress;
+
     // 0：物品；1：年历；2：设置
     private int selectedTab;
     private bool inContent;
@@ -301,6 +304,11 @@ public class InventoryUI : MonoBehaviour
         {
             column = 1 - column;
         }
+        else if (ConfirmPressed())
+        {
+            ConfirmSelectedItemReview();
+            return;
+        }
         else
         {
             return;
@@ -308,6 +316,22 @@ public class InventoryUI : MonoBehaviour
 
         selectedSlot = row * 2 + column;
         Refresh();
+    }
+
+    private void ConfirmSelectedItemReview()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (GameSaveStore.IsRestoring ||
+            flow == null ||
+            flow.CurrentStage != StoryStage.Ending ||
+            !flow.HasFlag("ending_narration_complete") ||
+            inventory == null)
+        {
+            return;
+        }
+
+        ItemData item = inventory.GetItem(selectedSlot);
+        reviewProgress.TryConfirmReview(inventory, item);
     }
 
     private void HandleCalendarInput()
