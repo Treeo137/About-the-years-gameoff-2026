@@ -196,9 +196,10 @@ EdgeCollider2D:
   - {x: 4.6629953, y: -2.1491094}
   - {x: 4.663658, y: -2.301332}
   - {x: 4.665862, y: -2.5543554}
-  - {x: 4.672376, y: -2.808149}
-  - {x: -0.2921362, y: -2.7833176}
-  - {x: -0.35832882, y: -2.8010974}
+  - {x: 4.672376, y: -2.7856927}
+  - {x: -0.05319786, y: -2.7829154}
+  - {x: -0.2915218, y: -2.9584148}
+  - {x: -0.34020257, y: -3.0001318}
   - {x: -0.35775352, y: -3.917763}
   - {x: -1.2421575, y: -3.9226148}
   - {x: -1.2353549, y: 2.0310698}
@@ -528,7 +529,7 @@ Transform:
   m_GameObject: {fileID: 896381494}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -2.5, z: 0}
+  m_LocalPosition: {x: -2.9, y: -3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1227,7 +1228,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!4 &2083274643

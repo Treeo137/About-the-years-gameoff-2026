@@ -48,6 +48,17 @@ public sealed class TravelValidationCoordinator : MonoBehaviour
     }
 
     public bool IsReady => TryInitialize();
+
+    // Read-only evaluation: visiting the front door must not count as a failed answer.
+    public bool TryEvaluateExploration(StoryStage stage, out ExplorationEvaluation evaluation)
+    {
+        evaluation = null;
+        if (!TryPrepareStage(stage)) return false;
+        TravelValidationStageConfiguration configuration = FindSingleStageConfiguration(stage, out _);
+        evaluation = new ExplorationEvaluator(new GameFlowFlagReader(flow),
+            new InventoryItemReader(inventory)).Evaluate(configuration.ToExplorationRule());
+        return true;
+    }
     public bool HasConfigurationError { get; private set; }
     public string LastError { get; private set; }
 

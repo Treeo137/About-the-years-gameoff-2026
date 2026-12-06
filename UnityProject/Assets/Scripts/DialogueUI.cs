@@ -18,6 +18,9 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private float textLeftWithPortrait = 55f;
     [Min(1f), Tooltip("有头像时正文和说话人文字区域的宽度。")]
     [SerializeField] private float textWidthWithPortrait = 240f;
+    [Header("位图字体字号")]
+    [Tooltip("勾选时使用字体原生12像素。取消勾选后可在 ContentText / SpeakerText 的 TMP Font Size 中调整；建议使用12的整数倍。")]
+    [SerializeField] private bool useNativeBitmapFontSize = true;
     [Header("Portrait")]
     [SerializeField] private Image portraitImage;
     [Header("Choices (Optional)")]
@@ -113,8 +116,8 @@ public class DialogueUI : MonoBehaviour
 
     private void Awake()
     {
-        PixelTextRendering.Configure(speakerText);
-        PixelTextRendering.Configure(contentText);
+        PixelTextRendering.Configure(speakerText, !useNativeBitmapFontSize);
+        PixelTextRendering.Configure(contentText, !useNativeBitmapFontSize);
         CloseInternal(false);
     }
 

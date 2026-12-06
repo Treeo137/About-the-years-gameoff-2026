@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class InventoryUI : MonoBehaviour
 {
@@ -19,6 +20,19 @@ public class InventoryUI : MonoBehaviour
 
     [Header("栏目：物品、年历、设置")]
     [SerializeField] private TMP_Text[] tabTexts = new TMP_Text[3];
+
+    [Header("栏目一级说明")]
+    [SerializeField, TextArea(2, 4)] private string itemsTabDescription = "常常装着你生活的一角。";
+    [SerializeField, TextArea(2, 4)] private string calendarTabDescription = "再一次，翻回到那个日子吧。";
+    [SerializeField, TextArea(2, 4)] private string settingsTabDescription = "查看画面、音量与键位设置。";
+
+    [Header("进入年历后的剧情说明")]
+    [Tooltip("初次回忆：HomePresentInitial，可前往2015年。")]
+    [SerializeField, TextArea(2, 4)] private string calendarInitialDescription = "那些熟悉的物件，还记得你与父亲共度的日子。";
+    [Tooltip("前往宿舍：HomePresentAfter2015。")]
+    [SerializeField, TextArea(2, 4)] private string calendarAfter2015Description = "离家的那一天，或许还留在随身带走的物件里。";
+    [Tooltip("再次回忆：HomePresentAfterDorm，可前往2014年。")]
+    [SerializeField, TextArea(2, 4)] private string calendarAfterDormDescription = "循着母亲留下的痕迹，再翻回那段旧时光。";
 
     [Header("物品八栏位")]
     [SerializeField] private GameObject slotsRoot;
@@ -61,6 +75,9 @@ public class InventoryUI : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    private readonly ItemReviewProgress reviewProgress = new ItemReviewProgress();
+    public ItemReviewProgress ReviewProgress => reviewProgress;
+
     // 0：物品；1：年历；2：设置
     private int selectedTab;
     private bool inContent;
@@ -90,18 +107,21 @@ public class InventoryUI : MonoBehaviour
         HideItemImages();
         if (relicBox != null)
         {
-            Button itemButton = relicBox.GetComponent<Button>() ?? relicBox.gameObject.AddComponent<Button>();
-            itemButton.targetGraphic = relicBox;
-            Navigation navigation = itemButton.navigation;
-            navigation.mode = Navigation.Mode.None;
-            itemButton.navigation = navigation;
-            itemButton.onClick.AddListener(() =>
+            // InventoryUI owns keyboard confirmation. A Button also receives
+            // EventSystem Submit, so only pointer clicks enter through this route.
+            Button oldButton = relicBox.GetComponent<Button>();
+            if (oldButton != null) oldButton.enabled = false;
+            EventTrigger trigger = relicBox.GetComponent<EventTrigger>() ?? relicBox.gameObject.AddComponent<EventTrigger>();
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(data =>
             {
+                if (!(data is PointerEventData pointer) || pointer.button != PointerEventData.InputButton.Left) return;
                 if (!IsOpen || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
                 inContent = true;
                 calendarFocus = 0;
                 Refresh();
             });
+            trigger.triggers.Add(click);
         }
         if (inventoryPanel != null)
         {
@@ -279,9 +299,8 @@ public class InventoryUI : MonoBehaviour
         selectedSlot = 0;
         calendarFocus = 0;
         selectedSetting = 0;
-        // Entering the calendar tab immediately selects its item box.
-        // Escape still returns to the tab list.
-        if (selectedTab == 1) inContent = true;
+        // Moving between tabs never enters their content; Enter or a click does.
+        inContent = false;
     }
 
     private void HandleSlotInput()
@@ -301,6 +320,11 @@ public class InventoryUI : MonoBehaviour
         {
             column = 1 - column;
         }
+        else if (ConfirmPressed())
+        {
+            ConfirmSelectedItemReview();
+            return;
+        }
         else
         {
             return;
@@ -308,6 +332,22 @@ public class InventoryUI : MonoBehaviour
 
         selectedSlot = row * 2 + column;
         Refresh();
+    }
+
+    private void ConfirmSelectedItemReview()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (GameSaveStore.IsRestoring ||
+            flow == null ||
+            flow.CurrentStage != StoryStage.Ending ||
+            !flow.HasFlag("ending_narration_complete") ||
+            inventory == null)
+        {
+            return;
+        }
+
+        ItemData item = inventory.GetItem(selectedSlot);
+        reviewProgress.TryConfirmReview(inventory, item);
     }
 
     private void HandleCalendarInput()
@@ -432,9 +472,9 @@ public class InventoryUI : MonoBehaviour
                 : normalTextColor;
         }
 
-        slotsRoot.SetActive(selectedTab == 0);
-        calendarRoot.SetActive(selectedTab == 1);
-        settingsRoot.SetActive(selectedTab == 2);
+        slotsRoot.SetActive(IsContentVisible(0));
+        calendarRoot.SetActive(IsContentVisible(1));
+        settingsRoot.SetActive(IsContentVisible(2));
 
         switch (selectedTab)
         {
@@ -449,6 +489,38 @@ public class InventoryUI : MonoBehaviour
             case 2:
                 RefreshSettings();
                 break;
+        }
+
+        if (!inContent)
+        {
+            infoText.text = GetTabDescription();
+        }
+    }
+
+    // The right-hand page is a preview at tab level; only inContent owns its input.
+    private bool IsContentVisible(int tab) => selectedTab == tab;
+
+    private string GetTabDescription()
+    {
+        switch (selectedTab)
+        {
+            case 1: return calendarTabDescription;
+            case 2: return settingsTabDescription;
+            default: return itemsTabDescription;
+        }
+    }
+
+    private string GetCalendarDescription()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow == null) return calendarTabDescription;
+
+        switch (flow.CurrentStage)
+        {
+            case StoryStage.HomePresentInitial: return calendarInitialDescription;
+            case StoryStage.HomePresentAfter2015: return calendarAfter2015Description;
+            case StoryStage.HomePresentAfterDorm: return calendarAfterDormDescription;
+            default: return calendarTabDescription;
         }
     }
 
@@ -558,12 +630,15 @@ public class InventoryUI : MonoBehaviour
                 : contentTextColor;
         }
 
-        infoText.text = item == null
-            ? "暂无可选物品，探索获得物品后可在这里切换。"
-            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）\n" +
-                item.description;
+        infoText.text = GetCalendarDescription();
+        if (inContent)
+        {
+            infoText.text += item == null
+                ? "\n暂无可选物品，探索获得物品后可在这里切换。"
+                : "\n" + item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）";
+        }
 
-        if (travelCoordinator != null &&
+        if (inContent && travelCoordinator != null &&
             item != null &&
             TryGetCalendarDate(
                 out int year,

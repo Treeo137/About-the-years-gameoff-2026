@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -14,6 +15,9 @@ public sealed class AutoSaveController : MonoBehaviour
     private SceneTransitionController transition;
     private TravelValidationCoordinator travel;
     private string storagePath;
+    private Task checkpointWrite;
+    private string writingSceneName;
+    public bool IsWritingCheckpoint => checkpointWrite != null && !checkpointWrite.IsCompleted;
 
     private void Awake() => SceneManager.sceneLoaded += HandleSceneLoaded;
     private void OnDestroy() => SceneManager.sceneLoaded -= HandleSceneLoaded;
@@ -37,12 +41,28 @@ public sealed class AutoSaveController : MonoBehaviour
 
     private void LateUpdate()
     {
+        CompleteCheckpointWrite();
         if (pendingCheckpoint && Time.frameCount > requestedFrame)
-            FlushPendingCheckpoint();
+            FlushPendingCheckpointInBackground();
     }
 
-    public bool FlushPendingCheckpoint()
+    public bool FlushPendingCheckpoint() => SavePendingCheckpoint(false);
+    public bool FlushPendingCheckpointInBackground() => SavePendingCheckpoint(true);
+
+    private void CompleteCheckpointWrite()
     {
+        if (checkpointWrite == null || !checkpointWrite.IsCompleted) return;
+        if (checkpointWrite.IsFaulted)
+            Debug.LogError("自动存档失败，保留上一次存档：" + checkpointWrite.Exception.GetBaseException().Message, this);
+        else
+            Debug.Log("自动存档完成：" + writingSceneName, this);
+        checkpointWrite = null;
+    }
+
+    private bool SavePendingCheckpoint(bool writeInBackground)
+    {
+        CompleteCheckpointWrite();
+        if (IsWritingCheckpoint) return false;
         if (!pendingCheckpoint || GameSaveStore.IsRestoring) return false;
         ResolveDependencies();
         if (flow == null || inventory == null || transition == null ||
@@ -77,10 +97,18 @@ public sealed class AutoSaveController : MonoBehaviour
         }
         try
         {
-            GameSaveStore.WriteAtomic(string.IsNullOrWhiteSpace(storagePath)
-                ? GameSaveStore.AutoSavePath : storagePath, snapshot);
+            string path = string.IsNullOrWhiteSpace(storagePath)
+                ? GameSaveStore.AutoSavePath : storagePath;
+            if (writeInBackground)
+            {
+                string json = JsonUtility.ToJson(snapshot, true);
+                writingSceneName = snapshot.sceneName;
+                checkpointWrite = Task.Run(() => GameSaveStore.WriteAtomicJson(path, json));
+            }
+            else
+                GameSaveStore.WriteAtomic(path, snapshot);
             pendingCheckpoint = false;
-            Debug.Log("自动存档完成：" + snapshot.sceneName, this);
+            if (!writeInBackground) Debug.Log("自动存档完成：" + snapshot.sceneName, this);
             return true;
         }
         catch (Exception exception)
@@ -91,7 +119,16 @@ public sealed class AutoSaveController : MonoBehaviour
         }
     }
 
-    private void OnApplicationQuit() => FlushPendingCheckpoint();
+    private void OnApplicationQuit()
+    {
+        if (checkpointWrite != null)
+        {
+            try { checkpointWrite.GetAwaiter().GetResult(); }
+            catch (Exception) { /* CompleteCheckpointWrite reports the failure. */ }
+            CompleteCheckpointWrite();
+        }
+        FlushPendingCheckpoint();
+    }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {

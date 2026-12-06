@@ -10,6 +10,9 @@ public class FixedAspectViewport : MonoBehaviour
 
     [SerializeField] private RectTransform _uiContentRoot;
 
+    [Tooltip("使用整数倍放大320×180的UI，避免位图字体在非整数分辨率下出现笔画粗细错乱。")]
+    [SerializeField] private bool _integerScaleUI = true;
+
     private readonly RectTransform[] _bars =
         new RectTransform[4];
 
@@ -106,6 +109,8 @@ public class FixedAspectViewport : MonoBehaviour
             _lastWidth / 320f,
             _lastHeight / 180f
         );
+        if (_integerScaleUI && contentScale >= 1f)
+            contentScale = Mathf.Floor(contentScale);
 
         // sizeDelta is the logical size only for fixed centre anchors. Stretch
         // anchors add the canvas size and push the bottom dialogue offscreen.
@@ -113,7 +118,10 @@ public class FixedAspectViewport : MonoBehaviour
         _uiContentRoot.anchorMax = new Vector2(0.5f, 0.5f);
         _uiContentRoot.pivot = new Vector2(0.5f, 0.5f);
         _uiContentRoot.sizeDelta = new Vector2(320f, 180f);
-        _uiContentRoot.anchoredPosition = Vector2.zero;
+        _uiContentRoot.anchoredPosition = _integerScaleUI
+            ? new Vector2(Mathf.Round(_lastWidth * 0.5f) - _lastWidth * 0.5f,
+                Mathf.Round(_lastHeight * 0.5f) - _lastHeight * 0.5f)
+            : Vector2.zero;
         _uiContentRoot.localScale =
             new Vector3(contentScale, contentScale, 1f);
 
