@@ -1259,8 +1259,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u53BB\u5403\u996D"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f9213f53356cbe24f8bece047be9f616, type: 2}
-  m_sharedMaterial: {fileID: 1347814891849181680, guid: f9213f53356cbe24f8bece047be9f616, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 672702904def74b44975f569d9979c74, type: 2}
+  m_sharedMaterial: {fileID: 779900178840770430, guid: 672702904def74b44975f569d9979c74, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1393,8 +1393,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u4EFB\u52A1"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: f9213f53356cbe24f8bece047be9f616, type: 2}
-  m_sharedMaterial: {fileID: 1347814891849181680, guid: f9213f53356cbe24f8bece047be9f616, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 672702904def74b44975f569d9979c74, type: 2}
+  m_sharedMaterial: {fileID: 779900178840770430, guid: 672702904def74b44975f569d9979c74, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3724,6 +3724,8 @@ MonoBehaviour:
   prompt: "Enter \u8C03\u67E5"
   _exitId: HomeOutside
   _automatic: 1
+  _travelStageExitMessage: "\u8FD8\u4E0D\u9700\u8981\u79BB\u5F00\u3002"
+  _unfinishedExplorationExitMessage: "\u597D\u50CF\u8FD8\u6709\u6CA1\u6CE8\u610F\u5230\u7684\u5730\u65B9\uFF0C\u518D\u770B\u770B\u5427\u3002"
 --- !u!61 &1427018561
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3877,8 +3879,8 @@ EdgeCollider2D:
   - {x: -8.259753, y: -1.7141774}
   - {x: -8.257831, y: 6.451662}
   - {x: -5.590047, y: 6.4677687}
-  - {x: -5.5732174, y: 8.21112}
-  - {x: -2.8571277, y: 8.242855}
+  - {x: -5.590017, y: 7.4887686}
+  - {x: -2.8403287, y: 7.503706}
   m_AdjacentStartPoint: {x: 0, y: 0}
   m_AdjacentEndPoint: {x: 0, y: 0}
   m_UseAdjacentStartPoint: 0

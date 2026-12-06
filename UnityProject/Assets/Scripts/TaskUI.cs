@@ -1,16 +1,27 @@
 
-using System.Diagnostics;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class TaskUI : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private GameObject taskPanel;
+    [FormerlySerializedAs("taskTitle")]
     [SerializeField] private TMP_Text taskNameText;
+    [FormerlySerializedAs("taskContent")]
     [SerializeField] private TMP_Text taskContentText;
 
-    // ÏÔÊ¾ÈÎÎñ
+    public bool IsVisible => taskPanel != null && taskPanel.activeSelf;
+
+    private void Awake()
+    {
+        PixelTextRendering.Configure(taskNameText);
+        PixelTextRendering.Configure(taskContentText);
+        HideTask();
+    }
+
+    // æ˜¾ç¤ºä»»åŠ¡
     public void ShowTask(string taskName, string taskContent)
     {
         if (!CheckReferences())
@@ -22,28 +33,28 @@ public class TaskUI : MonoBehaviour
         taskPanel.SetActive(true);
     }
 
-    // µ¥¶À¸üĞÂÈÎÎñÃû³Æ
+    // å•ç‹¬æ›´æ–°ä»»åŠ¡åç§°
     public void SetTaskName(string taskName)
     {
         if (taskNameText != null)
             taskNameText.text = taskName;
     }
 
-    // µ¥¶À¸üĞÂÈÎÎñÄÚÈİ
+    // å•ç‹¬æ›´æ–°ä»»åŠ¡å†…å®¹
     public void SetTaskContent(string taskContent)
     {
         if (taskContentText != null)
             taskContentText.text = taskContent;
     }
 
-    // Òş²ØÈÎÎñÀ¸
+    // éšè—ä»»åŠ¡æ 
     public void HideTask()
     {
         if (taskPanel != null)
             taskPanel.SetActive(false);
     }
 
-    // ¼ì²é UI ÒıÓÃ
+    // æ£€æŸ¥ UI å¼•ç”¨
     private bool CheckReferences()
     {
         if (taskPanel == null ||

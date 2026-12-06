@@ -34,6 +34,7 @@ public class SceneTransitionController : MonoBehaviour
     private bool _isTransitioning;
 
     public bool IsTransitioning => _isTransitioning;
+    public CanvasGroup FadeGroup => _fadeGroup;
 
     private void Awake()
     {
@@ -171,6 +172,8 @@ public class SceneTransitionController : MonoBehaviour
         }
 
         yield return FadeTo(1f, _fadeOutDuration);
+        // Render a fully black frame before scene activation and resource work.
+        yield return null;
 
         // 完全黑色后再卸载旧地图、加载新地图。
         AsyncOperation operation = SceneManager.LoadSceneAsync(
@@ -294,6 +297,12 @@ public class SceneTransitionController : MonoBehaviour
         string message,
         Action<bool, string> onCompleted)
     {
+        if (succeeded)
+        {
+            // Let the new scene's Start, layout and first render finish under black.
+            yield return null;
+            yield return null;
+        }
         yield return FadeTo(0f, _fadeInDuration);
 
         _playerMovement.enabled = movementWasEnabled;

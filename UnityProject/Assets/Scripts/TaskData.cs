@@ -17,10 +17,10 @@ public class TaskData : ScriptableObject
     [Header("Story Conditions")]
     [SerializeField] private StoryStage stage;
 
-    [Tooltip("任务出现时需要满足的 Flag")]
+    [Tooltip("浠诲姟鍑虹幇鏃堕渶瑕佹弧瓒崇殑 Flag")]
     [SerializeField] private string triggerFlag;
 
-    [Tooltip("任务完成时需要满足的 Flag")]
+    [Tooltip("浠诲姟瀹屾垚鏃堕渶瑕佹弧瓒崇殑 Flag")]
     [SerializeField] private string completedFlag;
 
     public string TaskId => taskId;

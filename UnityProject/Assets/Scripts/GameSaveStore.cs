@@ -86,9 +86,15 @@ public static class GameSaveStore
 
     public static void WriteAtomic(string path, GameSnapshot snapshot)
     {
+        WriteAtomicJson(path, JsonUtility.ToJson(snapshot, true));
+    }
+
+    // JSON is prepared on Unity's main thread; this method only performs file IO.
+    public static void WriteAtomicJson(string path, string json)
+    {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string temporary = path + ".tmp";
-        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(snapshot, true));
+        byte[] bytes = System.Text.Encoding.UTF8.GetBytes(json);
         using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
         {
             stream.Write(bytes, 0, bytes.Length);
