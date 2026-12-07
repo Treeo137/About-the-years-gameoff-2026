@@ -23,6 +23,11 @@ public class SceneExitTrigger : MonoBehaviour
             return;
         }
 
+        TransitionPlayer();
+    }
+
+    protected virtual void TransitionPlayer()
+    {
         SceneTransitionController controller =
             SceneTransitionController.Instance;
 

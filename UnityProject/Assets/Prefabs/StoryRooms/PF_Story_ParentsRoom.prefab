@@ -1066,6 +1066,18 @@ PrefabInstance:
       value: father_clothes_2015_round1
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: father_clothes_2015_completed
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: -2.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _completedFlag
       value: father_clothes_2015_round2
       objectReference: {fileID: 0}
@@ -1655,6 +1667,18 @@ PrefabInstance:
       value: father_clothes_2015_round2
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: father_clothes_2015_completed
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: -2.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.66
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _completedFlag
       value: father_clothes_2015_completed
       objectReference: {fileID: 0}
@@ -1946,6 +1970,14 @@ PrefabInstance:
       value: father_2015_called
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _forbiddenFlag
+      value: father_clothes_2015_completed
+      objectReference: {fileID: 0}
+    - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: m_Offset.x
+      value: -2.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _completedFlag
       value: father_clothes_2015_round1
       objectReference: {fileID: 0}
@@ -1982,7 +2014,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  triggerMode: 2
+  triggerMode: 3
   completionGuardFlag: father_clothes_2015_round1
   presentationEventId: 
 --- !u!4 &6152068079296463629 stripped

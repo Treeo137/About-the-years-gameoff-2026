@@ -9,17 +9,20 @@ public class DialogueUI : MonoBehaviour
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TMP_Text speakerText;
     [SerializeField] private TMP_Text contentText;
+    [Header("位图字体字号")]
+    [Tooltip("勾选时使用字体原生12像素。取消勾选后可在 ContentText / SpeakerText 的 TMP Font Size 中调整；建议使用12的整数倍。")]
+    [SerializeField] private bool useNativeBitmapFontSize = true;
+    [Header("Portrait")]
+    [SerializeField] private Image portraitImage;
     [Header("文字区域布局")]
     [Tooltip("无头像时文字距对话框左侧的距离。上下位置和高度在 ContentText / SpeakerText 的 Rect Transform 中调整。")]
     [SerializeField] private float textLeftWithoutPortrait = 9f;
     [Min(1f), Tooltip("无头像时正文和说话人文字区域的宽度。")]
-    [SerializeField] private float textWidthWithoutPortrait = 286f;
+    [SerializeField] private float textWidthWithoutPortrait = 294f;
     [Tooltip("有头像时文字距对话框左侧的距离。")]
     [SerializeField] private float textLeftWithPortrait = 55f;
     [Min(1f), Tooltip("有头像时正文和说话人文字区域的宽度。")]
-    [SerializeField] private float textWidthWithPortrait = 240f;
-    [Header("Portrait")]
-    [SerializeField] private Image portraitImage;
+    [SerializeField] private float textWidthWithPortrait = 248f;
     [Header("Choices (Optional)")]
     [SerializeField] private DialogueChoiceUI choiceUI;
 
@@ -42,6 +45,7 @@ public class DialogueUI : MonoBehaviour
     private DialogueChoiceCompletion pendingChoiceCompletion =
         DialogueChoiceCompletion.CompleteInteraction;
     private string pendingChoiceResultFlag;
+    private string pendingChoiceResultRequiredFlag;
 
     private bool standaloneChoicePromptPending;
     private string[] standaloneChoiceLabels;
@@ -113,8 +117,8 @@ public class DialogueUI : MonoBehaviour
 
     private void Awake()
     {
-        PixelTextRendering.Configure(speakerText);
-        PixelTextRendering.Configure(contentText);
+        PixelTextRendering.Configure(speakerText, !useNativeBitmapFontSize);
+        PixelTextRendering.Configure(contentText, !useNativeBitmapFontSize);
         CloseInternal(false);
     }
 
@@ -164,7 +168,8 @@ public class DialogueUI : MonoBehaviour
         DialogueChoice[] choices = null,
         Action onCompleted = null)
     {
-        if (lines == null || lines.Length == 0)
+        bool hasLines = lines != null && lines.Length > 0;
+        if (!hasLines && (choices == null || choices.Length == 0))
         {
             return;
         }
@@ -172,7 +177,7 @@ public class DialogueUI : MonoBehaviour
         if (!EnsureConfigured()) return;
         Close();
 
-        currentLines = lines;
+        currentLines = lines ?? Array.Empty<DialogueLine>();
         currentChoices = choices;
         currentIndex = 0;
         onDialogueCompleted = onCompleted;
@@ -181,7 +186,27 @@ public class DialogueUI : MonoBehaviour
         openedFrame = Time.frameCount;
         dialoguePanel.SetActive(true);
         SetDialogueContentVisible(true);
-        ShowCurrentLine();
+        if (hasLines)
+            ShowCurrentLine();
+        else
+            ShowConfiguredChoicesOrComplete();
+    }
+
+    public bool TryShowItemAcquired(ItemData item)
+    {
+        if (item == null || IsOpen || !isActiveAndEnabled || !IsConfigured)
+            return false;
+
+        Open(new[]
+        {
+            new DialogueLine
+            {
+                speakerName = item.displayName,
+                text = item.description,
+                portrait = item.DetailSprite
+            }
+        });
+        return IsOpen;
     }
 
     public bool ShowChoices(
@@ -505,9 +530,16 @@ public class DialogueUI : MonoBehaviour
 
         if (!shown)
         {
-            currentIndex = Mathf.Max(0, currentLines.Length - 1);
-            SetDialogueContentVisible(true);
-            ShowCurrentLine();
+            if (currentLines.Length == 0)
+            {
+                Close();
+            }
+            else
+            {
+                currentIndex = currentLines.Length - 1;
+                SetDialogueContentVisible(true);
+                ShowCurrentLine();
+            }
 
             Debug.LogWarning(
                 "对话包含选项，但 DialogueChoiceUI 未正确绑定或正在使用。",
@@ -555,6 +587,7 @@ public class DialogueUI : MonoBehaviour
         pendingChoiceResultFlag = choice != null
             ? choice.resultFlag
             : null;
+        pendingChoiceResultRequiredFlag = choice?.resultRequiredFlag;
 
         if (followUpLines == null || followUpLines.Length == 0)
         {
@@ -590,13 +623,13 @@ public class DialogueUI : MonoBehaviour
             ? onDialogueCompleted
             : null;
         string resultFlag = pendingChoiceResultFlag;
+        string resultRequiredFlag = pendingChoiceResultRequiredFlag;
         Action presentationFinished = presentationDialogueCompleted;
         CloseInternal(false);
 
-        if (!string.IsNullOrWhiteSpace(resultFlag))
-        {
-            GameFlowController.Instance?.SetFlag(resultFlag, true);
-        }
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow != null && !string.IsNullOrWhiteSpace(resultFlag) && flow.HasFlag(resultRequiredFlag))
+            flow.SetFlag(resultFlag, true);
 
         callback?.Invoke();
         presentationFinished?.Invoke();
@@ -634,6 +667,7 @@ public class DialogueUI : MonoBehaviour
         pendingChoiceCompletion =
             DialogueChoiceCompletion.CompleteInteraction;
         pendingChoiceResultFlag = null;
+        pendingChoiceResultRequiredFlag = null;
         standaloneChoicePromptPending = false;
         standaloneChoiceLabels = null;
         standaloneChoiceSelected = null;

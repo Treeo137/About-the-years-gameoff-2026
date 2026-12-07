@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41e04bbfbe39b5b41ac6556ac926f301, type: 3}
+  m_Name: CFG_Task_CheckDormClock
+  m_EditorClassIdentifier:
+  taskId: task_check_dorm_clock
+  taskName: "查看时间"
+  taskContent: "查看门口的时钟"
+  stage: 3
+  triggerFlag: dorm_phone_call_complete
+  completedFlag: dorm_clock_inspected

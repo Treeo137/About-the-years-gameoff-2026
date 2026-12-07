@@ -88,6 +88,7 @@ public sealed class StoryDialogueChoiceImport
     public StoryDialogueLineImport[] followUpLines;
     public string completion;
     public string resultFlag;
+    public string resultRequiredFlag;
 }
 
 [Serializable]

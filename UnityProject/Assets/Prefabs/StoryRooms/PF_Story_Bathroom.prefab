@@ -307,6 +307,14 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].resultFlag
+      value: sink_2015_used_after_fridge
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].resultRequiredFlag
+      value: fridge_2015_inspected
+      objectReference: {fileID: 0}
+    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -394,18 +402,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: INT_Sink _2015
       objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: objectId
-      value: bathroom_sink_2015
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.data[0]
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_Size.x
       value: 1.4846144
@@ -422,11 +418,44 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.7807679
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2132948372000213662}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &2132948372000213661 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 455888587335637466}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2132948372000213662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2132948372000213661}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60d8f57011b44fc5b09f9f0917e997c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  objectId: bathroom_sink_2015
+  prompt: "Enter \u8C03\u67E5"
+  _dialogueUI: {fileID: 0}
+  _npcFacing: {fileID: 0}
+  _availableStages: 01000000
+  _requiredFlag:
+  _forbiddenFlag:
+  _completedFlag: sink_2015_used_after_fridge
+  _rewardItem: {fileID: 0}
+  _rewardFlag:
+  completionRequiredFlag: fridge_2015_inspected
+  washTaskPresentation: {fileID: 11400000, guid: 21e158b3bd81457c85c48ddd93778971, type: 2}
 --- !u!4 &4143677720342411176 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
@@ -528,14 +557,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: INT_Sink
       objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: objectId
-      value: bathroom_sink_initial
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_Size.x
       value: 1.466666
@@ -552,11 +573,44 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.43974286
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2132948372000213664}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &2132948372000213663 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 1075495385013673116}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2132948372000213664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2132948372000213663}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60d8f57011b44fc5b09f9f0917e997c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  objectId: bathroom_sink_initial
+  prompt: "Enter \u8C03\u67E5"
+  _dialogueUI: {fileID: 0}
+  _npcFacing: {fileID: 0}
+  _availableStages: 0000000004000000050000000600000007000000
+  _requiredFlag:
+  _forbiddenFlag:
+  _completedFlag:
+  _rewardItem: {fileID: 0}
+  _rewardFlag:
+  completionRequiredFlag:
+  washTaskPresentation: {fileID: 11400000, guid: 21e158b3bd81457c85c48ddd93778971, type: 2}
 --- !u!4 &3548280107257950958 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
@@ -602,10 +656,6 @@ PrefabInstance:
       propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].text
       value: "\u51B0\u51B7\u7684\u6C34\u6D41\u51B2\u5237\u7740\u4F60\u7684\u53CC\u624B\uFF0C\u4F60\u611F\u89C9\u597D\u591A\u4E86\u3002"
       objectReference: {fileID: 0}
-    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].audioCue
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.31
@@ -650,26 +700,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: INT_Sink_After2015
       objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: objectId
-      value: bathroom_sink_after_2015
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _requiredFlag
-      value: leave_storage_after_2015_seen
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _completedFlag
-      value: sink_after_2015_used
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.data[0]
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_Size.x
       value: 1.5025631
@@ -686,11 +716,44 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.27820468
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6802523472292685303}
   m_SourcePrefab: {fileID: 100100000, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+--- !u!1 &8121967465564071533 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5036865252162809531, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+  m_PrefabInstance: {fileID: 5774781940104996912}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6802523472292685303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8121967465564071533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60d8f57011b44fc5b09f9f0917e997c2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  objectId: bathroom_sink_after_2015
+  prompt: "Enter \u8C03\u67E5"
+  _dialogueUI: {fileID: 0}
+  _npcFacing: {fileID: 0}
+  _availableStages: 02000000
+  _requiredFlag:
+  _forbiddenFlag:
+  _completedFlag: sink_after_2015_used
+  _rewardItem: {fileID: 0}
+  _rewardFlag:
+  completionRequiredFlag: leave_storage_after_2015_seen
+  washTaskPresentation: {fileID: 11400000, guid: 21e158b3bd81457c85c48ddd93778971, type: 2}
 --- !u!4 &8067861438228760130 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}

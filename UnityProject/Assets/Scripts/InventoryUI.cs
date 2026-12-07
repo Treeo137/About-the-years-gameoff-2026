@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 public class InventoryUI : MonoBehaviour
 {
@@ -19,6 +20,14 @@ public class InventoryUI : MonoBehaviour
 
     [Header("栏目：物品、年历、设置")]
     [SerializeField] private TMP_Text[] tabTexts = new TMP_Text[3];
+
+    [Header("进入年历后的剧情说明")]
+    [Tooltip("初次回忆：HomePresentInitial，可前往2015年。")]
+    [SerializeField, TextArea(2, 4)] private string calendarInitialDescription = "那些熟悉的物件，还记得你与父亲共度的日子。";
+    [Tooltip("前往宿舍：HomePresentAfter2015。")]
+    [SerializeField, TextArea(2, 4)] private string calendarAfter2015Description = "离家的那一天，或许还留在随身带走的物件里。";
+    [Tooltip("再次回忆：HomePresentAfterDorm，可前往2014年。")]
+    [SerializeField, TextArea(2, 4)] private string calendarAfterDormDescription = "循着母亲留下的痕迹，再翻回那段旧时光。";
 
     [Header("物品八栏位")]
     [SerializeField] private GameObject slotsRoot;
@@ -59,7 +68,11 @@ public class InventoryUI : MonoBehaviour
         "Enter：交互/确认  F：背包\n" +
         "Esc：返回/关闭界面";
 
+    public event Action OnOpened;
     public bool IsOpen { get; private set; }
+    private bool reviewManagedByTask;
+    private bool taskReviewActive;
+    private bool showTaskReviewDescriptions;
 
     private readonly ItemReviewProgress reviewProgress = new ItemReviewProgress();
     public ItemReviewProgress ReviewProgress => reviewProgress;
@@ -90,21 +103,23 @@ public class InventoryUI : MonoBehaviour
         // Prefer this persistent UI's model over old scene-instance overrides.
         inventory = GetComponent<InventoryModel>() ?? inventory;
         PixelTextRendering.Configure(infoText);
-        HideItemImages();
         if (relicBox != null)
         {
-            Button itemButton = relicBox.GetComponent<Button>() ?? relicBox.gameObject.AddComponent<Button>();
-            itemButton.targetGraphic = relicBox;
-            Navigation navigation = itemButton.navigation;
-            navigation.mode = Navigation.Mode.None;
-            itemButton.navigation = navigation;
-            itemButton.onClick.AddListener(() =>
+            // InventoryUI owns keyboard confirmation. A Button also receives
+            // EventSystem Submit, so only pointer clicks enter through this route.
+            Button oldButton = relicBox.GetComponent<Button>();
+            if (oldButton != null) oldButton.enabled = false;
+            EventTrigger trigger = relicBox.GetComponent<EventTrigger>() ?? relicBox.gameObject.AddComponent<EventTrigger>();
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(data =>
             {
+                if (!(data is PointerEventData pointer) || pointer.button != PointerEventData.InputButton.Left) return;
                 if (!IsOpen || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
                 inContent = true;
                 calendarFocus = 0;
                 Refresh();
             });
+            trigger.triggers.Add(click);
         }
         if (inventoryPanel != null)
         {
@@ -199,7 +214,7 @@ public class InventoryUI : MonoBehaviour
 
     public void Open()
     {
-        if (IsOpen ||
+        if (IsOpen || !isActiveAndEnabled ||
             (StoryEventPlaybackBridge.Instance != null &&
              StoryEventPlaybackBridge.Instance.IsPlaying) ||
             (dialogueUI != null && dialogueUI.IsOpen))
@@ -210,8 +225,11 @@ public class InventoryUI : MonoBehaviour
         if (playerMovement == null ||
             inventory == null ||
             inventoryPanel == null ||
-            settingsRoot == null ||
-            settingsController == null)
+            settingsRoot == null || settingsController == null ||
+            slotsRoot == null || calendarRoot == null || infoText == null ||
+            tabTexts == null || tabTexts.Length < 3 || Array.Exists(tabTexts, text => text == null) ||
+            slotTexts == null || slotTexts.Length < InventoryModel.Capacity ||
+            Array.Exists(slotTexts, text => text == null))
         {
             Debug.LogError(
                 "InventoryUI 的逻辑对象或界面引用没有绑定完整。",
@@ -232,8 +250,15 @@ public class InventoryUI : MonoBehaviour
 
         IsOpen = true;
         inventoryPanel.SetActive(true);
+        if (!inventoryPanel.activeInHierarchy)
+        {
+            Close();
+            return;
+        }
 
         Refresh();
+        if (IsOpen && inventoryPanel.activeInHierarchy)
+            OnOpened?.Invoke();
     }
 
     public void Close()
@@ -318,13 +343,24 @@ public class InventoryUI : MonoBehaviour
         Refresh();
     }
 
+    internal void SetTaskReviewState(bool managed, bool active, bool showEndingDescriptions)
+    {
+        reviewManagedByTask = managed;
+        taskReviewActive = active;
+        if (showTaskReviewDescriptions == showEndingDescriptions) return;
+
+        showTaskReviewDescriptions = showEndingDescriptions;
+        if (IsOpen && selectedTab == 0)
+            RefreshSlots();
+    }
+
     private void ConfirmSelectedItemReview()
     {
         GameFlowController flow = GameFlowController.Instance;
         if (GameSaveStore.IsRestoring ||
             flow == null ||
-            flow.CurrentStage != StoryStage.Ending ||
-            !flow.HasFlag("ending_narration_complete") ||
+            (reviewManagedByTask ? !taskReviewActive :
+                flow.CurrentStage != StoryStage.Ending || !flow.HasFlag("ending_narration_complete")) ||
             inventory == null)
         {
             return;
@@ -478,7 +514,6 @@ public class InventoryUI : MonoBehaviour
 
     private void RefreshSlots()
     {
-        HideItemImages();
         for (int i = 0; i < slotTexts.Length; i++)
         {
             ItemData item = inventory.GetItem(i);
@@ -491,43 +526,40 @@ public class InventoryUI : MonoBehaviour
                 inContent && i == selectedSlot
                     ? selectedTextColor
                     : contentTextColor;
+
+            if (slotIcons != null &&
+                i < slotIcons.Length &&
+                slotIcons[i] != null)
+            {
+                slotIcons[i].sprite =
+                    item == null ? null : item.icon;
+
+                slotIcons[i].enabled =
+                    item != null && item.icon != null;
+            }
         }
 
         ItemData selectedItem = inventory.GetItem(selectedSlot);
+
+        if (detailImage != null)
+        {
+            Sprite selectedSprite = selectedItem != null ? selectedItem.DetailSprite : null;
+            detailImage.sprite = selectedSprite;
+            detailImage.enabled = selectedSprite != null;
+        }
 
         infoText.text = selectedItem == null
             ? "这里空空的，什么都没有。"
             : GetItemDescription(selectedItem);
     }
 
-    private void HideItemImages()
-    {
-        // Some slot icons are children of the labels without a slotIcons binding.
-        foreach (TMP_Text label in slotTexts)
-        {
-            if (label == null) continue;
-            foreach (Image image in label.GetComponentsInChildren<Image>(true))
-                HideItemImage(image);
-        }
-        if (slotIcons != null)
-            foreach (Image image in slotIcons) HideItemImage(image);
-        HideItemImage(detailImage);
-    }
-
-    private static void HideItemImage(Image image)
-    {
-        if (image == null) return;
-        image.enabled = false;
-        image.raycastTarget = false;
-        image.sprite = null;
-    }
-
-    private static string GetItemDescription(ItemData item)
+    private string GetItemDescription(ItemData item)
     {
         GameFlowController flow = GameFlowController.Instance;
-        if (flow != null &&
-            flow.CurrentStage == StoryStage.Ending &&
-            !string.IsNullOrWhiteSpace(item.endingDescription))
+        bool useEndingDescription = reviewManagedByTask
+            ? showTaskReviewDescriptions && ItemReviewProgress.IsTargetItem(item.itemId)
+            : flow != null && flow.CurrentStage == StoryStage.Ending;
+        if (useEndingDescription && !string.IsNullOrWhiteSpace(item.endingDescription))
         {
             return item.endingDescription;
         }
@@ -552,6 +584,20 @@ public class InventoryUI : MonoBehaviour
         );
 
         return items[selectedCalendarItem];
+    }
+
+    private string GetCalendarDescription()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow == null) return string.Empty;
+
+        switch (flow.CurrentStage)
+        {
+            case StoryStage.HomePresentInitial: return calendarInitialDescription;
+            case StoryStage.HomePresentAfter2015: return calendarAfter2015Description;
+            case StoryStage.HomePresentAfterDorm: return calendarAfterDormDescription;
+            default: return string.Empty;
+        }
     }
 
     private void RefreshCalendar()
@@ -582,12 +628,16 @@ public class InventoryUI : MonoBehaviour
                 : contentTextColor;
         }
 
-        infoText.text = item == null
+        string description = GetCalendarDescription();
+        string itemText = item == null
             ? "暂无可选物品，探索获得物品后可在这里切换。"
-            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）\n" +
-                item.description;
+            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）";
 
-        if (travelCoordinator != null &&
+        infoText.text = string.IsNullOrEmpty(description)
+            ? item == null ? itemText : itemText + "\n" + item.description
+            : inContent ? description + "\n" + itemText : description;
+
+        if (inContent && travelCoordinator != null &&
             item != null &&
             TryGetCalendarDate(
                 out int year,

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 [RequireComponent(typeof(Interactable2D))]
@@ -67,12 +68,41 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         }
 
         // 调用原有对话逻辑。
-        _dialogueInteraction.Interact(
+        _dialogueInteraction.InteractWithConditionalCompletion(
             _dialogueUI,
-            OnDialogueCompleted
+            CreateCompletionCallback
         );
     }
-    private void OnDialogueCompleted()
+
+    internal string GetSelectedCompletionFlag() =>
+        ResolveCompletionFlag(_dialogueInteraction?.FindConditionalDialogue());
+
+    private Action CreateCompletionCallback(ConditionalDialogue variant)
+    {
+        string completedFlag = ResolveCompletionFlag(variant);
+        return () => OnDialogueCompleted(completedFlag);
+    }
+
+    private string ResolveCompletionFlag(ConditionalDialogue variant)
+    {
+        string completedFlag = _completedFlag;
+        if (variant != null)
+        {
+            switch (variant.completionMode)
+            {
+                case ConditionalDialogueCompletion.Override:
+                    completedFlag = variant.completedFlag;
+                    break;
+                case ConditionalDialogueCompletion.None:
+                    completedFlag = null;
+                    break;
+            }
+        }
+
+        return completedFlag;
+    }
+
+    private void OnDialogueCompleted(string completedFlag)
     {
         if (_rewardItem != null)
         {
@@ -84,11 +114,15 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
                 Debug.LogWarning("无法获得物品：背包已满或未配置。", this);
                 return;
             }
-            if (!alreadyOwned) GameAudioController.PlayItemPickup();
+            if (!alreadyOwned)
+            {
+                DialogueUI?.TryShowItemAcquired(_rewardItem);
+                GameAudioController.PlayItemPickup();
+            }
             GameFlowController.Instance?.SetFlag(_rewardFlag, true);
         }
 
-        if (string.IsNullOrWhiteSpace(_completedFlag))
+        if (string.IsNullOrWhiteSpace(completedFlag))
         {
             return;
         }
@@ -98,7 +132,7 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
 
         if (flow != null)
         {
-            flow.SetFlag(_completedFlag, true);
+            flow.SetFlag(completedFlag, true);
         }
     }
 

@@ -7,6 +7,7 @@ public class TaskManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private TaskUI taskUI;
+    [SerializeField] private InventoryUI inventoryUI;
 
     [Header("Task Configurations")]
     [SerializeField] private TaskData[] tasks;
@@ -19,6 +20,9 @@ public class TaskManager : MonoBehaviour
     private GameFlowController flow;
     private HashSet<TaskData> supersededTasks;
     private TaskData currentTask;
+    private TaskData startedReviewTask;
+    private InventoryUI subscribedInventory;
+    private bool managesReview;
     private bool started;
 
     private void Start()
@@ -41,6 +45,13 @@ public class TaskManager : MonoBehaviour
             flow.OnWorldContextChanged -= RestoreTaskFromFlags;
         }
 
+        if (subscribedInventory != null)
+        {
+            subscribedInventory.OnOpened -= HandleInventoryOpened;
+            subscribedInventory.ReviewProgress.OnItemReviewed -= HandleItemReviewed;
+            subscribedInventory.SetTaskReviewState(managesReview, false, false);
+        }
+        subscribedInventory = null;
         flow = null;
         supersededTasks = null;
     }
@@ -62,7 +73,65 @@ public class TaskManager : MonoBehaviour
         supersededTasks = supersededByFlow.GetValue(flow, _ => new HashSet<TaskData>());
         flow.OnFlagChanged += HandleFlagChanged;
         flow.OnWorldContextChanged += RestoreTaskFromFlags;
+        BindInventory();
         RestoreTaskFromFlags();
+    }
+
+    private void BindInventory()
+    {
+        managesReview = tasks != null && Array.Exists(tasks, task => task != null &&
+            task.CompletionMode == TaskCompletionMode.ItemReview &&
+            !string.IsNullOrWhiteSpace(task.TriggerFlag) && !string.IsNullOrWhiteSpace(task.CompletedFlag));
+
+        GameRoot root = GetComponentInParent<GameRoot>();
+        subscribedInventory = inventoryUI != null ? inventoryUI :
+            root != null ? root.GetComponentInChildren<InventoryUI>(true) : null;
+        if (subscribedInventory == null) return;
+
+        subscribedInventory.OnOpened += HandleInventoryOpened;
+        subscribedInventory.ReviewProgress.OnItemReviewed += HandleItemReviewed;
+    }
+
+    private void HandleInventoryOpened()
+    {
+        if (GameSaveStore.IsRestoring || !CanShow(currentTask)) return;
+
+        if (currentTask.CompletionMode == TaskCompletionMode.InventoryOpened)
+        {
+            flow.SetFlag(currentTask.CompletedFlag, true);
+        }
+        else if (currentTask.CompletionMode == TaskCompletionMode.ItemReview &&
+                 startedReviewTask != currentTask)
+        {
+            startedReviewTask = currentTask;
+            RefreshReviewState();
+            UpdateReviewProgress();
+        }
+    }
+
+    private void HandleItemReviewed(string itemId)
+    {
+        if (!GameSaveStore.IsRestoring && currentTask == startedReviewTask && CanShow(currentTask))
+            UpdateReviewProgress();
+    }
+
+    private void UpdateReviewProgress()
+    {
+        ItemReviewProgress progress = subscribedInventory.ReviewProgress;
+        taskUI.SetTaskContent($"回顾八件旧物 {progress.ReviewedCount}/8");
+        if (progress.AllReviewed)
+            flow.SetFlag(currentTask.CompletedFlag, true);
+    }
+
+    private void RefreshReviewState()
+    {
+        if (subscribedInventory == null) return;
+
+        bool active = startedReviewTask != null && startedReviewTask == currentTask && CanShow(currentTask);
+        bool showDescriptions = active || (startedReviewTask != null && flow != null &&
+            flow.CurrentStage == startedReviewTask.Stage && flow.HasFlag(startedReviewTask.TriggerFlag) &&
+            flow.HasFlag(startedReviewTask.CompletedFlag));
+        subscribedInventory.SetTaskReviewState(managesReview, active, showDescriptions);
     }
 
     private void HandleFlagChanged(string flag, bool isSatisfied)
@@ -81,7 +150,10 @@ public class TaskManager : MonoBehaviour
         }
 
         if (CanShow(currentTask))
+        {
+            RefreshReviewState();
             return;
+        }
 
         // A revoked completion can reopen its own task if no task is active.
         ShowTask(isSatisfied ? null : FindEligibleTask(flag, matchCompletedFlag: true));
@@ -126,11 +198,19 @@ public class TaskManager : MonoBehaviour
     private void ShowTask(TaskData task)
     {
         currentTask = task;
+        RefreshReviewState();
         if (taskUI == null)
             return;
 
         if (task == null)
             taskUI.HideTask();
+        else if (task.CompletionMode == TaskCompletionMode.ItemReview)
+        {
+            string content = task == startedReviewTask && subscribedInventory != null
+                ? $"回顾八件旧物 {subscribedInventory.ReviewProgress.ReviewedCount}/8"
+                : "再重新看看那些重要的物品吧【按F打开背包】";
+            taskUI.ShowTask(task.TaskName, content);
+        }
         else
             taskUI.ShowTask(task.TaskName, task.TaskContent);
     }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -5,7 +6,8 @@ public enum StoryAutoTriggerMode
 {
     ManualOnly = 0,
     OnSceneEntered = 1,
-    WhenConditionsMet = 2
+    WhenConditionsMet = 2,
+    OnPlayerEntered = 3
 }
 
 [RequireComponent(typeof(DialogueWorldInteractable2D))]
@@ -19,6 +21,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
     [Tooltip("留空时直接播放对话；填写后先请求演出，并等待同 ID 的完成通知。")]
     [SerializeField] private string presentationEventId;
 
+    private readonly HashSet<Collider2D> playerColliders = new HashSet<Collider2D>();
     private DialogueWorldInteractable2D interaction;
     private GameFlowController subscribedFlow;
     private StoryEventPlaybackBridge playbackBridge;
@@ -37,8 +40,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         SceneManager.sceneLoaded += HandleSceneLoaded;
         SubscribeFlow();
         SubscribePlaybackBridge();
-        sceneEntryPending = triggerMode == StoryAutoTriggerMode.OnSceneEntered;
-        automaticAttemptPending = triggerMode != StoryAutoTriggerMode.ManualOnly;
+        RearmFromContext();
     }
 
     private void Start()
@@ -57,6 +59,14 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
             triggerInProgress = false;
         }
 
+        if (triggerMode == StoryAutoTriggerMode.OnPlayerEntered &&
+            playerColliders.RemoveWhere(collider => collider == null ||
+                !collider.enabled || !collider.gameObject.activeInHierarchy) > 0 &&
+            playerColliders.Count == 0)
+        {
+            automaticAttemptPending = false;
+        }
+
         TryTriggerConfigured();
     }
 
@@ -65,9 +75,29 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         UnsubscribeFlow();
         UnsubscribePlaybackBridge();
+        playerColliders.Clear();
         triggerInProgress = false;
         presentationPending = false;
         automaticAttemptPending = false;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!isActiveAndEnabled || triggerMode != StoryAutoTriggerMode.OnPlayerEntered ||
+            other.GetComponentInParent<PlayerMovement2D>() == null ||
+            !playerColliders.Add(other) || playerColliders.Count != 1)
+        {
+            return;
+        }
+
+        automaticAttemptPending = true;
+        TryTriggerConfigured();
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (playerColliders.Remove(other) && playerColliders.Count == 0)
+            automaticAttemptPending = false;
     }
 
     public bool TryTrigger()
@@ -77,7 +107,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
             (SceneTransitionController.Instance != null &&
              SceneTransitionController.Instance.IsTransitioning)) return false;
         if (triggerInProgress || presentationPending || interaction == null ||
-            !interaction.CanInteract || IsAlreadyCompleted())
+            !interaction.CanInteract || !MeetsAutomaticCompletionConditions())
         {
             return false;
         }
@@ -119,7 +149,7 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
     private bool OpenDialogue()
     {
         if (interaction == null || !interaction.CanInteract ||
-            IsAlreadyCompleted())
+            !MeetsAutomaticCompletionConditions())
         {
             return false;
         }
@@ -209,14 +239,24 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         }
     }
 
-    private bool IsAlreadyCompleted()
+    private bool MeetsAutomaticCompletionConditions()
     {
         string guard = string.IsNullOrWhiteSpace(completionGuardFlag)
             ? interaction.CompletedFlag
             : completionGuardFlag;
-        return !string.IsNullOrWhiteSpace(guard) &&
-               GameFlowController.Instance != null &&
-               GameFlowController.Instance.HasFlag(guard);
+        GameFlowController flow = GameFlowController.Instance;
+        if (triggerMode == StoryAutoTriggerMode.OnPlayerEntered)
+        {
+            string selectedFlag = interaction.GetSelectedCompletionFlag();
+            if (playerColliders.Count == 0 || flow == null ||
+                string.IsNullOrWhiteSpace(guard) || string.IsNullOrWhiteSpace(selectedFlag) ||
+                !string.Equals(guard.Trim(), selectedFlag.Trim(), System.StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        return string.IsNullOrWhiteSpace(guard) || flow == null || !flow.HasFlag(guard);
     }
 
     private void SubscribeFlow()
@@ -249,19 +289,23 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         }
     }
 
-    private void HandleWorldChanged()
+    private void RearmFromContext()
     {
+        if (triggerMode == StoryAutoTriggerMode.OnPlayerEntered) return;
         if (triggerMode == StoryAutoTriggerMode.OnSceneEntered)
             sceneEntryPending = true;
         automaticAttemptPending = triggerMode != StoryAutoTriggerMode.ManualOnly;
+    }
+
+    private void HandleWorldChanged()
+    {
+        RearmFromContext();
         TryTriggerConfigured();
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (triggerMode == StoryAutoTriggerMode.OnSceneEntered)
-            sceneEntryPending = true;
-        automaticAttemptPending = triggerMode != StoryAutoTriggerMode.ManualOnly;
+        RearmFromContext();
         SubscribeFlow();
         TryTriggerConfigured();
     }

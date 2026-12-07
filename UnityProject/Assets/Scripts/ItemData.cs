@@ -24,6 +24,8 @@ public class ItemData : ScriptableObject
     [Tooltip("背包详情面板显示的大图；为空时回退到图标")]
     public Sprite detailImage;
 
+    public Sprite DetailSprite => detailImage != null ? detailImage : icon;
+
     [TextArea(2, 6)]
     public string description;
 

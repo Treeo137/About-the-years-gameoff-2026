@@ -236,35 +236,31 @@ public class GameFlowController : MonoBehaviour
 
     public bool TryUseExit(string exitId, out string message)
     {
-        if (_exitRules != null)
+        StoryExitRule rule = FindAllowedExit(exitId);
+        if (rule == null)
         {
-            foreach (StoryExitRule rule in _exitRules)
-            {
-                if (rule.exitId != exitId ||
-                    rule.fromStage != _currentStage)
-                {
-                    continue;
-                }
-
-                if (!HasFlag(rule.requiredFlag))
-                {
-                    message = "现在还不能离开这里。";
-                    return false;
-                }
-
-                return TryChangeContext(
-                    rule.toStage,
-                    rule.targetYear,
-                    rule.targetSceneName,
-                    rule.targetEntryId,
-                    null,
-                    out message
-                );
-            }
+            message = "现在还不能离开这里。";
+            return false;
         }
 
-        message = "现在还不能离开这里。";
-        return false;
+        return TryChangeContext(
+            rule.toStage, rule.targetYear, rule.targetSceneName, rule.targetEntryId, null, out message);
+    }
+
+    public bool CanUseExit(string exitId) => FindAllowedExit(exitId) != null;
+
+    private StoryExitRule FindAllowedExit(string exitId)
+    {
+        if (GameSaveStore.IsRestoring || _exitRules == null || string.IsNullOrWhiteSpace(exitId))
+            return null;
+
+        foreach (StoryExitRule rule in _exitRules)
+        {
+            if (rule != null && rule.exitId == exitId && rule.fromStage == _currentStage)
+                return HasFlag(rule.requiredFlag) ? rule : null;
+        }
+
+        return null;
     }
 
     private bool TryChangeContext(

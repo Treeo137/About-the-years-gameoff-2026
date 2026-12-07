@@ -689,6 +689,7 @@ public static class StoryImporterCore
                     choiceIndex + ": " + choice.completion);
             }
             WarnFlag(choice.resultFlag, context, report);
+            WarnFlag(choice.resultRequiredFlag, context, report);
 
             if (choice.followUpLines == null)
             {
@@ -1047,6 +1048,10 @@ public static class StoryImporterCore
                 SetStringIfProvided(
                     destination.FindPropertyRelative("resultFlag"),
                     source.resultFlag
+                );
+                SetStringIfProvided(
+                    destination.FindPropertyRelative("resultRequiredFlag"),
+                    source.resultRequiredFlag
                 );
             }
         }
@@ -1688,6 +1693,8 @@ public static class StoryImporterCore
                     .FindPropertyRelative("completion").enumValueIndex)
                     .ToString(),
                 resultFlag = choice.FindPropertyRelative("resultFlag")
+                    .stringValue,
+                resultRequiredFlag = choice.FindPropertyRelative("resultRequiredFlag")
                     .stringValue,
                 followUpLines = ExportLines(
                     choice.FindPropertyRelative("followUpLines")

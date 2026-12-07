@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections;
 using UnityEngine.SceneManagement;
 
@@ -145,12 +146,13 @@ public sealed class GameAudioController : MonoBehaviour
             Instance.typingSource, Instance.settings.typing, Instance.settings.typingSeconds));
     }
 
-    private IEnumerator PlayTimed(AudioSource source, AudioClip clip, float seconds)
+    private IEnumerator PlayTimed(AudioSource source, AudioClip clip, float seconds, Action onStarted = null)
     {
         source.Stop();
         if (clip == null) yield break;
         source.clip = clip;
         source.Play();
+        onStarted?.Invoke();
         yield return new WaitForSecondsRealtime(seconds > 0 ? Mathf.Min(seconds, clip.length) : clip.length);
         source.Stop();
     }
@@ -180,9 +182,37 @@ public sealed class GameAudioController : MonoBehaviour
             case StoryAudioCue.WashHands:
                 yield return PlayTimed(storySource, settings.washHands, settings.washSeconds); break;
             case StoryAudioCue.Phone:
-                yield return PlayTimed(storySource, settings.vibration, settings.vibrationSeconds);
-                yield return PlayTimed(storySource, settings.ringtone, settings.ringtoneSeconds); break;
+                yield return PlayPhoneCue(storySource); break;
         }
+    }
+
+    internal bool TryCreateDormPhoneCue(AudioSource source, Action onRingtoneStarted, out IEnumerator cue)
+    {
+        cue = null;
+        if (source == null || settings == null || settings.ringtone == null)
+            return false;
+
+        source.volume = settings.sfxVolume;
+        cue = PlayPhoneCue(source, onRingtoneStarted);
+        return true;
+    }
+
+    private IEnumerator PlayPhoneCue(AudioSource source, Action onRingtoneStarted = null)
+    {
+        yield return PlayTimed(source, settings.vibration, settings.vibrationSeconds);
+        yield return PlayTimed(source, settings.ringtone, settings.ringtoneSeconds, onRingtoneStarted);
+    }
+
+    internal bool TryPlayAfter2015WashLoop(AudioSource source)
+    {
+        if (source == null || settings == null || settings.washHands == null)
+            return false;
+
+        source.clip = settings.washHands;
+        source.volume = settings.sfxVolume;
+        source.loop = true;
+        source.Play();
+        return true;
     }
 
     public static void PlayChoiceMove()

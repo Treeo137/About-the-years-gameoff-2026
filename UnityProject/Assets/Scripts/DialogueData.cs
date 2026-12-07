@@ -30,6 +30,9 @@ public class DialogueChoice
 
     [Tooltip("选项及 Follow Up Lines 正常播放完成后写入；留空表示不写 Flag。")]
     public string resultFlag;
+
+    [Tooltip("此 Flag 已满足时才写入选项结果；留空不限制。")]
+    public string resultRequiredFlag;
     [Tooltip("选择此项时停止当前背景音乐；默认不操作音乐。")]
     public bool stopBackgroundMusic;
 }
@@ -38,4 +41,32 @@ public enum DialogueChoiceCompletion
 {
     CompleteInteraction = 0,
     CloseWithoutCompletion = 1
+}
+
+public enum ConditionalDialogueCompletion
+{
+    Inherit = 0,
+    Override = 1,
+    None = 2
+}
+
+[Serializable]
+public sealed class ConditionalDialogue
+{
+    public string requiredFlag;
+    public string forbiddenFlag;
+    public DialogueLine[] dialogueEntries;
+    public DialogueChoice[] dialogueChoices;
+
+    public ConditionalDialogueCompletion completionMode = ConditionalDialogueCompletion.Inherit;
+    [Tooltip("Used only in Override mode. An empty value writes no completion flag.")]
+    public string completedFlag;
+
+    public bool Matches(GameFlowController flow)
+    {
+        return flow != null &&
+               dialogueEntries != null && dialogueEntries.Length > 0 &&
+               flow.HasFlag(requiredFlag) &&
+               (string.IsNullOrWhiteSpace(forbiddenFlag) || !flow.HasFlag(forbiddenFlag));
+    }
 }

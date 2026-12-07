@@ -163,6 +163,9 @@ public class StoryPickup2D : WorldInteractable2D
             return;
         }
 
+        if (dialogueUI.IsOpen)
+            return;
+
         awaitingDialogue = true;
         inspectionDialogue.Interact(
             dialogueUI,
@@ -240,6 +243,7 @@ public class StoryPickup2D : WorldInteractable2D
             return;
         }
 
+        DialogueUI.ResolveActive(dialogueUI)?.TryShowItemAcquired(item);
         GameAudioController.PlayItemPickup();
 
         if (!string.IsNullOrWhiteSpace(completedFlag))
@@ -359,10 +363,9 @@ public class StoryPickup2D : WorldInteractable2D
             inventory = FindObjectOfType<InventoryModel>(true);
         }
 
-        if (dialogueUI == null &&
-            pickupMode == StoryPickupMode.AfterInspectionDialogue)
+        if (pickupMode == StoryPickupMode.AfterInspectionDialogue)
         {
-            dialogueUI = FindObjectOfType<DialogueUI>(true);
+            dialogueUI = DialogueUI.ResolveActive(dialogueUI);
         }
 
         flow = GameFlowController.Instance;

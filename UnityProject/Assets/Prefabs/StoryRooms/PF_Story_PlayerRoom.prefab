@@ -1545,6 +1545,10 @@ PrefabInstance:
       value: playerroom_mother_letter_2015
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
+      propertyPath: _completedFlag
+      value: mother_letter_2015_read
+      objectReference: {fileID: 0}
+    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.size
       value: 1
       objectReference: {fileID: 0}

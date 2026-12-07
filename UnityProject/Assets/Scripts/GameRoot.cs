@@ -56,6 +56,8 @@ public class GameRoot : MonoBehaviour
             gameObject.AddComponent<GameAudioController>();
         if (GetComponent<AutoSaveController>() == null)
             gameObject.AddComponent<AutoSaveController>();
+        foreach (TMPro.TMP_Text text in GetComponentsInChildren<TMPro.TMP_Text>(true))
+            PixelTextRendering.Configure(text, true);
         initialized = true;
     }
 
@@ -107,6 +109,16 @@ public class GameRoot : MonoBehaviour
     private IEnumerator ReturnToTitleRoutine(string titleSceneName)
     {
         returningToTitle = true;
+        // Keep the outgoing frame covered while save IO and scene activation run.
+        CanvasGroup cover = GetComponent<SceneTransitionController>()?.FadeGroup;
+        if (cover != null) { cover.alpha = 1f; cover.blocksRaycasts = true; }
+        PlayerMovement2D[] players = GetComponentsInChildren<PlayerMovement2D>(true);
+        InventoryUI[] inventories = GetComponentsInChildren<InventoryUI>(true);
+        bool[] playerStates = new bool[players.Length];
+        bool[] inventoryStates = new bool[inventories.Length];
+        for (int i = 0; i < players.Length; i++) { playerStates[i] = players[i].enabled; players[i].enabled = false; }
+        for (int i = 0; i < inventories.Length; i++) { inventoryStates[i] = inventories[i].enabled; inventories[i].enabled = false; }
+        yield return null;
         GetComponent<AutoSaveController>()?.FlushPendingCheckpoint();
 
         // The persistent root owns the gameplay EventSystem. Disable it
@@ -125,6 +137,9 @@ public class GameRoot : MonoBehaviour
 
         if (operation == null)
         {
+            if (cover != null) { cover.alpha = 0f; cover.blocksRaycasts = false; }
+            for (int i = 0; i < players.Length; i++) if (players[i] != null) players[i].enabled = playerStates[i];
+            for (int i = 0; i < inventories.Length; i++) if (inventories[i] != null) inventories[i].enabled = inventoryStates[i];
             foreach (EventSystem eventSystem in eventSystems)
             {
                 if (eventSystem != null)
@@ -142,6 +157,8 @@ public class GameRoot : MonoBehaviour
             yield return null;
         }
 
+        // The title's first layout/render happens before the gameplay cover leaves.
+        yield return null;
         Destroy(gameObject);
     }
 }

@@ -24,6 +24,8 @@ public sealed class ItemReviewProgress
     public int ReviewedCount => reviewedItemIds.Count;
     public bool AllReviewed => ReviewedCount == TargetItemIds.Count;
 
+    internal static bool IsTargetItem(string itemId) => TargetItemIds.Contains(itemId);
+
     public bool IsReviewed(string itemId) => reviewedItemIds.Contains(itemId);
 
     public string[] ExportReviewedItemIds()
@@ -42,7 +44,7 @@ public sealed class ItemReviewProgress
         }
 
         string itemId = item.itemId;
-        if (!TargetItemIds.Contains(itemId) ||
+        if (!IsTargetItem(itemId) ||
             !inventory.Contains(item) ||
             !reviewedItemIds.Add(itemId))
         {

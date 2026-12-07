@@ -14,11 +14,33 @@ public class Interactable2D : MonoBehaviour
     [Header("Choices After Dialogue")]
     [SerializeField] private DialogueChoice[] dialogueChoices;
 
+    [Header("Conditional Dialogue (first matching entry wins)")]
+    [SerializeField] private ConditionalDialogue[] conditionalDialogue;
+
 
     public void Interact(
         DialogueUI dialogueUI,
         Action onCompleted = null)
     {
+        OpenDialogue(dialogueUI, FindConditionalDialogue(), onCompleted);
+    }
+
+    internal void InteractWithConditionalCompletion(
+        DialogueUI dialogueUI,
+        Func<ConditionalDialogue, Action> createCompletionCallback)
+    {
+        ConditionalDialogue variant = FindConditionalDialogue();
+        OpenDialogue(dialogueUI, variant, createCompletionCallback(variant));
+    }
+
+    private void OpenDialogue(DialogueUI dialogueUI, ConditionalDialogue variant, Action onCompleted)
+    {
+        if (variant != null)
+        {
+            dialogueUI.Open(variant.dialogueEntries, variant.dialogueChoices, onCompleted);
+            return;
+        }
+
         if (dialogueEntries != null && dialogueEntries.Length > 0)
         {
             dialogueUI.Open(
@@ -53,11 +75,32 @@ public class Interactable2D : MonoBehaviour
             return;
         }
 
+        if (dialogueChoices != null && dialogueChoices.Length > 0)
+        {
+            dialogueUI.Open(Array.Empty<DialogueLine>(), dialogueChoices, onCompleted);
+            return;
+        }
+
         dialogueUI.Open(
             displayName,
             dialogueLines,
             onCompleted,
             portrait
         );
+    }
+
+    internal ConditionalDialogue FindConditionalDialogue()
+    {
+        GameFlowController flow = GameFlowController.Instance;
+        if (flow == null || conditionalDialogue == null)
+            return null;
+
+        foreach (ConditionalDialogue variant in conditionalDialogue)
+        {
+            if (variant != null && variant.Matches(flow))
+                return variant;
+        }
+
+        return null;
     }
 }

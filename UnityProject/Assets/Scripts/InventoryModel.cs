@@ -17,6 +17,7 @@ public class InventoryModel : MonoBehaviour
         new List<ItemData>();
 
     public event Action Changed;
+    public event Action<ItemData> OnItemAcquired;
 
     private void Awake()
     {
@@ -138,6 +139,8 @@ public class InventoryModel : MonoBehaviour
 
         items.Add(item);
         Changed?.Invoke();
+        if (!GameSaveStore.IsRestoring)
+            OnItemAcquired?.Invoke(item);
 
         return true;
     }

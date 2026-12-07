@@ -48,10 +48,10 @@ public static class StoryRuntimePrefabConfigurator
         new AutoRule { id = "playerroom_resume_homework_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "homework_2015_resumed" },
         new AutoRule { id = "playerroom_replay_music_2015", mode = StoryAutoTriggerMode.WhenConditionsMet, completionFlag = "music_2015_replay_completed" },
         new AutoRule { id = "playerroom_father_calling_2015", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "father_clothes_2015_01", mode = StoryAutoTriggerMode.WhenConditionsMet },
+        new AutoRule { id = "father_clothes_2015_01", mode = StoryAutoTriggerMode.OnPlayerEntered },
         new AutoRule { id = "father_clothes_2015_02", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "father_clothes_2015_03", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "dorm_future_phone_call", mode = StoryAutoTriggerMode.WhenConditionsMet },
+        new AutoRule { id = "livingroom_enter_balcony_after_2015", mode = StoryAutoTriggerMode.OnPlayerEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnSceneEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part2", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered }

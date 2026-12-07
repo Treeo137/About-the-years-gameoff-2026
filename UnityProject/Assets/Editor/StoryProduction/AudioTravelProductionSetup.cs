@@ -77,12 +77,10 @@ public static class AudioTravelProductionSetup
                     if (interaction == null) continue;
                     var so = new SerializedObject(interaction);
                     var lines = so.FindProperty("dialogueEntries");
-                    if (id == "dorm_future_phone_call" && lines.arraySize > 0)
-                    { SetCue(lines.GetArrayElementAtIndex(0), StoryAudioCue.Phone); changed = true; }
                     // Only interactions that read a book/diary, rather than merely inspect a shelf.
                     if ((id.Contains("traditional_books") || id.Contains("diary") || id.Contains("manga_book")) && lines.arraySize > 0)
                     { SetCue(lines.GetArrayElementAtIndex(0), StoryAudioCue.Book); changed = true; }
-                    if (id == "bathroom_sink_2015" || id == "bathroom_sink_after_2015")
+                    if (id == "bathroom_sink_2015")
                     {
                         var choices = so.FindProperty("dialogueChoices");
                         if (choices.arraySize > 0)

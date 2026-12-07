@@ -501,10 +501,6 @@ PrefabInstance:
       value: "\u55EF\uFF0C\u62DC\u62DC\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: dialogueEntries.Array.data[0].audioCue
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1266674526824501307, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: dialogueEntries.Array.data[0].portrait
       value: 
       objectReference: {fileID: 21300000, guid: 3bcedcfb6d855694499caad23c5b27d8, type: 3}
@@ -584,31 +580,12 @@ PrefabInstance:
       propertyPath: m_Name
       value: EVT_DormPhoneCall
       objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: objectId
-      value: dorm_future_phone_call
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _requiredFlag
-      value: pink_bear_collected
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _completedFlag
-      value: dorm_phone_call_complete
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
-      propertyPath: _availableStages.Array.data[0]
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -635,12 +612,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 7178642454267178432}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
+  m_Script: {fileID: 11500000, guid: ab4d742d98c4418e8afd9881598b02e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  triggerMode: 2
-  completionGuardFlag: dorm_phone_call_complete
-  presentationEventId: 
+  objectId: dorm_future_phone_call
+  prompt:
+  _dialogueUI: {fileID: 0}
+  _npcFacing: {fileID: 0}
+  _availableStages: 03000000
+  _requiredFlag: pink_bear_collected
+  _forbiddenFlag:
+  _completedFlag: dorm_phone_call_complete
+  _rewardItem: {fileID: 0}
+  _rewardFlag:
+  ringingFlag: dorm_phone_ringing
 --- !u!1001 &3212010054914379228
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -705,48 +690,51 @@ PrefabInstance:
       propertyPath: dialogueEntries.Array.data[1].text
       value: "\u4F60\u77E5\u9053\u5B83\u966A\u4F34\u4E86\u4F60\u5F88\u4E45\uFF0C\u672A\u6765\u4E5F\u662F\u8FD9\u6837\u3002"
       objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: item
-      value: 
-      objectReference: {fileID: 11400000, guid: 618c89e08046e05479d96e0a3ad299e4, type: 2}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: objectId
-      value: dorm_future_pink_bear
-      objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: completedFlag
-      value: pink_bear_collected
-      objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: pickupStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: visibleStages.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: pickupStages.Array.data[0]
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
-      propertyPath: visibleStages.Array.data[0]
-      value: 3
-      objectReference: {fileID: 0}
     - target: {fileID: 8852410845246092185, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
       propertyPath: m_Name
       value: PICKUP_PinkBear
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 6278933801667965557, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8852410845246092185, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6984230706412913802}
   m_SourcePrefab: {fileID: 100100000, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
 --- !u!4 &1652543294561008714 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4214341750931894678, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
   m_PrefabInstance: {fileID: 3212010054914379228}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8643204519245057327 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8852410845246092185, guid: b5ac7af1d50c42b46b2961b94b335e3e, type: 3}
+  m_PrefabInstance: {fileID: 3212010054914379228}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6984230706412913802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8643204519245057327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de96cdda074b82642abd95f59292c072, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  objectId: dorm_future_pink_bear
+  prompt: "Enter \u8C03\u67E5"
+  _dialogueUI: {fileID: 0}
+  _npcFacing: {fileID: 0}
+  _availableStages: 03000000
+  _requiredFlag:
+  _forbiddenFlag: pink_bear_collected
+  _completedFlag: pink_bear_collected
+  _rewardItem: {fileID: 0}
+  _rewardFlag:
 --- !u!1001 &3658511396896308291
 PrefabInstance:
   m_ObjectHideFlags: 0
