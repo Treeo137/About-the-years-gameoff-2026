@@ -28,6 +28,7 @@ public sealed class GameAudioController : MonoBehaviour
     private Coroutine typingRoutine, storyRoutine;
     private GameFlowController flow;
     private StoryStage? musicStage;
+    private bool endingMusicActive;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void InstallTitleAudio()
@@ -91,9 +92,25 @@ public sealed class GameAudioController : MonoBehaviour
 
     private void RefreshMusic()
     {
-        if (flow == null || settings == null || musicStage == flow.CurrentStage) return;
+        if (endingMusicActive || flow == null || settings == null || musicStage == flow.CurrentStage) return;
         musicStage = flow.CurrentStage;
-        AudioClip clip = settings.MusicFor(flow.CurrentStage);
+        SetMusic(settings.MusicFor(flow.CurrentStage));
+    }
+
+    public static void PlayEndingMusic()
+    {
+        GameAudioController audio = Instance;
+        if (audio == null || audio.settings == null || audio.musicSource == null) return;
+
+        AudioClip clip = audio.settings.MusicFor(StoryStage.Ending);
+        if (clip == null || audio.endingMusicActive) return;
+
+        audio.endingMusicActive = true;
+        audio.SetMusic(clip);
+    }
+
+    private void SetMusic(AudioClip clip)
+    {
         musicSource.Stop();
         musicSource.clip = clip;
         if (!GameSaveStore.IsRestoring && clip != null) musicSource.Play();

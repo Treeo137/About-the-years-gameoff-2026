@@ -75,7 +75,8 @@ public class PlayerInteractor2D : MonoBehaviour
             WorldInteractable2D target =
                 hit.GetComponentInParent<WorldInteractable2D>();
 
-            if (target == null || !target.CanInteract)
+            if (target == null || !target.CanInteract ||
+                (target.TryGetComponent(out StoryAutoDialogueTrigger automaticTrigger) && automaticTrigger.AutomaticOnly))
             {
                 continue;
             }

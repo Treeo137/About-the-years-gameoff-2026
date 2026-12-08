@@ -17,6 +17,9 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
         StoryAutoTriggerMode.ManualOnly;
     [Tooltip("通常填写同物体 DialogueWorldInteractable2D 的 Completed Flag。")]
     [SerializeField] private string completionGuardFlag;
+    [SerializeField] private bool automaticOnly;
+
+    internal bool AutomaticOnly => automaticOnly;
     [Header("Presentation (Optional)")]
     [Tooltip("留空时直接播放对话；填写后先请求演出，并等待同 ID 的完成通知。")]
     [SerializeField] private string presentationEventId;

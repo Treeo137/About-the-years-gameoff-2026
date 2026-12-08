@@ -103,6 +103,7 @@ public class TaskManager : MonoBehaviour
         else if (currentTask.CompletionMode == TaskCompletionMode.ItemReview &&
                  startedReviewTask != currentTask)
         {
+            subscribedInventory.BeginTaskReview();
             startedReviewTask = currentTask;
             RefreshReviewState();
             UpdateReviewProgress();
@@ -118,30 +119,41 @@ public class TaskManager : MonoBehaviour
     private void UpdateReviewProgress()
     {
         ItemReviewProgress progress = subscribedInventory.ReviewProgress;
-        taskUI.SetTaskContent($"回顾八件旧物 {progress.ReviewedCount}/8");
+        taskUI.SetTaskContent(FormatReviewProgress(progress));
         if (progress.AllReviewed)
             flow.SetFlag(currentTask.CompletedFlag, true);
     }
+
+    private static string FormatReviewProgress(ItemReviewProgress progress) =>
+        $"回顾重要的旧物 {progress.ReviewedCount}/{progress.TargetCount}";
 
     private void RefreshReviewState()
     {
         if (subscribedInventory == null) return;
 
         bool active = startedReviewTask != null && startedReviewTask == currentTask && CanShow(currentTask);
-        bool showDescriptions = active || (startedReviewTask != null && flow != null &&
-            flow.CurrentStage == startedReviewTask.Stage && flow.HasFlag(startedReviewTask.TriggerFlag) &&
-            flow.HasFlag(startedReviewTask.CompletedFlag));
+        bool showDescriptions = active || (managesReview && flow != null &&
+            Array.Exists(tasks, task => task != null && task.CompletionMode == TaskCompletionMode.ItemReview &&
+                task.Stage == flow.CurrentStage && !string.IsNullOrWhiteSpace(task.TriggerFlag) &&
+                !string.IsNullOrWhiteSpace(task.CompletedFlag) && flow.HasFlag(task.TriggerFlag) &&
+                flow.HasFlag(task.CompletedFlag)));
         subscribedInventory.SetTaskReviewState(managesReview, active, showDescriptions);
     }
 
     private void HandleFlagChanged(string flag, bool isSatisfied)
     {
+        // An inventory hint temporarily takes the task panel until the bag opens.
+        bool showingInventoryHint = currentTask?.CompletionMode == TaskCompletionMode.InventoryOpened;
+        bool showingStageExit = currentTask?.CompletionMode == TaskCompletionMode.StageExit;
+        if ((showingInventoryHint || showingStageExit) && CanShow(currentTask)) return;
+
         if (isSatisfied)
         {
             TaskData nextTask = FindEligibleTask(flag);
             if (nextTask != null && nextTask != currentTask)
             {
-                if (currentTask != null)
+                if (currentTask != null && !showingInventoryHint &&
+                    nextTask.CompletionMode != TaskCompletionMode.InventoryOpened)
                     supersededTasks.Add(currentTask);
 
                 ShowTask(nextTask);
@@ -152,6 +164,12 @@ public class TaskManager : MonoBehaviour
         if (CanShow(currentTask))
         {
             RefreshReviewState();
+            return;
+        }
+
+        if (showingInventoryHint)
+        {
+            RestoreTaskFromFlags();
             return;
         }
 
@@ -166,19 +184,21 @@ public class TaskManager : MonoBehaviour
                task.Stage == flow.CurrentStage &&
                !supersededTasks.Contains(task) &&
                !string.IsNullOrWhiteSpace(task.TriggerFlag) &&
-               !string.IsNullOrWhiteSpace(task.CompletedFlag) &&
                flow.HasFlag(task.TriggerFlag) &&
-               !flow.HasFlag(task.CompletedFlag);
+               (task.CompletionMode == TaskCompletionMode.StageExit ||
+                (!string.IsNullOrWhiteSpace(task.CompletedFlag) && !flow.HasFlag(task.CompletedFlag)));
     }
 
-    private TaskData FindEligibleTask(string changedFlag = null, bool matchCompletedFlag = false)
+    private TaskData FindEligibleTask(string changedFlag = null, bool matchCompletedFlag = false,
+        bool stageExitsOnly = false)
     {
         if (tasks == null)
             return null;
 
         foreach (TaskData task in tasks)
         {
-            if (!CanShow(task))
+            if (!CanShow(task) || (stageExitsOnly && task.CompletionMode != TaskCompletionMode.StageExit) ||
+                (matchCompletedFlag && task.CompletionMode == TaskCompletionMode.StageExit))
                 continue;
 
             string taskFlag = matchCompletedFlag ? task.CompletedFlag : task.TriggerFlag;
@@ -192,7 +212,8 @@ public class TaskManager : MonoBehaviour
 
     private void RestoreTaskFromFlags()
     {
-        ShowTask(CanShow(currentTask) ? currentTask : FindEligibleTask());
+        ShowTask(FindEligibleTask(stageExitsOnly: true) ??
+            (CanShow(currentTask) ? currentTask : FindEligibleTask()));
     }
 
     private void ShowTask(TaskData task)
@@ -207,8 +228,8 @@ public class TaskManager : MonoBehaviour
         else if (task.CompletionMode == TaskCompletionMode.ItemReview)
         {
             string content = task == startedReviewTask && subscribedInventory != null
-                ? $"回顾八件旧物 {subscribedInventory.ReviewProgress.ReviewedCount}/8"
-                : "再重新看看那些重要的物品吧【按F打开背包】";
+                ? FormatReviewProgress(subscribedInventory.ReviewProgress)
+                : task.TaskContent;
             taskUI.ShowTask(task.TaskName, content);
         }
         else

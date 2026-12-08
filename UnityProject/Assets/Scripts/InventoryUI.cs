@@ -114,8 +114,7 @@ public class InventoryUI : MonoBehaviour
             click.callback.AddListener(data =>
             {
                 if (!(data is PointerEventData pointer) || pointer.button != PointerEventData.InputButton.Left) return;
-                if (!IsOpen || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
-                inContent = true;
+                if (!IsOpen || !inContent || selectedTab != 1 || (dialogueUI != null && dialogueUI.IsOpen)) return;
                 calendarFocus = 0;
                 Refresh();
             });
@@ -297,6 +296,7 @@ public class InventoryUI : MonoBehaviour
         }
         else if (ConfirmPressed())
         {
+            if (selectedTab == 1) calendarFocus = 0;
             inContent = true;
             Refresh();
         }
@@ -307,9 +307,6 @@ public class InventoryUI : MonoBehaviour
         selectedSlot = 0;
         calendarFocus = 0;
         selectedSetting = 0;
-        // Entering the calendar tab immediately selects its item box.
-        // Escape still returns to the tab list.
-        if (selectedTab == 1) inContent = true;
     }
 
     private void HandleSlotInput()
@@ -343,6 +340,11 @@ public class InventoryUI : MonoBehaviour
         Refresh();
     }
 
+    internal void BeginTaskReview()
+    {
+        reviewProgress.BeginReview(inventory.GetAllItems());
+    }
+
     internal void SetTaskReviewState(bool managed, bool active, bool showEndingDescriptions)
     {
         reviewManagedByTask = managed;
@@ -356,12 +358,7 @@ public class InventoryUI : MonoBehaviour
 
     private void ConfirmSelectedItemReview()
     {
-        GameFlowController flow = GameFlowController.Instance;
-        if (GameSaveStore.IsRestoring ||
-            flow == null ||
-            (reviewManagedByTask ? !taskReviewActive :
-                flow.CurrentStage != StoryStage.Ending || !flow.HasFlag("ending_narration_complete")) ||
-            inventory == null)
+        if (GameSaveStore.IsRestoring || !taskReviewActive || inventory == null)
         {
             return;
         }

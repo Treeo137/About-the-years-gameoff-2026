@@ -61,14 +61,18 @@ public class StoryExitInteraction : WorldInteractable2D
         if (_exitId == "HomeOutside" &&
             flow.CurrentStage == StoryStage.HomePresentAfter2014)
         {
-            if (!flow.CanUseExit(_exitId)) return;
+            if (!flow.HasFlag("ending_narration_complete") ||
+                !flow.HasFlag("ending_item_review_complete") ||
+                !flow.HasFlag("final_exit_ready") ||
+                !flow.CanUseExit(_exitId)) return;
 
             EndingSequenceController ending =
                 flow.GetComponent<EndingSequenceController>();
 
             if (ending != null)
             {
-                ending.Begin();
+                if (ending.Begin())
+                    flow.SetFlag("ending_departure_started", true);
             }
             else
             {

@@ -19,12 +19,27 @@ public sealed class ItemReviewProgress
     private readonly HashSet<string> reviewedItemIds =
         new HashSet<string>(StringComparer.Ordinal);
 
+    private HashSet<string> sessionTargets;
+
     public event Action<string> OnItemReviewed;
 
     public int ReviewedCount => reviewedItemIds.Count;
-    public bool AllReviewed => ReviewedCount == TargetItemIds.Count;
+    public int TargetCount => sessionTargets?.Count ?? 0;
+    public bool AllReviewed => TargetCount > 0 && ReviewedCount == TargetCount;
 
     internal static bool IsTargetItem(string itemId) => TargetItemIds.Contains(itemId);
+
+    internal void BeginReview(IEnumerable<ItemData> ownedItems)
+    {
+        if (sessionTargets != null) return;
+
+        sessionTargets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (ItemData item in ownedItems)
+        {
+            if (item != null && IsTargetItem(item.itemId))
+                sessionTargets.Add(item.itemId);
+        }
+    }
 
     public bool IsReviewed(string itemId) => reviewedItemIds.Contains(itemId);
 
@@ -44,7 +59,7 @@ public sealed class ItemReviewProgress
         }
 
         string itemId = item.itemId;
-        if (!IsTargetItem(itemId) ||
+        if (sessionTargets == null || !sessionTargets.Contains(itemId) ||
             !inventory.Contains(item) ||
             !reviewedItemIds.Add(itemId))
         {

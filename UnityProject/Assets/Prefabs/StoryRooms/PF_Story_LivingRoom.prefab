@@ -659,11 +659,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5331869687250415234, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: _availableStages.Array.data[0]
-      value: 6
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 8123104588143997391, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -695,8 +695,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec51ed34501401c4b8eb48b30d497d73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  triggerMode: 1
+  triggerMode: 3
   completionGuardFlag: ending_narration_complete
+  automaticOnly: 1
   presentationEventId: 
 --- !u!1001 &1004580532614775010
 PrefabInstance:

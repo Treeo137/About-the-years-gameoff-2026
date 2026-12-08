@@ -54,7 +54,7 @@ public static class StoryRuntimePrefabConfigurator
         new AutoRule { id = "livingroom_enter_balcony_after_2015", mode = StoryAutoTriggerMode.OnPlayerEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnSceneEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part2", mode = StoryAutoTriggerMode.WhenConditionsMet },
-        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnSceneEntered }
+        new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnPlayerEntered }
     };
 
     // 通过稳定 Object ID 与选项索引配置，不依赖“是/否”等显示文字。

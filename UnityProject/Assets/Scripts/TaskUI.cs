@@ -12,12 +12,23 @@ public class TaskUI : MonoBehaviour
     [FormerlySerializedAs("taskContent")]
     [SerializeField] private TMP_Text taskContentText;
 
+    private const float TitleTop = 3.2f;
+    private const float ContentTop = 19f;
+    private const float TitleInset = 4f;
+    private const float ContentInset = 9f;
+    private const float BottomInset = 4f;
+    private const float TextGap = 2f;
+
+    private float minimumPanelHeight;
+
     public bool IsVisible => taskPanel != null && taskPanel.activeSelf;
 
     private void Awake()
     {
         PixelTextRendering.Configure(taskNameText);
         PixelTextRendering.Configure(taskContentText);
+        if (taskPanel != null && taskPanel.transform is RectTransform panel)
+            minimumPanelHeight = panel.rect.height;
         HideTask();
     }
 
@@ -31,20 +42,52 @@ public class TaskUI : MonoBehaviour
         taskContentText.text = taskContent;
 
         taskPanel.SetActive(true);
+        LayoutText();
     }
 
     // 单独更新任务名称
     public void SetTaskName(string taskName)
     {
-        if (taskNameText != null)
-            taskNameText.text = taskName;
+        if (taskNameText == null) return;
+        taskNameText.text = taskName;
+        if (IsVisible) LayoutText();
     }
 
     // 单独更新任务内容
     public void SetTaskContent(string taskContent)
     {
-        if (taskContentText != null)
-            taskContentText.text = taskContent;
+        if (taskContentText == null) return;
+        taskContentText.text = taskContent;
+        if (IsVisible) LayoutText();
+    }
+
+    private void LayoutText()
+    {
+        if (taskNameText == null || taskContentText == null ||
+            !(taskPanel.transform is RectTransform panel)) return;
+
+        float width = panel.rect.width;
+        if (width <= 2f * ContentInset) return;
+
+        float titleHeight = PlaceText(taskNameText, width, TitleInset, TitleTop);
+        float contentTop = Mathf.Max(ContentTop, TitleTop + titleHeight + TextGap);
+        float contentHeight = PlaceText(taskContentText, width, ContentInset, contentTop);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+            Mathf.Max(minimumPanelHeight, contentTop + contentHeight + BottomInset));
+    }
+
+    private static float PlaceText(TMP_Text label, float panelWidth, float inset, float top)
+    {
+        label.enableWordWrapping = true;
+        label.enableAutoSizing = false;
+        float width = panelWidth - 2f * inset;
+        float height = Mathf.Ceil(label.GetPreferredValues(label.text, width, float.PositiveInfinity).y);
+
+        RectTransform rect = label.rectTransform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+        rect.anchoredPosition = new Vector2(inset, -top);
+        rect.sizeDelta = new Vector2(width, height);
+        return height;
     }
 
     // 隐藏任务栏

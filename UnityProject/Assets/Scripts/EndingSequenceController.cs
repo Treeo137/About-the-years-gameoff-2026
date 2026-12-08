@@ -79,6 +79,7 @@ public class EndingSequenceController : MonoBehaviour
         }
 
         _isPlaying = true;
+        GameAudioController.PlayEndingMusic();
         StartCoroutine(PlaySequence());
 
         return true;

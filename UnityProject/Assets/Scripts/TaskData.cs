@@ -5,7 +5,8 @@ public enum TaskCompletionMode
 {
     StoryFlag = 0,
     InventoryOpened = 1,
-    ItemReview = 2
+    ItemReview = 2,
+    StageExit = 3
 }
 
 [CreateAssetMenu(
