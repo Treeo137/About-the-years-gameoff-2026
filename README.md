@@ -1,110 +1,106 @@
-# About-the-years-gameoff-2026
-A 2D pixel-art narrative puzzle game for Game Off 2026. Theme:SHIFT.
-可以从这里拉取代码和资源，方便项目合并和协作
-## Development Environment
+# Between the Dates
 
-- **Game Engine:** Unity 2022.3.62f3c1 LTS
-- **Project Type:** 2D (Built-In Render Pipeline)
-- **Version Control:** Git + GitHub Desktop
-- **Large File Storage:** Git LFS
+**A 2D Narrative Puzzle Adventure**
 
-## Project Structure
+> Time changes. Memories remain. But do we remember the same things?
 
-```text
-About-the-years-gameoff-2026/
-├── UnityProject/     # Unity 游戏工程
-├── ArtSource/        # 美术源文件
-├── Docs/             # 策划、美术与技术文档
-├── README.md         # 项目说明
-└── .gitignore        # Git 忽略规则
-```
+---
 
-### Unity Assets
+## About the Game
 
-Unity 游戏资源统一存放在：
+**Between the Dates** is a 2D narrative puzzle adventure about family, memory, and the passage of time.
 
-`UnityProject/Assets/_Game/`
+The game explores family relationships through environmental exploration, object interactions, dialogue, and clue discovery.
 
-主要目录：
+The narrative spans **2014, 2015, and 2016**. Players experience different perspectives across time, gradually uncovering the connections between seemingly ordinary objects, memories, and family events.
 
-- `Animations/`：角色与环境动画
-- `Art/`：游戏内使用的 PNG 图片及美术资源
-- `Audio/`：背景音乐、环境音效
-- `Fonts/`：字体资源
-- `Prefabs/`：预制体
-- `Scenes/`：游戏场景
-- `Scripts/`：C# 脚本
-- `Settings/`：游戏配置
-- `UI/`：用户界面资源
+### Theme: SHIFT
 
-## How to Open the Project
+The game interprets the theme of SHIFT through three dimensions:
 
-1. 克隆本 GitHub 仓库到本地。
-2. 打开 Unity Hub。
-3. 点击 **Add project from disk**。
-4. 选择仓库中的 `UnityProject` 文件夹。
-5. 使用 Unity `2022.3.62f3c1` 打开项目。
+- **Time:** Moving between different years and witnessing changes in familiar spaces.
+- **Perspective:** Experiencing events through different family members.
+- **Understanding:** Reconstructing memories and reconsidering relationships through exploration and discovery.
 
-**注意：不要直接选择仓库根目录作为 Unity 工程。**
+## Gameplay
 
-## Collaboration Guidelines
+- Explore interconnected domestic environments.
+- Interact with objects and environmental details.
+- Collect items and discover clues.
+- Follow dialogue and narrative events.
+- Piece together information across different periods of time.
 
-### Git Workflow
+## Game Information
 
-1. 开始工作前，先从远程仓库同步最新内容。
-2. `main` 分支用于保存稳定的游戏版本。
-3. 开发新功能时，创建 `feature/功能名称` 分支。
-4. 提交美术资源时，可以创建 `art/资源名称` 分支。
-5. 完成修改后，通过 Pull Request 请求合并。
-6. 合并前检查 Unity 工程是否能够正常打开和运行。
-
-### Unity Collaboration Rules
-
-- 不要提交 `Library/`、`Temp/`、`Obj/` 等 Unity 缓存目录。
-- 不要删除或忽略 Unity 自动生成的 `.meta` 文件。
-- 不要在 Unity 外随意移动已经导入的资源。
-- 尽量避免多人同时修改同一个 Scene 或 Prefab。
-- 修改公共场景前，先与负责整合的程序员沟通。
-- 提交修改时，使用清晰的 Commit message。
-
-
-| Animator Controller | AC_ | AC_Player.controller |
-| UI Asset | UI_ | UI_Clue_Icon.png |
-| Sound Effect | SFX_ | SFX_DoorOpen.wav |
-| Background Music | BGM_ | BGM_MainTheme.wav |
-| Ambient Audio | AMB_ | AMB_Rain.wav |
-| ScriptableObject Asset | SO_ | SO_Clue_Diary.asset |
-| Material | MAT_ | MAT_SpriteOutline.mat |
-
-## 3. Year-Specific Assets
-
-Use the following naming pattern:
-
-`PREFIX_Object_Year_State.extension`
-
-Examples:
-
-- `BG_Bedroom_2014.png`
-- `BG_Bedroom_2017.png`
-- `PROP_Door_2014_Closed.png`### Asset Naming Conventions
-
-| Asset Type | Example |
+| Item | Details |
 |---|---|
-| C# Script | `PlayerController.cs` |
-| Scene | `MainMenu.unity` |
-| Prefab | `PF_Player.prefab` |
-| Background | `BG_Room_2014.png` |
-| Character Sprite | `CHAR_Player_Idle.png` |
-| Animation | `AN_Player_Walk.anim` |
-| UI Sprite | `UI_Calendar_Icon.png` |
-| Sound Effect | `SFX_DoorOpen.wav` |
-| Background Music | `BGM_MainTheme.wav` |
+| Title | Between the Dates |
+| Genre | 2D Narrative Puzzle Adventure |
+| Theme | SHIFT |
+| Engine | Unity |
+| Platform | Windows PC |
+| Game Jam | Game Off 2026 |
 
-### Art Asset Workflow
+## How to Play
 
-- 美术源文件（PSD、Aseprite）放在仓库根目录的 `ArtSource/`。
-- 导出的 PNG 游戏资源放在 `UnityProject/Assets/_Game/Art/` 对应目录。
-- 使用 Git LFS 管理大型美术源文件及已配置的音频格式。
-- 导出像素素材时保持原始像素尺寸，不使用模糊缩放。
-- 导入 Unity 后，确保资源对应的 `.meta` 文件一并提交。
-[Project Naming Conventions](Docs/Art/NamingConventions.md)
+1. Download the Windows build from the itch.io project page.
+2. Extract the downloaded ZIP archive.
+3. Run the game executable.
+4. Follow the in-game instructions.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W / A / S / D | Move the character |
+| Arrow Keys | Move the character |
+| Enter | Interact with objects and characters |
+| F | Open the inventory |
+| Esc | Exit the game |
+
+Additional controls, if applicable, will be documented after final verification.
+
+## Development Team
+
+| Role | Contributors |
+|---|---|
+| Game Design | 美丽的勾股树 |
+| Programming | 迟慕, 美丽的勾股树 |
+| Art & Visual Design | 自然灾害, 大脑安装手术 |
+| Music & Sound Design | 微微 |
+
+## Credits & Third-party Resources
+
+- **Artwork:** Original assets created by the development team.
+- **Fonts:** Third-party resources.
+- **Music and Sound Effects:** Third-party resources.
+
+Detailed asset information, attribution, and licensing details are documented in [CREDITS.md](CREDITS.md).
+
+## AI Usage Disclosure
+
+AI-assisted tools, including **ChatGPT** and **Codex**, were used during development to support:
+
+- Code analysis and debugging.
+- Technical problem-solving and development assistance.
+- Documentation organization and preparation.
+
+Additional AI tools or AI-generated content used by other team members are subject to further confirmation.
+
+## Source Code
+
+GitHub Repository:
+
+[https://github.com/Treeo137/About-the-years-gameoff-2026](https://github.com/Treeo137/About-the-years-gameoff-2026)
+
+## 中文介绍
+
+《历历在目》是一款以家庭、记忆与时间流逝为主题的 2D 叙事解谜冒险游戏。
+
+玩家将在不同的年份与人物视角之间切换，通过探索熟悉的家庭空间、调查物品、收集线索和阅读对话，逐步拼凑被时间分隔的家庭记忆。
+
+游戏通过时间、视角与认知三个层面的变化诠释 SHIFT 主题。
+
+---
+
+**Developed for Game Off 2026.**

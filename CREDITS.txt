@@ -1,0 +1,25 @@
+# CREDITS
+
+## Original Assets
+Artwork and visual assets were created by the development team.
+
+## Music and Sound Effects
+
+The following third-party resources are used in the game.
+
+| Asset | Usage | License | Source |
+|---|---|---|---|
+| 游戏拾取物品音效 | Item pickup | CC0 (recorded) | Pending verification |
+| 菜单按钮点击声 | Menu button clicks | CC0 (recorded) | Pending verification |
+| 转场音效 | Scene transitions | CC0 (recorded) | Pending verification |
+| 键盘随机打字 | Dialogue text display | CC0 (recorded) | Pending verification |
+| 安详 | Daily background music | CC (unverified) | Pending verification |
+| 仿徨的虚幻回忆 | 2015 memory sequence | CC (unverified) | Pending verification |
+| 尘封的老相册 | 2014 scenes | CC (unverified) | Pending verification |
+| 遥远那日的笑容 | Ending sequence | CC (unverified) | Pending verification |
+| 晨曦 | 2016 scenes | CC (unverified) | Pending verification |
+
+Additional attribution details and license verification are pending.
+
+## Fonts
+Third-party fonts are used. Specific sources and licenses are pending verification.
