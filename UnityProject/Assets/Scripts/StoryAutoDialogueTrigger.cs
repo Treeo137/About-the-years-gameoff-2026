@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -18,6 +19,12 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
     [Tooltip("通常填写同物体 DialogueWorldInteractable2D 的 Completed Flag。")]
     [SerializeField] private string completionGuardFlag;
     [SerializeField] private bool automaticOnly;
+    [Tooltip("无剧情 Flag 的入区对白，按 Object ID 和阶段记录本局是否已完整播放。")]
+    [SerializeField] private bool completeOncePerStageWithoutFlag;
+
+    private static readonly ConditionalWeakTable<GameFlowController,
+        HashSet<(StoryStage, string)>> CompletedByFlow = new ConditionalWeakTable<GameFlowController,
+        HashSet<(StoryStage, string)>>();
 
     internal bool AutomaticOnly => automaticOnly;
     [Header("Presentation (Optional)")]
@@ -93,7 +100,8 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
             return;
         }
 
-        automaticAttemptPending = true;
+        automaticAttemptPending = !completeOncePerStageWithoutFlag ||
+            (interaction != null && interaction.CanInteract);
         TryTriggerConfigured();
     }
 
@@ -163,7 +171,17 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
             return false;
         }
 
-        interaction.Interact();
+        if (completeOncePerStageWithoutFlag)
+        {
+            GameFlowController flow = GameFlowController.Instance;
+            var key = (flow.CurrentStage, interaction.ObjectId);
+            interaction.OpenInteraction(() => CompletedByFlow.GetOrCreateValue(flow).Add(key));
+        }
+        else
+        {
+            interaction.Interact();
+        }
+
         triggerInProgress = dialogueUI != null && dialogueUI.IsOpen;
         return triggerInProgress;
     }
@@ -248,6 +266,15 @@ public class StoryAutoDialogueTrigger : MonoBehaviour
             ? interaction.CompletedFlag
             : completionGuardFlag;
         GameFlowController flow = GameFlowController.Instance;
+        if (completeOncePerStageWithoutFlag)
+        {
+            return triggerMode == StoryAutoTriggerMode.OnPlayerEntered && flow != null &&
+                playerColliders.Count > 0 && !string.IsNullOrWhiteSpace(interaction.ObjectId) &&
+                string.IsNullOrWhiteSpace(guard) &&
+                string.IsNullOrWhiteSpace(interaction.GetSelectedCompletionFlag()) &&
+                !CompletedByFlow.GetOrCreateValue(flow).Contains((flow.CurrentStage, interaction.ObjectId));
+        }
+
         if (triggerMode == StoryAutoTriggerMode.OnPlayerEntered)
         {
             string selectedFlag = interaction.GetSelectedCompletionFlag();

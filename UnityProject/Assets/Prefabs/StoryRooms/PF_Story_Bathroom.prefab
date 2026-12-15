@@ -448,7 +448,7 @@ MonoBehaviour:
   prompt: "Enter \u8C03\u67E5"
   _dialogueUI: {fileID: 0}
   _npcFacing: {fileID: 0}
-  _availableStages: 01000000
+  _availableStages: []
   _requiredFlag:
   _forbiddenFlag:
   _completedFlag: sink_2015_used_after_fridge
@@ -456,6 +456,7 @@ MonoBehaviour:
   _rewardFlag:
   completionRequiredFlag: fridge_2015_inspected
   washTaskPresentation: {fileID: 11400000, guid: 21e158b3bd81457c85c48ddd93778971, type: 2}
+  _useParentStoryStage: 1
 --- !u!4 &4143677720342411176 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}
@@ -603,7 +604,7 @@ MonoBehaviour:
   prompt: "Enter \u8C03\u67E5"
   _dialogueUI: {fileID: 0}
   _npcFacing: {fileID: 0}
-  _availableStages: 0000000004000000050000000600000007000000
+  _availableStages: 0000000006000000
   _requiredFlag:
   _forbiddenFlag:
   _completedFlag:
@@ -746,7 +747,7 @@ MonoBehaviour:
   prompt: "Enter \u8C03\u67E5"
   _dialogueUI: {fileID: 0}
   _npcFacing: {fileID: 0}
-  _availableStages: 02000000
+  _availableStages: []
   _requiredFlag:
   _forbiddenFlag:
   _completedFlag: sink_after_2015_used
@@ -754,6 +755,7 @@ MonoBehaviour:
   _rewardFlag:
   completionRequiredFlag: leave_storage_after_2015_seen
   washTaskPresentation: {fileID: 11400000, guid: 21e158b3bd81457c85c48ddd93778971, type: 2}
+  _useParentStoryStage: 1
 --- !u!4 &8067861438228760130 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4598994009996537458, guid: 4718993a5407b2e44b1709fb106513a0, type: 3}

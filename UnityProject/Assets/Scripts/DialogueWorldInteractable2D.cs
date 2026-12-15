@@ -9,6 +9,8 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
     [Header("Story Progress")]
     [Tooltip("留空表示所有剧情阶段均可调查。")]
     [SerializeField] private StoryStage[] _availableStages;
+    [Tooltip("启用后使用直接父级的时间组，忽略手动填写的阶段列表。")]
+    [SerializeField] private bool _useParentStoryStage;
     [Tooltip("留空表示不要求前置 Flag。")]
     [SerializeField] private string _requiredFlag;
     [Tooltip("该 Flag 已存在时禁止调查；留空表示不使用反向条件。")]
@@ -37,7 +39,9 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         _dialogueUI = global::DialogueUI.ResolveActive(_dialogueUI);
     }
 
-    public override void Interact()
+    public override void Interact() => OpenInteraction(null);
+
+    internal void OpenInteraction(Action onCompleted)
     {
         if (!CanInteract)
         {
@@ -70,17 +74,21 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         // 调用原有对话逻辑。
         _dialogueInteraction.InteractWithConditionalCompletion(
             _dialogueUI,
-            CreateCompletionCallback
+            variant => CreateCompletionCallback(variant, onCompleted)
         );
     }
 
     internal string GetSelectedCompletionFlag() =>
         ResolveCompletionFlag(_dialogueInteraction?.FindConditionalDialogue());
 
-    private Action CreateCompletionCallback(ConditionalDialogue variant)
+    private Action CreateCompletionCallback(ConditionalDialogue variant, Action onCompleted)
     {
         string completedFlag = ResolveCompletionFlag(variant);
-        return () => OnDialogueCompleted(completedFlag);
+        return () =>
+        {
+            OnDialogueCompleted(completedFlag);
+            onCompleted?.Invoke();
+        };
     }
 
     private string ResolveCompletionFlag(ConditionalDialogue variant)
@@ -145,7 +153,7 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         bool hasForbiddenFlag =
             !string.IsNullOrWhiteSpace(_forbiddenFlag);
 
-        if (!hasStages && !hasRequiredFlag && !hasForbiddenFlag)
+        if (!_useParentStoryStage && !hasStages && !hasRequiredFlag && !hasForbiddenFlag)
         {
             return true;
         }
@@ -166,6 +174,14 @@ public class DialogueWorldInteractable2D : WorldInteractable2D
         if (hasForbiddenFlag && flow.HasFlag(_forbiddenFlag))
         {
             return false;
+        }
+
+        if (_useParentStoryStage)
+        {
+            Transform stageParent = transform.parent;
+            return stageParent != null &&
+                StoryStageHierarchy.TryResolve(stageParent.name, out StoryStage stage) &&
+                flow.CurrentStage == stage;
         }
 
         if (!hasStages)

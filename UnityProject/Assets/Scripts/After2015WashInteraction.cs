@@ -40,6 +40,7 @@ public sealed class After2015WashInteraction : DialogueWorldInteractable2D
         if (flow == null || dialogue == null || dialogue.IsOpen) return;
 
         WashProgress state = ProgressByFlow.GetValue(flow, _ => new WashProgress());
+        if (state.Stage != flow.CurrentStage) state.Elapsed = 0f;
         if (state.Elapsed >= WashSeconds)
             ShowFeedback(flow, state);
         else
@@ -59,7 +60,9 @@ public sealed class After2015WashInteraction : DialogueWorldInteractable2D
         state.Elapsed = 0f;
         state.Stage = flow.CurrentStage;
         state.RequiredFlag = completionRequiredFlag;
-        state.CompletedFlag = flow.HasFlag(completionRequiredFlag) ? CompletedFlag : null;
+        state.CompletedFlag = !string.IsNullOrWhiteSpace(completionRequiredFlag) &&
+            flow.HasFlag(completionRequiredFlag) && !string.IsNullOrWhiteSpace(CompletedFlag) &&
+            !flow.HasFlag(CompletedFlag) ? CompletedFlag : null;
         bridge = player;
         activeFlow = flow;
         progress = state;
