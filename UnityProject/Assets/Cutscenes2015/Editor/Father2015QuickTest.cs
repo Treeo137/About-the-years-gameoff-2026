@@ -72,7 +72,8 @@ public static class Father2015QuickTest
         }
         bool departure = sequence == "departure";
         flow.RestoreState(StoryStage.HomePast2015, 2015, departure
-            ? new[] { "father_2015_called", "father_clothes_2015_round1", "father_clothes_2015_round2" }
+            ? new[] { "music_2015_replay_completed", "father_2015_called",
+                "father_clothes_2015_round1", "father_clothes_2015_round2" }
             : new[] { "homework_2015_unlocked", "homework_2015_attempted", "music_2015_started", "music_2015_intro_completed" });
         if (!departure) GameAudioController.PlayBackgroundMusic();
         if (!transition.TryTransition(departure ? "SCN_L01_ParentRoom" : "SCN_L01_PlayerRoom", "FromCorridor"))

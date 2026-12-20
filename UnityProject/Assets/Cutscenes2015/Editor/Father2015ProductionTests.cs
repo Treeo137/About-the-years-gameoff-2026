@@ -61,7 +61,8 @@ public sealed class Father2015ProductionTests
         yield return SelectBranch(dialogue, 0, new[] { "父亲离开了你的房间。", "你呆在原地，不知道发生了什么。", "不知道他为什么在那里叹气……" });
 
         flow.RestoreState(StoryStage.HomePast2015, 2015,
-            new[] { "father_2015_called", "father_clothes_2015_round1", "father_clothes_2015_round2" });
+            new[] { "music_2015_replay_completed", "father_2015_called",
+                "father_clothes_2015_round1", "father_clothes_2015_round2" });
         yield return Load("SCN_L01_ParentRoom");
         yield return null;
         yield return null;

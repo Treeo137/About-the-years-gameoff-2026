@@ -188,7 +188,7 @@ SpriteRenderer:
   m_Size: {x: 1, y: 1}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!4 &49333119
@@ -826,6 +826,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 297977876114093660, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 297977876114093660, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u7236\u4EB2\u51FA\u73B0\u5728\u4F60\u7684\u623F\u95F4\u95E8\u53E3\uFF0C\u4E00\u8A00\u4E0D\u53D1\uFF0C\u53EA\u662F\u6DF1\u6DF1\u5730\u53F9\u6C14\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 297977876114093660, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u8981\u4E0D\u8981\u5173\u6389\u97F3\u4E50\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 297977876114093660, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 360820558492722437, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.04
@@ -833,6 +849,10 @@ PrefabInstance:
     - target: {fileID: 360820558492722437, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.y
       value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 399277774732641921, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].text
+      value: "\u597D\u50CF\u4E5F\u6CA1\u90A3\u4E48\u60F3\u542C\u97F3\u4E50\u4E86\uFF0C\u6709\u4E00\u79CD\u602A\u5F02\u7684\u4E0D\u9002\u611F\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 515834934092389990, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalScale.x
@@ -873,6 +893,26 @@ PrefabInstance:
     - target: {fileID: 515834934092389990, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0.10978
+      objectReference: {fileID: 0}
+    - target: {fileID: 591741567811986074, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 591741567811986074, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E00\u5F20\u770B\u8D77\u6765\u8F7B\u98D8\u98D8\u7684\u9AD8\u4E2D\u6BD5\u4E1A\u8BC1\u88AB\u4F60\u968F\u610F\u5730\u653E\u5728\u684C\u5B50\u4E0A\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 591741567811986074, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u4F60\u89C9\u5F97\u5F80\u4E8B\u79CD\u79CD\u73B0\u5728\u90FD\u4E0E\u4F60\u6CA1\u6709\u591A\u5927\u7684\u5173\u7CFB\u4E86\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 591741567811986074, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u65E0\u8BBA\u662F\u597D\u662F\u574F\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 591741567811986074, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[3].text
+      value: "\u4F46\u4F60\u6709\u4E9B\u96BE\u8FC7\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 851973283778182891, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.x
@@ -922,6 +962,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u8BB0\u5F97\u67D0\u6B21\u653E\u5B66\u56DE\u5BB6\uFF0C\u4F60\u8D70\u8FDB\u81EA\u5DF1\u7684\u623F\u95F4\uFF0C\u88AB\u5B50\u548C\u6795\u5934\u653E\u5F97\u6574\u6574\u9F50\u9F50\uFF0C\u5C0F\u718A\u81EA\u5728\u5730\u5728\u4F60\u7684\u5E8A\u4E0A\u8212\u5C55\u56DB\u80A2\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u5982\u6B64\u5E73\u5E38\u7684\u4E00\u5E55\uFF0C\u4F60\u5374\u611F\u89C9\u5FC3\u91CC\u6F3E\u7740\u6EE1\u6000\u559C\u60A6\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[3].text
+      value: "\u5B83\u7684\u6BDB\u53D1\u5DF2\u7ECF\u53D1\u767D\uFF0C\u5C81\u6708\u5728\u5B83\u8EAB\u4E0A\u7559\u4E0B\u9648\u65E7\u7684\u6C14\u606F\uFF0C\u4F46\u5B83\u5BF9\u4F60\u6765\u8BF4\u4F9D\u7136\u662F\u4E0D\u53EF\u66FF\u4EE3\u7684\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[4].text
+      value: "\u7238\u7238\uFF0C\u4F60\u4E3A\u4F55\u6025\u4E8E\u9A71\u6563\u8FD9\u4EFD\u65E7\u65F6\u5149\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1385580999578694051, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[4].speakerName
+      value: "\u65F6\u5E74"
+      objectReference: {fileID: 0}
     - target: {fileID: 1466484910071987416, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Size.x
       value: 1.474407
@@ -937,6 +1001,30 @@ PrefabInstance:
     - target: {fileID: 1466484910071987416, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Offset.y
       value: -0.32545495
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u653E\u4E86\u5F88\u591A\u8003\u8BD5\u76F8\u5173\u7684\u6742\u7269\uFF0C\u4F60\u770B\u89C1\u4E00\u4E9B\u4E0A\u5B66\u7528\u7684\u8BFE\u672C\uFF0C\u5F88\u591A\u5199\u8FC7\u4E86\u6216\u7A7A\u767D\u7684\u4F5C\u4E1A\u672C\uFF0C\u4EE5\u53CA\u4E00\u4E9B\u5931\u53BB\u4E86\u4EF7\u503C\u4F46\u8FD8\u6CA1\u6254\u6389\u7684\u8349\u7A3F\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u8349\u7A3F\u4E0A\u6709\u4E00\u4E9B\u8BA1\u7B97\u7684\u75D5\u8FF9\uFF0C\u770B\u8D77\u6765\u82E6\u6DA9\u53C8\u8BA4\u771F\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u516C\u5F0F\u95F4\u6563\u843D\u7740\u5C11\u6570\u51CC\u4E71\u7684\u5B57\u8FF9\u3002\u4F60\u8BB0\u5F97\u81EA\u5DF1\u6709\u65F6\u559C\u6B22\u5728\u8349\u7A3F\u4E0A\u5199\u5E9F\u8BDD\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[4].text
+      value: "\u201C\u5C0F\u5356\u90E8\u4E13\u6311\u6211\u4EEC\u5BB0\uFF0C\u9AD8\u4E2D\u751F\u7684\u94B1\u771F\u597D\u8D5A\u3002\u201D"
+      objectReference: {fileID: 0}
+    - target: {fileID: 1582741549557812330, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[5].text
+      value: "\u201C\u600E\u4E48\u4F1A\u6709\u4EBA\u559C\u6B22\u628A\u94A5\u5319\u548C\u889C\u5B50\u653E\u5728\u4E00\u8D77\u5440\uFF0C\u5475\u5475\uFF0C\u6211\u7238\u5C31\u662F\u8FD9\u6837\u7684\u4EBA\u3002\u201D"
       objectReference: {fileID: 0}
     - target: {fileID: 1792064744486047131, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.x
@@ -957,6 +1045,22 @@ PrefabInstance:
     - target: {fileID: 2115886708341810001, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: _forbiddenFlag
       value: homework_2015_packed
+      objectReference: {fileID: 0}
+    - target: {fileID: 2208264272152092282, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2208264272152092282, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E66\u684C\u6709\u4E9B\u6742\u4E71\uFF0C\u5728\u975E\u5E38\u663E\u773C\u7684\u4F4D\u7F6E\u6446\u7740\u4E00\u5F20\u6BCD\u4EB2\u7684\u7167\u7247\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2208264272152092282, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u4F60\u89C9\u5F97\u6709\u70B9\u773C\u719F\uFF0C\u8FD9\u4F3C\u4E4E\u548C\u521A\u521A\u62FF\u5230\u7684\u7167\u7247\u662F\u540C\u4E00\u5F20\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2208264272152092282, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u7A0D\u5FAE\u6709\u4E00\u4E9B\u611F\u6168"
       objectReference: {fileID: 0}
     - target: {fileID: 2601013977945209884, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Size.x
@@ -990,6 +1094,62 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -3.05
       objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E00\u4E9B\u8FC7\u53BB\u7684\u4E1C\u897F\uFF0C\u5176\u4E2D\u6709\u4E9B\u4E66\u4F60\u73B0\u5728\u5DF2\u7ECF\u6254\u6389\u4E86\uFF0C\u5269\u4E0B\u7684\u591A\u662F\u6742\u7269\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u91CC\u9762\u5939\u7740\u4E00\u5C01\u4FE1\u4EF6\uFF0C\u5C55\u5F00\u5B83\u5417\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.size
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[0].text
+      value: "\u8FD9\u662F\u5988\u5988\u5199\u7ED9\u4F60\u7684\u4FE1\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[1].text
+      value: "\u201C\u5E74\u5E74\uFF0C\u6700\u8FD1\u770B\u5230\u4F60\u603B\u662F\u5FC3\u60C5\u5F88\u4F4E\u843D\u7684\u6837\u5B50\uFF0C\u4E0D\u77E5\u9053\u662F\u4E0D\u662F\u5B66\u4E60\u538B\u529B\u6BD4\u8F83\u5927\u5440\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[2].text
+      value: "\u4E0D\u7528\u62C5\u5FC3\u5988\u5988\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[3].text
+      value: "\u7238\u7238\u5988\u5988\u6CA1\u6709\u65F6\u95F4\u7167\u987E\u4F60\uFF0C\u5B9E\u5728\u5F88\u62B1\u6B49\uFF0C\u8FD8\u5F97\u9760\u4F60\u81EA\u5DF1\u4E86\u2026\u2026\u201D"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[4].text
+      value: "\u2026\u2026"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[5].text
+      value: "\u201C\u5E74\u5E74\u5728\u5F88\u591A\u65F6\u5019\u90FD\u8868\u73B0\u5F97\u975E\u5E38\u575A\u97E7\u548C\u52C7\u6562\uFF0C\u603B\u662F\u4F1A\u8BA9\u5988\u5988\u611F\u5230\u60CA\u8BB6\u548C\u6B23\u559C\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[6].text
+      value: "\u52C7\u6C14\u4E00\u76F4\u662F\u4F60\u6838\u5FC3\u7684\u4EBA\u683C\u7279\u8D28\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[7].text
+      value: "\u4EE5\u540E\u5982\u679C\u5988\u5988\u4E0D\u5728\u8EAB\u8FB9\u4E86\uFF0C\u6211\u4E5F\u76F8\u4FE1\u4F60\u4E00\u5B9A\u80FD\u7167\u987E\u597D\u81EA\u5DF1\u7684\uFF0C\u5BF9\u5417\uFF1F"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[8].text
+      value: "\u795D\u5E74\u5E74\u5929\u5929\u5F00\u5FC3\u3002\u201D"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[9].text
+      value: "\u4FE1\u7684\u7ED3\u5C3E\u753B\u4E86\u4E00\u4E2A\u6709\u70B9\u4E11\u7684\u3001\u5927\u5927\u7684\u7B11\u8138\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 2985416277008801839, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.data[0].followUpLines.Array.data[10].text
+      value: "\u4F60\u7684\u773C\u775B\u597D\u50CF\u6709\u70B9\u6E7F\u6DA6\u3002"
+      objectReference: {fileID: 0}
     - target: {fileID: 3251471314965193621, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: _forbiddenFlag
       value: homework_2015_attempted
@@ -1001,6 +1161,38 @@ PrefabInstance:
     - target: {fileID: 3522832838256287795, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.y
       value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3634158348819800195, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3634158348819800195, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E00\u4EFD\u5973\u513F\u7684\u5B66\u4E60\u8BA1\u5212\uFF0C\u770B\u8D77\u6765\u5979\u5BF9\u81EA\u5DF1\u7684\u8981\u6C42\u5F88\u9AD8\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3634158348819800195, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u8FD9\u8BA9\u4F60\u8054\u60F3\u5230\u65F6\u6708\u7ED9\u81EA\u5DF1\u5236\u5B9A\u7684\u5B66\u4E60\u89C4\u5212"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3634158348819800195, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u539F\u8BA1\u5212\u5979\u73B0\u5728\u5E94\u8BE5\u5728\u8003\u5FC3\u7406\u54A8\u8BE2\u5E08\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3634158348819800195, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[3].text
+      value: "\u8FD9\u4E2A\u613F\u671B\u5927\u6982\u7387\u65E0\u6CD5\u5B9E\u73B0\u4E86\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3934026254776316882, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3934026254776316882, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u97F3\u4E50\u6709\u70B9\u60A0\u626C\uFF0C\u6709\u70B9\u60B2\u4F24\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 3934026254776316882, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u97F3\u4E50\u7684\u58F0\u97F3\u8BA9\u4F60\u611F\u89C9\u597D\u591A\u4E86\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 4301446062372172323, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalScale.x
@@ -1049,6 +1241,14 @@ PrefabInstance:
     - target: {fileID: 4430517258833104874, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_LocalPosition.y
       value: -3.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 4985908787431343080, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u4E00\u4E9B\u91CD\u8981\u65F6\u95F4\u4E0A\u6709\u4EAE\u8272\u7684\u5708\u753B\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 4985908787431343080, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u2026\u2026"
       objectReference: {fileID: 0}
     - target: {fileID: 5102558971531436227, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: _forbiddenFlag
@@ -1170,6 +1370,82 @@ PrefabInstance:
       propertyPath: _forbiddenFlag
       value: music_2015_intro_completed
       objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueChoices.Array.size
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.size
+      value: 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u8FD9\u662F\u4F60\u7684\u4E66\u684C\uFF0C\u684C\u4E0A\u51CC\u4E71\u5730\u653E\u7740\u4E00\u4E9B\u672C\u5B50\uFF0C\u5176\u4E2D\u6700\u4E0A\u9762\u7684\u662F\u4F60\u7684\u65E5\u8BB0\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[1].text
+      value: "\u65E5\u8BB0\u5DF2\u7ECF\u8D77\u4E86\u6BDB\u8FB9\uFF0C\u5B83\u7684\u4E3B\u4EBA\u5E94\u8BE5\u5E38\u5E38\u89E6\u6478\u6216\u4F7F\u7528\u5B83\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[2].text
+      value: "\u5185\u9875\u6709\u4E9B\u53D1\u9EC4\uFF0C\u4E00\u4E9B\u90E8\u5206\u8D77\u4E86\u8936\u76B1\u3001\u7C98\u5728\u4E00\u8D77\uFF0C\u4F60\u77E5\u9053\u8FD9\u662F\u773C\u6CEA\u4F5C\u7528\u7684\u7ED3\u679C\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[3].text
+      value: "\u4ED4\u7EC6\u7FFB\u9605\u5176\u4E2D\u7684\u5185\u5BB9\uFF0C\u4F60\u770B\u89C1\u4E86\u8FD9\u6837\u7684\u5B57\u6837\uFF1A"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[4].text
+      value: 2015.9.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[5].text
+      value: "\u201C\u2026\u2026\u6709\u4E9B\u8BF4\u4E0D\u51FA\u8BDD\uFF0C\u5988\u5988\u5C31\u8FD9\u6837\u5728\u4E00\u5468\u524D\u79BB\u4E16\u4E86\uFF0C\u6211\u751A\u81F3\u90FD\u6CA1\u6709\u89C1\u5230\u5979\u7684\u6700\u540E\u4E00\u9762\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[6].text
+      value: "\u751F\u6D3B\u597D\u50CF\u6CA1\u4EC0\u4E48\u53D8\u5316\uFF0C\u6BCF\u5929\u65E9\u8D77\u4E0A\u5B66\uFF0C\u5468\u4E94\u653E\u5B66\u56DE\u5BB6\uFF0C\u65E5\u5E38\u4F9D\u7136\u662F\u65E5\u5E38\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[7].text
+      value: "\u4F46\u662F\u4E00\u60F3\u5230\u8FD9\u4EF6\u4E8B\u60C5\uFF0C\u6700\u540E\u89C1\u9762\u65F6\u5979\u7684\u773C\u775B\uFF0C\u5C31\u975E\u5E38\u60B2\u4F24\uFF0C\u63A7\u5236\u4E0D\u4F4F\u2026\u2026\u201D"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[8].text
+      value: "\u2026\u2026"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[9].text
+      value: 2015.10.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[10].text
+      value: "\u201C\u5DF2\u7ECF\u8FC7\u4E86\u4E00\u4E2A\u6708\u4E86\uFF0C\u5BB6\u91CC\u6B7B\u6C14\u6C89\u6C89\u7684\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[11].text
+      value: "\u8001\u7238\u6194\u60B4\u4E86\u5F88\u591A\uFF0C\u4EFF\u4F5B\u4E00\u4E0B\u5B50\u8870\u8001\u4E86\u4E0B\u53BB\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[12].text
+      value: "\u6211\u62E5\u6709\u7684\u6709\u5173\u5988\u5988\u7684\u7167\u7247\u88AB\u4ED6\u6536\u8D70\uFF0C\u611F\u89C9\u66F4\u50CF\u662F\u88AB\u593A\u8D70\u4E86\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[13].text
+      value: "\u4ED6\u593A\u8D70\u4E86\u6240\u6709\u6211\u80FD\u770B\u89C1\u7684\u5988\u5988\uFF0C\u4F46\u6CA1\u80FD\u5E26\u8D70\u6211\u7684\u773C\u6CEA\u3002\u201D"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[14].text
+      value: "\u6709\u4E00\u79CD\u8BF4\u4E0D\u51FA\u6765\u7684\u611F\u89C9\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[15].text
+      value: "\u4F60\u5408\u4E0A\u65E5\u8BB0\u3002"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8153118695652192547, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[16].text
+      value: "\u4F60\u5408\u4E0A\u65E5\u8BB0\u3002"
+      objectReference: {fileID: 0}
     - target: {fileID: 8171898336215741075, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Name
       value: PF_Story_PlayerRoom
@@ -1205,6 +1481,10 @@ PrefabInstance:
     - target: {fileID: 8419539278046375326, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Offset.y
       value: 0.10977721
+      objectReference: {fileID: 0}
+    - target: {fileID: 8463725025366482220, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
+      propertyPath: dialogueEntries.Array.data[0].text
+      value: "\u5199\u4F1A\u513F\u4F5C\u4E1A\uFF0C\u4E0D\u7136\u5199\u4E0D\u5B8C\u4E86\u3002"
       objectReference: {fileID: 0}
     - target: {fileID: 9190270101386821518, guid: 8ed26dacd1b9d7d478b8846e19584a61, type: 3}
       propertyPath: m_Size.x
@@ -1835,6 +2115,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cutscene: {fileID: 2126838233}
   stationaryFather: {fileID: 0}
+  requiredVisibilityFlag: 
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

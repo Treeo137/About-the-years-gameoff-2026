@@ -134,6 +134,8 @@ public static class Father2015ProductionSetup
             stationary.transform.position = new Vector3(-2.3f, 1.4f, 0);
             serialized.FindProperty("stationaryFather").objectReferenceValue = stationary;
             bindingSerialized.FindProperty("stationaryFather").objectReferenceValue = stationary;
+            bindingSerialized.FindProperty("requiredVisibilityFlag").stringValue = "music_2015_replay_completed";
+            stationary.SetActive(false);
         }
         serialized.ApplyModifiedPropertiesWithoutUndo();
         bindingSerialized.ApplyModifiedPropertiesWithoutUndo();

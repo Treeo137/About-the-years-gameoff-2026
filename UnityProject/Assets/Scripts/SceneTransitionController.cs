@@ -224,6 +224,7 @@ public class SceneTransitionController : MonoBehaviour
 
             bool shouldFaceDown =
                 entryId == "FromTimeTravel" ||
+                entryId == "FromTimeTravel2014" ||
                 entryId == "FromHomeOutside" ||
                 entryId == "FromDorm" ||
                 entryId == "FromPast2014";

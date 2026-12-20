@@ -32,8 +32,7 @@ public class InventoryUI : MonoBehaviour
     [Header("物品八栏位")]
     [SerializeField] private GameObject slotsRoot;
     [SerializeField] private TMP_Text[] slotTexts = new TMP_Text[8];
-    [SerializeField] private Image[] slotIcons = new Image[8];
-    [SerializeField] private Image detailImage;
+    [SerializeField] private Image itemDescriptionIcon;
 
     [Header("年历")]
     [SerializeField] private GameObject calendarRoot;
@@ -68,6 +67,12 @@ public class InventoryUI : MonoBehaviour
         "Enter：交互/确认  F：背包\n" +
         "Esc：返回/关闭界面";
 
+    private const string TAB_GUIDE_TEXT =
+        "按enter进入栏目，WSAD选择对应物品，esc退出当前栏目";
+
+    private const float TabGuideFontScale = 0.875f;
+    private const int NoSelectedSlot = -1;
+
     public event Action OnOpened;
     public bool IsOpen { get; private set; }
     private bool reviewManagedByTask;
@@ -80,7 +85,7 @@ public class InventoryUI : MonoBehaviour
     // 0：物品；1：年历；2：设置
     private int selectedTab;
     private bool inContent;
-    private int selectedSlot;
+    private int selectedSlot = NoSelectedSlot;
 
     // 0：物品框；1～6：六个日期数字
     private int calendarFocus;
@@ -89,6 +94,8 @@ public class InventoryUI : MonoBehaviour
 
     private int selectedSetting;
     private bool movementWasEnabled;
+    private Vector4 infoTextBaseMargin;
+    private float infoTextBaseFontSize;
 
     private TravelValidationResult pendingTravelResult;
     private StoryStage pendingTravelStage;
@@ -103,6 +110,11 @@ public class InventoryUI : MonoBehaviour
         // Prefer this persistent UI's model over old scene-instance overrides.
         inventory = GetComponent<InventoryModel>() ?? inventory;
         PixelTextRendering.Configure(infoText);
+        if (infoText != null)
+        {
+            infoTextBaseMargin = infoText.margin;
+            infoTextBaseFontSize = infoText.fontSize;
+        }
         if (relicBox != null)
         {
             // InventoryUI owns keyboard confirmation. A Button also receives
@@ -179,6 +191,7 @@ public class InventoryUI : MonoBehaviour
             if (inContent)
             {
                 inContent = false;
+                selectedSlot = NoSelectedSlot;
                 Refresh();
             }
             else
@@ -242,10 +255,8 @@ public class InventoryUI : MonoBehaviour
         playerMovement.enabled = false;
 
         selectedTab = 0;
-        selectedSlot = 0;
-        calendarFocus = 0;
-        selectedSetting = 0;
         inContent = false;
+        ResetContentFocus();
 
         IsOpen = true;
         inventoryPanel.SetActive(true);
@@ -296,7 +307,8 @@ public class InventoryUI : MonoBehaviour
         }
         else if (ConfirmPressed())
         {
-            if (selectedTab == 1) calendarFocus = 0;
+            ResetContentFocus();
+            if (selectedTab == 0) selectedSlot = 0;
             inContent = true;
             Refresh();
         }
@@ -304,7 +316,7 @@ public class InventoryUI : MonoBehaviour
 
     private void ResetContentFocus()
     {
-        selectedSlot = 0;
+        selectedSlot = NoSelectedSlot;
         calendarFocus = 0;
         selectedSetting = 0;
     }
@@ -352,7 +364,7 @@ public class InventoryUI : MonoBehaviour
         if (showTaskReviewDescriptions == showEndingDescriptions) return;
 
         showTaskReviewDescriptions = showEndingDescriptions;
-        if (IsOpen && selectedTab == 0)
+        if (IsOpen && inContent && selectedTab == 0)
             RefreshSlots();
     }
 
@@ -481,6 +493,7 @@ public class InventoryUI : MonoBehaviour
     private void Refresh()
     {
         infoText.color = contentTextColor;
+        infoText.fontSize = inContent ? infoTextBaseFontSize : infoTextBaseFontSize * TabGuideFontScale;
 
         for (int i = 0; i < tabTexts.Length; i++)
         {
@@ -500,13 +513,18 @@ public class InventoryUI : MonoBehaviour
                 break;
 
             case 1:
+                SetItemDescriptionIcon(null);
                 RefreshCalendar();
                 break;
 
             case 2:
+                SetItemDescriptionIcon(null);
                 RefreshSettings();
                 break;
         }
+
+        if (!inContent)
+            infoText.text = TAB_GUIDE_TEXT;
     }
 
     private void RefreshSlots()
@@ -523,31 +541,27 @@ public class InventoryUI : MonoBehaviour
                 inContent && i == selectedSlot
                     ? selectedTextColor
                     : contentTextColor;
-
-            if (slotIcons != null &&
-                i < slotIcons.Length &&
-                slotIcons[i] != null)
-            {
-                slotIcons[i].sprite =
-                    item == null ? null : item.icon;
-
-                slotIcons[i].enabled =
-                    item != null && item.icon != null;
-            }
         }
 
-        ItemData selectedItem = inventory.GetItem(selectedSlot);
+        ItemData selectedItem = inContent ? inventory.GetItem(selectedSlot) : null;
+        SetItemDescriptionIcon(selectedItem != null ? selectedItem.icon : null);
+        infoText.text = selectedItem != null
+            ? selectedItem.displayName + "：" + GetItemDescription(selectedItem)
+            : string.Empty;
+    }
 
-        if (detailImage != null)
-        {
-            Sprite selectedSprite = selectedItem != null ? selectedItem.DetailSprite : null;
-            detailImage.sprite = selectedSprite;
-            detailImage.enabled = selectedSprite != null;
-        }
+    private void SetItemDescriptionIcon(Sprite icon)
+    {
+        if (itemDescriptionIcon == null) return;
 
-        infoText.text = selectedItem == null
-            ? "这里空空的，什么都没有。"
-            : GetItemDescription(selectedItem);
+        itemDescriptionIcon.sprite = icon;
+        itemDescriptionIcon.enabled = icon != null;
+
+        Vector4 margin = infoTextBaseMargin;
+        if (icon != null)
+            margin.x += itemDescriptionIcon.rectTransform.rect.width + 6f;
+        if (infoText.margin != margin)
+            infoText.margin = margin;
     }
 
     private string GetItemDescription(ItemData item)
@@ -626,13 +640,17 @@ public class InventoryUI : MonoBehaviour
         }
 
         string description = GetCalendarDescription();
-        string itemText = item == null
-            ? "暂无可选物品，探索获得物品后可在这里切换。"
-            : item.displayName + "（" + (selectedCalendarItem + 1) + "/" + inventory.GetAllItems().Count + "）";
-
-        infoText.text = string.IsNullOrEmpty(description)
-            ? item == null ? itemText : itemText + "\n" + item.description
-            : inContent ? description + "\n" + itemText : description;
+        if (item == null)
+        {
+            const string emptyRelicText = "暂无可选物品，探索获得物品后可在这里切换。";
+            infoText.text = string.IsNullOrEmpty(description)
+                ? emptyRelicText
+                : description + "\n" + emptyRelicText;
+        }
+        else
+        {
+            infoText.text = string.IsNullOrEmpty(description) ? item.description : description;
+        }
 
         if (inContent && travelCoordinator != null &&
             item != null &&

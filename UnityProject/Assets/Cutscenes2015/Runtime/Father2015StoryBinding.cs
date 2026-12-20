@@ -9,6 +9,7 @@ namespace GameOff.Cutscenes2015
     {
         [SerializeField] private Father2015Cutscene cutscene;
         [SerializeField] private GameObject stationaryFather;
+        [SerializeField] private string requiredVisibilityFlag;
         private StoryEventPlaybackBridge bridge;
         private GameFlowController flow;
 
@@ -74,13 +75,14 @@ namespace GameOff.Cutscenes2015
 
         private void OnFlagChanged(string flag, bool value)
         {
-            if (flag == "father_clothes_2015_completed") RefreshFather();
+            if (flag == requiredVisibilityFlag || flag == "father_clothes_2015_completed") RefreshFather();
         }
 
         private void RefreshFather()
         {
             if (stationaryFather == null || (cutscene != null && cutscene.IsPlaying)) return;
             stationaryFather.SetActive(flow != null && flow.CurrentStage == StoryStage.HomePast2015 &&
+                flow.HasFlag(requiredVisibilityFlag) &&
                 !flow.HasFlag("father_clothes_2015_completed"));
         }
 

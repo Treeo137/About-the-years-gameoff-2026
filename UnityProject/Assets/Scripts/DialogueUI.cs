@@ -203,7 +203,7 @@ public class DialogueUI : MonoBehaviour
             {
                 speakerName = item.displayName,
                 text = item.description,
-                portrait = item.DetailSprite
+                portrait = item.icon
             }
         });
         return IsOpen;

@@ -52,7 +52,7 @@ public static class StoryRuntimePrefabConfigurator
         new AutoRule { id = "father_clothes_2015_02", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "father_clothes_2015_03", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "livingroom_enter_balcony_after_2015", mode = StoryAutoTriggerMode.OnPlayerEntered },
-        new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnSceneEntered },
+        new AutoRule { id = "livingroom_family_talk_2014_part1", mode = StoryAutoTriggerMode.OnPlayerEntered },
         new AutoRule { id = "livingroom_family_talk_2014_part2", mode = StoryAutoTriggerMode.WhenConditionsMet },
         new AutoRule { id = "livingroom_ending_narration", mode = StoryAutoTriggerMode.OnPlayerEntered }
     };
@@ -322,8 +322,6 @@ public static class StoryRuntimePrefabConfigurator
             if (root.GetComponent<StoryEventPlaybackBridge>() == null)
                 root.AddComponent<StoryEventPlaybackBridge>();
 
-            ConfigureInventoryDetailImage(root);
-
             ConfigureTravelRules(root);
             PrefabUtility.SaveAsPrefabAsset(root, GameRootPath);
         }
@@ -331,43 +329,6 @@ public static class StoryRuntimePrefabConfigurator
         {
             PrefabUtility.UnloadPrefabContents(root);
         }
-    }
-
-    private static void ConfigureInventoryDetailImage(GameObject root)
-    {
-        InventoryUI inventory = root.GetComponentInChildren<InventoryUI>(true);
-        if (inventory == null) return;
-
-        var serialized = new SerializedObject(inventory);
-        SerializedProperty slotsRootProperty = serialized.FindProperty("slotsRoot");
-        GameObject slotsRoot = slotsRootProperty.objectReferenceValue as GameObject;
-        if (slotsRoot == null) return;
-
-        Transform existing = slotsRoot.transform.Find("ItemDetailImage");
-        GameObject detailObject;
-        if (existing == null)
-        {
-            detailObject = new GameObject("ItemDetailImage", typeof(RectTransform),
-                typeof(UnityEngine.UI.Image));
-            detailObject.transform.SetParent(slotsRoot.transform, false);
-            RectTransform rect = detailObject.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(1f, 0.5f);
-            rect.anchorMax = new Vector2(1f, 0.5f);
-            rect.pivot = new Vector2(1f, 0.5f);
-            rect.anchoredPosition = new Vector2(-24f, 30f);
-            rect.sizeDelta = new Vector2(180f, 180f);
-        }
-        else
-        {
-            detailObject = existing.gameObject;
-        }
-
-        UnityEngine.UI.Image image = detailObject.GetComponent<UnityEngine.UI.Image>();
-        image.preserveAspect = true;
-        image.raycastTarget = false;
-        image.enabled = false;
-        serialized.FindProperty("detailImage").objectReferenceValue = image;
-        serialized.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void ConfigureTravelRules(GameObject root)
@@ -445,7 +406,8 @@ public static class StoryRuntimePrefabConfigurator
         rule.FindPropertyRelative("day").intValue = day;
         rule.FindPropertyRelative("toStage").enumValueIndex = (int)to;
         rule.FindPropertyRelative("targetSceneName").stringValue = scene;
-        rule.FindPropertyRelative("targetEntryId").stringValue = "FromTimeTravel";
+        rule.FindPropertyRelative("targetEntryId").stringValue =
+            to == StoryStage.HomePast2014 ? "FromTimeTravel2014" : "FromTimeTravel";
     }
 
     private static void SetStageConfiguration(SerializedProperty configuration,
